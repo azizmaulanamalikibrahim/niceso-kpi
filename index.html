@@ -80,7 +80,7 @@ const ext=()=>window.open(CFG.CATALOG_URL,'_blank');
 let shown;let adm=null;
 function masuk(id){adm=me;me={...me,role:'store',store_id:id,name:stName(id)};fm='';shown=undefined;go('dash')}
 function balik(){me=adm;adm=null;shown=undefined;go('kelola')}
-function shell(t,b){const ord={dash:0,in:1,prof:2},an=shown===view?'':(ord[view]<ord[shown]?'an-l':'an-r');shown=view;const A=me.role==='admin',nav=A?[['dash','Dashboard'],['tgt','Target'],['kelola','Toko & Akun'],['imp','Impor Excel']]:[['in','Input Harian'],['dash','Pencapaian Saya']];
+function shell(t,b){const ord={dash:0,in:1,prof:2},an=shown===view?'':(ord[view]<ord[shown]?'an-l':'an-r');shown=view;const A=me.role==='admin',nav=A?[['dash','Dashboard'],['tgt','Target'],['kelola','Toko & Akun'],['imp','Impor & Ekspor']]:[['in','Input Harian'],['dash','Pencapaian Saya']];
 document.body.classList.toggle('tk',!A);
 $('#app').innerHTML=`<header><button class=ib onclick="dr(1)" aria-label="Buka menu">☰</button>${A?`<b>${t}</b>`:`<div class=hi><small>${esc(stName(me.store_id))}</small><b>${t}</b></div>${adm?`<button class=bk onclick="balik()">Kembali ke Admin</button>`:`<div class=av>${ini()}</div>`}`}</header><div id=sc onclick="dr(0)"></div><aside id=sd><div class=lg>NICESO <span>KPI</span></div><div class=who>${esc(me.name||'')}<small>${A?'Admin':adm?'Dilihat oleh admin':esc(stName(me.store_id))}</small></div>${nav.map(n=>`<a class="${view===n[0]?'on':''}" onclick="go('${n[0]}')">${n[1]}</a>`).join('')}${CFG.CATALOG_URL?`<p class=sec>Link Eksternal</p><a onclick="ext()">Katalog NICESO ↗</a>`:''}<p class=sec>Tampilan</p><div class=th><button data-m=light onclick="setTheme('light')">Terang</button><button data-m=dark onclick="setTheme('dark')">Gelap</button><button data-m=auto onclick="setTheme('auto')">Otomatis</button></div>${adm?`<a onclick="balik()">Kembali ke Admin</a>`:''}<a class=out onclick="sb.auth.signOut().then(showLogin)">Keluar</a></aside><main class="${A?'':'tp'} ${an}">${b}</main>`;mark(view);if(an)scrollTo(0,0)}
 const ini=()=>esc((me.name||stName(me.store_id)||'T').trim().charAt(0).toUpperCase());
@@ -178,8 +178,18 @@ row.children[1].onclick=async()=>{if(await api({action:'reset',user_id:id,passwo
 async function delAcc(btn,id){if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent='Yakin?';return}
 if(await api({action:'del',user_id:id})){toast('Akun dihapus');kelola()}}
 let baris=[];
-const xl=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)});
-function imp(){view='imp';baris=[];shell('Impor Excel',`<section class=cd><b>1. Unduh template</b><p class=mu>Sheet Harian untuk data per tanggal. Sheet Bulanan untuk total bulan lalu atau tahun lalu. Nama toko harus sama dengan di aplikasi.</p><button class=b2 onclick="tpl()">Unduh template</button></section><section class=cd><b>2. Pilih file yang sudah diisi</b><input type=file accept=".xlsx,.xls" onchange="baca(this.files[0])"><div id=pr class=mu></div></section>`)}
+const muat=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)});
+const xl=()=>window.XLSX?Promise.resolve():muat('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js').catch(()=>muat('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'));
+async function eks(b){const a=$('#d1').value,z=$('#d2').value;if(!a||!z||a>z)return toast('Periksa rentang tanggal');b.disabled=true;
+try{await xl();const d=[];for(;;){const{data,error}=await sb.from('daily_sales').select('store_id,day,omzet,struk,qty').gte('day',a).lte('day',z).order('day').order('store_id').range(d.length,d.length+999);if(error)throw error;if(!data.length)break;d.push(...data)}
+if(!d.length)return toast('Tidak ada data pada rentang ini');
+const X=XLSX,w=X.utils.book_new(),nm=id=>stores.find(s=>s.id===id)?.name||String(id),add=(n,r)=>X.utils.book_append_sheet(w,X.utils.aoa_to_sheet(r),n);
+const rekap=len=>{const m=new Map;for(const x of d){const p=x.day.slice(0,len),k=p+'|'+x.store_id,r=m.get(k)||[nm(x.store_id),p,0,0,0];r[2]+=+x.omzet||0;r[3]+=+x.struk||0;r[4]+=+x.qty||0;m.set(k,r)}return[...m.values()]};
+add('Harian',[['Toko','Tanggal (YYYY-MM-DD)','Omzet','Struk','Qty'],...d.map(x=>[nm(x.store_id),x.day,+x.omzet||0,+x.struk||0,+x.qty||0])]);
+add('Rekap Bulanan',[['Toko','Bulan','Omzet','Struk','Qty'],...rekap(7)]);
+add('Rekap Tahunan',[['Toko','Tahun','Omzet','Struk','Qty'],...rekap(4)]);
+X.writeFile(w,`kpi-niceso_${a}_${z}.xlsx`)}catch(e){toast('Gagal mengekspor, periksa koneksi')}finally{b.disabled=false}}
+function imp(){view='imp';baris=[];shell('Impor & Ekspor Excel',`<section class=cd><b>1. Unduh template</b><p class=mu>Sheet Harian untuk data per tanggal. Sheet Bulanan untuk total bulan lalu atau tahun lalu. Nama toko harus sama dengan di aplikasi.</p><button class=b2 onclick="tpl()">Unduh template</button></section><section class=cd><b>2. Pilih file yang sudah diisi</b><input type=file accept=".xlsx,.xls" onchange="baca(this.files[0])"><div id=pr class=mu></div></section><section class=cd><b>Ekspor data</b><p class=mu>Berisi data harian, rekap bulanan, dan rekap tahunan.</p><label class=mu>Dari <input type=date id=d1 value="${today().slice(0,4)}-01-01"></label><label class=mu>Sampai <input type=date id=d2 value="${today()}"></label><button class=b2 onclick="eks(this)">Ekspor ke Excel</button></section>`)}
 async function tpl(){try{await xl()}catch(e){return toast('Gagal memuat pembaca Excel')}const X=XLSX,w=X.utils.book_new(),nm=stores[0]?.name||'Nama Toko';
 X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([['Toko','Tanggal (YYYY-MM-DD)','Omzet','Struk','Qty']]),'Harian');
 X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([['Toko','Bulan (1-12)','Tahun','Omzet','Struk','Qty']]),'Bulanan');
@@ -202,7 +212,7 @@ baris.push({store_id:st.id,day,omzet,struk,qty,updated_at:new Date().toISOString
 if(!pr.isConnected)return;if(err.length){baris=[];pr.innerHTML='<b class=er>Perbaiki dulu, belum ada yang disimpan:</b><br>'+err.slice(0,10).map(esc).join('<br>')+(err.length>10?`<br>dan ${err.length-10} lainnya`:'')}
 else pr.innerHTML=baris.length?`<p>${baris.length} baris siap diimpor. Data pada toko dan tanggal yang sama akan diganti.</p><button class=b1 style="width:100%;margin-top:10px" onclick="kirim(this)">Impor sekarang</button>`:'Tidak ada data di sheet Harian atau Bulanan.'}
 async function kirim(b){b.disabled=true;b.classList.add('load');b.textContent='Mengimpor…';
-const{error}=await sb.from('daily_sales').upsert(baris,{onConflict:'store_id,day'});b.classList.remove('load');
+let error;for(let i=0;i<baris.length&&!error;i+=500)({error}=await sb.from('daily_sales').upsert(baris.slice(i,i+500),{onConflict:'store_id,day'}));b.classList.remove('load');
 if(error){b.disabled=false;b.textContent='Impor sekarang';return toast('Gagal: '+error.message)}b.classList.add('done');b.textContent='Berhasil diimpor ✓';baris=[]}
 boot();
 </script></body></html>
