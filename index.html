@@ -66,6 +66,8 @@ body.tk #t{bottom:calc(112px + env(safe-area-inset-bottom))}
 .st{background:var(--c);border:1px solid var(--bd);border-radius:18px;padding:14px;min-width:0}.st small{display:block;color:var(--mu);font-size:12px}.st b{display:block;font-size:16px;overflow-wrap:anywhere}.st span{font-size:11.5px;color:var(--mu)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.st.w{grid-column:1/-1;border-left:5px solid var(--r)}.up{color:#15803d}.dn{color:var(--r)}
 input[type=file]{padding:11px;font-size:13px}
+.b2{transition:transform .12s,background-color .12s}.b2:active{transform:scale(.95);background:rgba(215,25,32,.12)}
+.b2.load{display:flex;align-items:center;justify-content:center;gap:10px}.b2.load::before{border-color:rgba(215,25,32,.25);border-top-color:#d71920}
 </style></head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -178,7 +180,7 @@ row.children[1].onclick=async()=>{if(await api({action:'reset',user_id:id,passwo
 async function delAcc(btn,id){if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent='Yakin?';return}
 if(await api({action:'del',user_id:id})){toast('Akun dihapus');kelola()}}
 let baris=[];
-const muat=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)});
+const muat=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;const gagal=()=>{clearTimeout(t);e.remove();no()},t=setTimeout(gagal,12000);e.onload=()=>{clearTimeout(t);ok()};e.onerror=gagal;document.head.append(e)});
 const xl=()=>window.XLSX?Promise.resolve():muat('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js').catch(()=>muat('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'));
 const stat=(id,t)=>{const e=$(id);if(e)e.textContent=t};
 function simpan(w,nama,id){const type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',blob=new Blob([XLSX.write(w,{bookType:'xlsx',type:'array'})],{type}),e=$(id);if(!e)return;
@@ -194,8 +196,9 @@ add('Harian',[['Toko','Tanggal (YYYY-MM-DD)','Omzet','Struk','Qty'],...d.map(x=>
 add('Rekap Bulanan',[['Toko','Bulan','Omzet','Struk','Qty'],...rekap(7)]);
 add('Rekap Tahunan',[['Toko','Tahun','Omzet','Struk','Qty'],...rekap(4)]);
 simpan(w,`kpi-niceso_${a}_${z}.xlsx`,'#st2')}catch(e){stat('#st2','Gagal ekspor: '+(e?.message||'pustaka Excel tidak bisa dimuat, periksa internet'))}finally{b.disabled=false}}
-function imp(){view='imp';baris=[];shell('Impor & Ekspor Excel',`<section class=cd><b>1. Unduh template</b><p class=mu>Sheet Harian untuk data per tanggal. Sheet Bulanan untuk total bulan lalu atau tahun lalu. Nama toko harus sama dengan di aplikasi.</p><button class=b2 onclick="tpl()">Unduh template</button><div id=st1 class=mu></div></section><section class=cd><b>2. Pilih file yang sudah diisi</b><input type=file accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" onchange="baca(this.files[0])"><div id=pr class=mu></div></section><section class=cd><b>Ekspor data</b><p class=mu>Berisi data harian, rekap bulanan, dan rekap tahunan.</p><label class=mu>Dari <input type=date id=d1 value="${today().slice(0,4)}-01-01"></label><label class=mu>Sampai <input type=date id=d2 value="${today()}"></label><button class=b2 onclick="eks(this)">Ekspor ke Excel</button><div id=st2 class=mu></div></section>`)}
-async function tpl(){stat('#st1','Menyiapkan template…');try{await xl()}catch(e){return stat('#st1','Gagal memuat pustaka Excel, periksa internet.')}const X=XLSX,w=X.utils.book_new(),nm=stores[0]?.name||'Nama Toko';
+function imp(){xl().catch(()=>{});view='imp';baris=[];shell('Impor & Ekspor Excel',`<section class=cd><b>1. Unduh template</b><p class=mu>Sheet Harian untuk data per tanggal. Sheet Bulanan untuk total bulan lalu atau tahun lalu. Nama toko harus sama dengan di aplikasi.</p><button class=b2 onclick="tpl(this)">Unduh template</button><div id=st1 class=mu></div></section><section class=cd><b>2. Pilih file yang sudah diisi</b><input type=file accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" onchange="baca(this.files[0])"><div id=pr class=mu></div></section><section class=cd><b>Ekspor data</b><p class=mu>Berisi data harian, rekap bulanan, dan rekap tahunan.</p><label class=mu>Dari <input type=date id=d1 value="${today().slice(0,4)}-01-01"></label><label class=mu>Sampai <input type=date id=d2 value="${today()}"></label><button class=b2 onclick="eks(this)">Ekspor ke Excel</button><div id=st2 class=mu></div></section>`)}
+async function tpl(b){if(b.disabled)return;const teks=b.textContent;b.disabled=true;b.classList.add('load');b.textContent='Menyiapkan…';try{await buatTpl()}catch(e){stat('#st1','Gagal membuat template: '+e.message)}finally{b.disabled=false;b.classList.remove('load');b.textContent=teks}}
+async function buatTpl(){stat('#st1','Menyiapkan template…');try{await xl()}catch(e){return stat('#st1','Gagal memuat pustaka Excel, periksa internet.')}const X=XLSX,w=X.utils.book_new(),nm=stores[0]?.name||'Nama Toko';
 X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([['Toko','Tanggal (YYYY-MM-DD)','Omzet','Struk','Qty']]),'Harian');
 X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([['Toko','Bulan (1-12)','Tahun','Omzet','Struk','Qty']]),'Bulanan');
 X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([['Daftar nama toko'],...stores.map(s=>[s.name])]),'Toko');simpan(w,'template-niceso.xlsx','#st1')}
