@@ -52,6 +52,14 @@ body.tk #t{bottom:calc(100px + env(safe-area-inset-bottom))}body.tk main{padding
 main.an-r>*{animation:inR .35s ease-out both}main.an-l>*{animation:inL .35s ease-out both}
 @keyframes inR{from{opacity:0;transform:translateX(24px)}}@keyframes inL{from{opacity:0;transform:translateX(-24px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes ring{from{stroke-dashoffset:100}}@keyframes pop{from{transform:translateY(4px) scale(.75)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tb .pl{position:absolute;left:50%;top:-24px;width:68px;height:68px;margin-left:-34px;border-radius:50%;border:7px solid rgba(215,25,32,.22);background:var(--r) padding-box;box-shadow:0 8px 18px -8px rgba(215,25,32,.8)}
+.tb .pl svg{width:28px;height:28px;stroke-width:2.6}.tb button[data-v=in]{align-content:end;padding-bottom:9px}.tb[data-v=in] em{opacity:0}
+body.tk #t{bottom:calc(112px + env(safe-area-inset-bottom))}
+.b1.load,.b1.load:disabled{opacity:1;display:flex;align-items:center;justify-content:center;gap:10px}.b1.load::before{content:"";width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:rot .7s linear infinite}
+.b1.done,.b1.done:disabled{background:#15803d;opacity:1}@keyframes rot{to{transform:rotate(1turn)}}
+.note{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:12.5px}.note:empty{display:none}
+.fl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fl input{padding:0 8px;font-size:14px}
+.dr{border-top:1px solid var(--bd);padding-top:12px}.dr .bt b{font-size:14px}
 </style></head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -63,14 +71,14 @@ const cl=p=>p==null?'':p>=1?'ok':p>=.9?'wn':'er',stName=id=>(stores.find(s=>s.id
 function toast(m){const t=$('#t');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
 const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{dr(0);document.activeElement.blur();mark(v);({dash,in:inp,tgt,kelola,prof})[v]()};
 const ext=()=>window.open(CFG.CATALOG_URL,'_blank');
-let shown;function shell(t,b){const ord={dash:0,in:1,prof:2},an=shown===view?'':(ord[view]<ord[shown]?'an-l':'an-r');shown=view;const A=me.role==='admin',nav=A?[['dash','Dashboard'],['tgt','Target'],['kelola','Toko & Akun']]:[['in','Input Harian'],['dash','Capaian Saya']];
+let shown;function shell(t,b){const ord={dash:0,in:1,prof:2},an=shown===view?'':(ord[view]<ord[shown]?'an-l':'an-r');shown=view;const A=me.role==='admin',nav=A?[['dash','Dashboard'],['tgt','Target'],['kelola','Toko & Akun']]:[['in','Input Harian'],['dash','Pencapaian Saya']];
 document.body.classList.toggle('tk',!A);
 $('#app').innerHTML=`<header><button class=ib onclick="dr(1)" aria-label="Buka menu">☰</button>${A?`<b>${t}</b>`:`<div class=hi><small>${esc(stName(me.store_id))}</small><b>${t}</b></div><div class=av>${ini()}</div>`}</header><div id=sc onclick="dr(0)"></div><aside id=sd><div class=lg>NICESO <span>KPI</span></div><div class=who>${esc(me.name||'')}<small>${A?'Admin':esc(stName(me.store_id))}</small></div>${nav.map(n=>`<a class="${view===n[0]?'on':''}" onclick="go('${n[0]}')">${n[1]}</a>`).join('')}${CFG.CATALOG_URL?`<p class=sec>Link Eksternal</p><a onclick="ext()">Katalog NICESO ↗</a>`:''}<p class=sec>Tampilan</p><div class=th><button data-m=light onclick="setTheme('light')">Terang</button><button data-m=dark onclick="setTheme('dark')">Gelap</button><button data-m=auto onclick="setTheme('auto')">Otomatis</button></div><a class=out onclick="sb.auth.signOut().then(showLogin)">Keluar</a></aside><main class="${A?'':'tp'} ${an}">${b}</main>`;mark(view);if(an)scrollTo(0,0)}
 const ini=()=>esc((me.name||stName(me.store_id)||'T').trim().charAt(0).toUpperCase());
 const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const nv=document.createElement('nav');nv.className='tb';
 const tbb=(v,d,l,x)=>`<button data-v=${v} onclick="go('${v}')">${x?`<span class=pl>${ic(d)}</span>`:ic(d)}${l}</button>`;
-nv.innerHTML='<em></em>'+tbb('dash','<path d="M5 20V11M12 20V4M19 20v-6"/>','Capaian')+tbb('in','<path d="M12 5v14M5 12h14"/>','Input',1)+tbb('prof','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>','Profil');
+nv.innerHTML='<em></em>'+tbb('dash','<path d="M5 20V11M12 20V4M19 20v-6"/>','Pencapaian')+tbb('in','<path d="M12 5v14M5 12h14"/>','Input',1)+tbb('prof','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>','Profil');
 document.body.append(nv);
 function mark(v){nv.dataset.v=v;nv.querySelectorAll('button').forEach(e=>e.classList.toggle('on',e.dataset.v===v))}
 const kb=o=>document.body.classList.toggle('kb',o),typing=e=>e&&e.matches('input:not([type=date]):not([type=month]),textarea');
@@ -93,20 +101,33 @@ const po=tg&&tg.omzet?o/tg.omzet:null,pa=tg&&tg.atv?atv/tg.atv:null,pu=tg&&+tg.u
 const score=po==null||pa==null||pu==null?null:Math.round((Math.min(po,1.2)*.5+Math.min(pa,1.2)*.25+Math.min(pu,1.2)*.25)*100);
 return{s,o,atv,utp,po,pa,pu,tg,score,proj:el?o/el*dim:0}}
 const ring=v=>`<div class="ring ${cl(v==null?null:v/100)}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx=60 cy=60 r=52 />${v?`<circle class=v cx=60 cy=60 r=52 pathLength=100 style="stroke-dashoffset:${100-Math.min(v,100)}"/>`:''}</svg><div><b>${v??'–'}</b><small>${v==null?'Belum ada skor':v>=100?'Target tercapai':v>=90?'Hampir tercapai':'Perlu dikejar'}</small></div></div>`;
+let f1,f2,fm,hari=[];
+function rinci(){const L=hari.filter(x=>x.day>=f1&&x.day<=f2),sum=k=>L.reduce((a,r)=>a+ +r[k],0),o=sum('omzet'),st=sum('struk'),q=sum('qty');
+$('#dt').innerHTML=L.length?`<div class=pvw><div><small>Total omzet</small><b style="font-size:15px">${rp(o)}</b></div><div><small>Hari terinput</small><b style="font-size:15px">${L.length} hari</b></div></div><p class=mu>Struk ${nf(st)} · Qty ${nf(q)} · ATV ${st?rp(o/st):'–'} · UTP ${st?nf(q/st):'–'}</p>${L.map(r=>`<div class=dr><div class=bt><b>${new Date(r.day+'T00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'})}</b><b>${rp(r.omzet)}</b></div><p class=mu>Struk ${nf(r.struk)} · Qty ${nf(r.qty)} · ATV ${r.struk?rp(r.omzet/r.struk):'–'} · UTP ${r.struk?nf(r.qty/r.struk):'–'}</p></div>`).join('')}`:'<p class=mu>Belum ada input pada rentang tanggal ini.</p>'}
 async function dash(){view='dash';const[y,m]=ym.split('-').map(Number),last=new Date(y,m,0).getDate(),A=me.role==='admin';
 const[r,t]=await Promise.all([sb.from('daily_sales').select('*').gte('day',ym+'-01').lte('day',ym+'-'+last),sb.from('targets').select('*').eq('month',ym+'-01')]);
 if(view!=='dash')return;
 const el=ym===today().slice(0,7)?+today().slice(8):last;
 const L=(A?stores:stores.filter(s=>s.id===me.store_id)).map(s=>calc(s,(r.data||[]).filter(x=>x.store_id===s.id),(t.data||[]).find(x=>x.store_id===s.id),el,last)).sort((a,b)=>(b.score??-1)-(a.score??-1));
 const to=L.reduce((a,c)=>a+c.o,0),tt=L.reduce((a,c)=>a+(c.tg?+c.tg.omzet:0),0);
-const sum=A?`<section class=cd><span class=mu>Total omzet area</span><b style="font-size:24px">${rp(to)}</b>${tt?bar('Capaian target',Math.round(to/tt*100)+'%',rp(tt),to/tt):''}</section>`:'';
-shell(A?'Dashboard':'Capaian Saya',`<input type=month value="${ym}" onchange="ym=this.value;dash()">${sum}${L.map((c,i)=>`<section class="cd ${A?'':'hero'}">${A?`<div class=hd><span class=rk>${i+1}</span><b>${esc(c.s.name)}</b><span class="sc ${cl(c.score==null?null:c.score/100)}">${c.score==null?'–':c.score}</span></div>`:ring(c.score)}${bar('Omzet',rp(c.o),c.tg&&c.tg.omzet?rp(c.tg.omzet):'',c.po)}${bar('ATV',rp(c.atv),c.tg&&c.tg.atv?rp(c.tg.atv):'',c.pa)}${bar('UTP',nf(c.utp),c.tg&&+c.tg.utp?nf(c.tg.utp):'',c.pu)}<p class=mu>Proyeksi akhir bulan <b>${rp(c.proj)}</b>${c.tg&&c.tg.omzet?' · '+Math.round(c.proj/c.tg.omzet*100)+'% dari target':''}</p></section>`).join('')||'<p class=mu>Belum ada data.</p>'}`)}
-function inp(){view='in';shell('Input Harian',`<section class=cd><label>Tanggal<input id=dy type=date max="${today()}" value="${today()}" onchange="ld()"></label><div class=g3><label>Omzet (Rp)<input id=om type=number inputmode=numeric min=0 oninput=pv()></label><label>Struk<input id=sk type=number inputmode=numeric min=0 oninput=pv()></label><label>Qty (pcs)<input id=qy type=number inputmode=numeric min=0 oninput=pv()></label></div><div class=pvw><div><small>ATV</small><b id=pa>–</b></div><div><small>UTP</small><b id=pu>–</b></div></div><button class=b1 id=sv onclick=save()>Simpan</button></section>`);ld()}
+const sum=A?`<section class=cd><span class=mu>Total omzet area</span><b style="font-size:24px">${rp(to)}</b>${tt?bar('Pencapaian target',Math.round(to/tt*100)+'%',rp(tt),to/tt):''}</section>`:'';
+let det='';if(!A){const a=ym+'-01',z=ym+'-'+String(last).padStart(2,'0');if(fm!==ym){fm=ym;f1=a;f2=z}
+hari=(r.data||[]).filter(x=>x.store_id===me.store_id).sort((x,y)=>y.day.localeCompare(x.day));
+det=`<section class=cd><b>Rincian harian</b><div class=fl><label>Dari<input type=date min=${a} max=${z} value=${f1} onchange="f1=this.value||'${a}';rinci()"></label><label>Sampai<input type=date min=${a} max=${z} value=${f2} onchange="f2=this.value||'${z}';rinci()"></label></div><div id=dt style="display:grid;gap:12px"></div></section>`}
+shell(A?'Dashboard':'Pencapaian Saya',`<input type=month value="${ym}" onchange="ym=this.value;dash()">${sum}${L.map((c,i)=>`<section class="cd ${A?'':'hero'}">${A?`<div class=hd><span class=rk>${i+1}</span><b>${esc(c.s.name)}</b><span class="sc ${cl(c.score==null?null:c.score/100)}">${c.score==null?'–':c.score}</span></div>`:ring(c.score)}${bar('Omzet',rp(c.o),c.tg&&c.tg.omzet?rp(c.tg.omzet):'',c.po)}${bar('ATV',rp(c.atv),c.tg&&c.tg.atv?rp(c.tg.atv):'',c.pa)}${bar('UTP',nf(c.utp),c.tg&&+c.tg.utp?nf(c.tg.utp):'',c.pu)}<p class=mu>Proyeksi akhir bulan <b>${rp(c.proj)}</b>${c.tg&&c.tg.omzet?' · '+Math.round(c.proj/c.tg.omzet*100)+'% dari target':''}</p></section>`).join('')||'<p class=mu>Belum ada data.</p>'}${det}`);if(!A)rinci()}
+function inp(){view='in';shell('Input Harian',`<section class=cd><label>Tanggal<input id=dy type=date max="${today()}" value="${today()}" onchange="ld()"></label><div class=g3><label>Omzet (Rp)<input id=om type=number inputmode=numeric min=0 oninput=pv()></label><label>Struk<input id=sk type=number inputmode=numeric min=0 oninput=pv()></label><label>Qty (pcs)<input id=qy type=number inputmode=numeric min=0 oninput=pv()></label></div><div class=pvw><div><small>ATV</small><b id=pa>–</b></div><div><small>UTP</small><b id=pu>–</b></div></div><p class=note id=nt></p><button class=b1 id=sv onclick=save()>Simpan</button></section>`);ld()}
 function pv(){const o=+$('#om').value,s=+$('#sk').value,q=+$('#qy').value;$('#pa').textContent=s?rp(o/s):'–';$('#pu').textContent=s?nf(q/s):'–'}
-async function ld(){const{data}=await sb.from('daily_sales').select('*').eq('store_id',me.store_id).eq('day',$('#dy').value).maybeSingle();$('#om').value=data?data.omzet:'';$('#sk').value=data?data.struk:'';$('#qy').value=data?data.qty:'';pv()}
-async function save(){if(['#om','#sk','#qy'].some(i=>$(i).value===''))return toast('Lengkapi semua kolom');const b=$('#sv');b.disabled=true;b.textContent='Menyimpan…';
-const{error}=await sb.from('daily_sales').upsert({store_id:me.store_id,day:$('#dy').value,omzet:+$('#om').value,struk:+$('#sk').value,qty:+$('#qy').value,updated_at:new Date().toISOString()},{onConflict:'store_id,day'});
-b.disabled=false;if(error){b.textContent='Simpan';return toast('Gagal menyimpan: '+error.message)}b.textContent='Tersimpan ✓';setTimeout(()=>b.textContent='Simpan',1600)}
+async function ld(){const d=$('#dy'),day=d.value;['#om','#sk','#qy'].forEach(i=>$(i).value='');$('#nt').textContent='';pv();
+const{data}=await sb.from('daily_sales').select('*').eq('store_id',me.store_id).eq('day',day).maybeSingle();if(data&&d.isConnected&&d.value===day)info(data)}
+function info(r){$('#nt').textContent=`Tanggal ini sudah diinput: ${rp(r.omzet)}, ${nf(r.struk)} struk, ${nf(r.qty)} pcs. Simpan lagi untuk mengganti.`}
+async function save(){if(['#om','#sk','#qy'].some(i=>$(i).value===''))return toast('Lengkapi semua kolom');const b=$('#sv'),day=$('#dy').value;
+const row={store_id:me.store_id,day,omzet:+$('#om').value,struk:+$('#sk').value,qty:+$('#qy').value,updated_at:new Date().toISOString()};
+document.activeElement.blur();b.disabled=true;b.classList.add('load');b.textContent='Menyimpan…';
+const[{error}]=await Promise.all([sb.from('daily_sales').upsert(row,{onConflict:'store_id,day'}),new Promise(r=>setTimeout(r,600))]);
+b.classList.remove('load');if(error){b.disabled=false;b.textContent='Simpan';return toast('Gagal menyimpan: '+error.message)}
+b.classList.add('done');b.textContent='Tersimpan ✓';
+if(b.isConnected&&$('#dy').value===day){['#om','#sk','#qy'].forEach(i=>$(i).value='');pv();info(row)}
+setTimeout(()=>{b.classList.remove('done');b.disabled=false;b.textContent='Simpan'},1800)}
 async function tgt(){view='tgt';const{data}=await sb.from('targets').select('*').eq('month',ym+'-01');
 shell('Target Bulanan',`<input type=month value="${ym}" onchange="ym=this.value;tgt()">${stores.map(s=>{const t=(data||[]).find(x=>x.store_id===s.id)||{};return`<section class=cd data-s="${s.id}"><b>${esc(s.name)}</b><div class=g3><label>Omzet<input type=number class=to value="${t.omzet||''}"></label><label>ATV<input type=number class=ta value="${t.atv||''}"></label><label>UTP<input type=number step=0.01 class=tu value="${t.utp||''}"></label></div></section>`}).join('')}<button class=b1 onclick=saveT()>Simpan target</button>`)}
 async function saveT(){const rows=[...document.querySelectorAll('[data-s]')].map(e=>({store_id:e.dataset.s,month:ym+'-01',omzet:+e.querySelector('.to').value||0,atv:+e.querySelector('.ta').value||0,utp:+e.querySelector('.tu').value||0}));
