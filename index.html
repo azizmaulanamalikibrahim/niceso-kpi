@@ -180,20 +180,25 @@ if(await api({action:'del',user_id:id})){toast('Akun dihapus');kelola()}}
 let baris=[];
 const muat=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)});
 const xl=()=>window.XLSX?Promise.resolve():muat('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js').catch(()=>muat('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'));
+const stat=(id,t)=>{const e=$(id);if(e)e.textContent=t};
+function simpan(w,nama,id){const type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',blob=new Blob([XLSX.write(w,{bookType:'xlsx',type:'array'})],{type}),e=$(id);if(!e)return;
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nama;a.textContent='Unduh '+nama;a.className='b2';a.style.display='block';e.textContent='File siap. Ketuk untuk menyimpan:';e.append(a);
+const f=new File([blob],nama,{type});if(navigator.canShare?.({files:[f]})){const s=document.createElement('button');s.className='b2';s.textContent='Bagikan / simpan ke…';s.onclick=()=>navigator.share({files:[f]}).catch(x=>{if(x.name!=='AbortError')toast('Tidak bisa membagikan: '+x.message)});e.append(s)}}
 async function eks(b){const a=$('#d1').value,z=$('#d2').value;if(!a||!z||a>z)return toast('Periksa rentang tanggal');b.disabled=true;
+stat('#st2','Menyiapkan data…');
 try{await xl();const d=[];for(;;){const{data,error}=await sb.from('daily_sales').select('store_id,day,omzet,struk,qty').gte('day',a).lte('day',z).order('day').order('store_id').range(d.length,d.length+999);if(error)throw error;if(!data.length)break;d.push(...data)}
-if(!d.length)return toast('Tidak ada data pada rentang ini');
+if(!d.length)return stat('#st2','Tidak ada data pada rentang ini.');
 const X=XLSX,w=X.utils.book_new(),nm=id=>stores.find(s=>s.id===id)?.name||String(id),add=(n,r)=>X.utils.book_append_sheet(w,X.utils.aoa_to_sheet(r),n);
 const rekap=len=>{const m=new Map;for(const x of d){const p=x.day.slice(0,len),k=p+'|'+x.store_id,r=m.get(k)||[nm(x.store_id),p,0,0,0];r[2]+=+x.omzet||0;r[3]+=+x.struk||0;r[4]+=+x.qty||0;m.set(k,r)}return[...m.values()]};
 add('Harian',[['Toko','Tanggal (YYYY-MM-DD)','Omzet','Struk','Qty'],...d.map(x=>[nm(x.store_id),x.day,+x.omzet||0,+x.struk||0,+x.qty||0])]);
 add('Rekap Bulanan',[['Toko','Bulan','Omzet','Struk','Qty'],...rekap(7)]);
 add('Rekap Tahunan',[['Toko','Tahun','Omzet','Struk','Qty'],...rekap(4)]);
-X.writeFile(w,`kpi-niceso_${a}_${z}.xlsx`)}catch(e){toast('Gagal mengekspor, periksa koneksi')}finally{b.disabled=false}}
-function imp(){view='imp';baris=[];shell('Impor & Ekspor Excel',`<section class=cd><b>1. Unduh template</b><p class=mu>Sheet Harian untuk data per tanggal. Sheet Bulanan untuk total bulan lalu atau tahun lalu. Nama toko harus sama dengan di aplikasi.</p><button class=b2 onclick="tpl()">Unduh template</button></section><section class=cd><b>2. Pilih file yang sudah diisi</b><input type=file accept=".xlsx,.xls" onchange="baca(this.files[0])"><div id=pr class=mu></div></section><section class=cd><b>Ekspor data</b><p class=mu>Berisi data harian, rekap bulanan, dan rekap tahunan.</p><label class=mu>Dari <input type=date id=d1 value="${today().slice(0,4)}-01-01"></label><label class=mu>Sampai <input type=date id=d2 value="${today()}"></label><button class=b2 onclick="eks(this)">Ekspor ke Excel</button></section>`)}
-async function tpl(){try{await xl()}catch(e){return toast('Gagal memuat pembaca Excel')}const X=XLSX,w=X.utils.book_new(),nm=stores[0]?.name||'Nama Toko';
+simpan(w,`kpi-niceso_${a}_${z}.xlsx`,'#st2')}catch(e){stat('#st2','Gagal ekspor: '+(e?.message||'pustaka Excel tidak bisa dimuat, periksa internet'))}finally{b.disabled=false}}
+function imp(){view='imp';baris=[];shell('Impor & Ekspor Excel',`<section class=cd><b>1. Unduh template</b><p class=mu>Sheet Harian untuk data per tanggal. Sheet Bulanan untuk total bulan lalu atau tahun lalu. Nama toko harus sama dengan di aplikasi.</p><button class=b2 onclick="tpl()">Unduh template</button><div id=st1 class=mu></div></section><section class=cd><b>2. Pilih file yang sudah diisi</b><input type=file accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" onchange="baca(this.files[0])"><div id=pr class=mu></div></section><section class=cd><b>Ekspor data</b><p class=mu>Berisi data harian, rekap bulanan, dan rekap tahunan.</p><label class=mu>Dari <input type=date id=d1 value="${today().slice(0,4)}-01-01"></label><label class=mu>Sampai <input type=date id=d2 value="${today()}"></label><button class=b2 onclick="eks(this)">Ekspor ke Excel</button><div id=st2 class=mu></div></section>`)}
+async function tpl(){stat('#st1','Menyiapkan template…');try{await xl()}catch(e){return stat('#st1','Gagal memuat pustaka Excel, periksa internet.')}const X=XLSX,w=X.utils.book_new(),nm=stores[0]?.name||'Nama Toko';
 X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([['Toko','Tanggal (YYYY-MM-DD)','Omzet','Struk','Qty']]),'Harian');
 X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([['Toko','Bulan (1-12)','Tahun','Omzet','Struk','Qty']]),'Bulanan');
-X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([['Daftar nama toko'],...stores.map(s=>[s.name])]),'Toko');X.writeFile(w,'template-niceso.xlsx')}
+X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([['Daftar nama toko'],...stores.map(s=>[s.name])]),'Toko');simpan(w,'template-niceso.xlsx','#st1')}
 function tanggal(v){let y,m,d;if(typeof v==='number'){const c=XLSX.SSF.parse_date_code(v);if(!c)return;({y,m,d}=c)}else{const a=String(v).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/),b=String(v).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(a)[,y,m,d]=a.map(Number);else if(b)[,d,m,y]=b.map(Number);else return}
 const t=new Date(Date.UTC(y,m-1,d));if(y>=2000&&t.getUTCMonth()===m-1&&t.getUTCDate()===d)return t.toISOString().slice(0,10)}
 const angka=v=>typeof v==='number'?v:/^(Rp)?\s*\d{1,3}(\.\d{3})*$|^\d+$/i.test(String(v).trim())?+String(v).replace(/\D/g,''):NaN;
@@ -208,7 +213,7 @@ const k=st.id+day;if(seen.has(k)){err.push(at+': data ganda');continue}seen.add(
 if(B){const m=day.slice(0,7),{data,error}=await sb.from('daily_sales').select('day').eq('store_id',st.id).gte('day',day).lte('day',m+'-'+dim(m));
 if(error||data.some(x=>x.day!==day)){err.push(at+(error?': gagal memeriksa data':': bulan ini sudah punya data harian'));continue}
 if(rows.length&&[...seen].some(x=>x!==k&&x.startsWith(st.id+m))){err.push(at+': bentrok dengan sheet Harian');continue}}
-baris.push({store_id:st.id,day,omzet,struk,qty,updated_at:new Date().toISOString()})}}}catch(e){err.push('File tidak bisa dibaca atau koneksi bermasalah')}
+baris.push({store_id:st.id,day,omzet,struk,qty,updated_at:new Date().toISOString()})}}}catch(e){err.push('File tidak bisa dibaca atau koneksi bermasalah: '+(e?.message||'pustaka Excel gagal dimuat'))}
 if(!pr.isConnected)return;if(err.length){baris=[];pr.innerHTML='<b class=er>Perbaiki dulu, belum ada yang disimpan:</b><br>'+err.slice(0,10).map(esc).join('<br>')+(err.length>10?`<br>dan ${err.length-10} lainnya`:'')}
 else pr.innerHTML=baris.length?`<p>${baris.length} baris siap diimpor. Data pada toko dan tanggal yang sama akan diganti.</p><button class=b1 style="width:100%;margin-top:10px" onclick="kirim(this)">Impor sekarang</button>`:'Tidak ada data di sheet Harian atau Bulanan.'}
 async function kirim(b){b.disabled=true;b.classList.add('load');b.textContent='Mengimpor…';
