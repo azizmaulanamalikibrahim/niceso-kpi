@@ -22,6 +22,15 @@ body.op #sd{transform:none}#sc{position:fixed;inset:0;z-index:19;background:rgba
 #sd a{padding:11px 12px;border-radius:12px;cursor:pointer}#sd a.on{background:var(--bg);font-weight:700}.sec{margin:14px 10px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}.out{margin-top:auto;color:var(--er)}
 .lgn{max-width:360px;margin:12vh auto 0;padding:16px;display:grid;gap:14px}.lgn h1{font-size:24px}.lgn h1 span{color:var(--r)}.er{color:var(--er)}
 #t{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}#t.on{opacity:1}
+main.tp{padding-bottom:calc(110px + env(safe-area-inset-bottom))}main.tp~#x{display:none}
+.tb{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;height:66px;display:flex;z-index:10;filter:drop-shadow(0 4px 14px rgba(0,0,0,.18))}
+.tb>button{flex:1;border:0;background:var(--c);color:var(--mu);font:inherit;font-size:12px;display:grid;place-content:center;justify-items:center;gap:2px}
+.tb>button:first-child{border-radius:22px 0 0 22px}.tb>button:last-child{border-radius:0 22px 22px 0}.tb>button.on{color:var(--r);font-weight:700}
+.tb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.md{position:relative;width:120px;margin:0 -1px}.md>svg{width:100%;height:100%;fill:var(--c);stroke:none;display:block}
+.fab{position:absolute;left:50%;top:-24px;transform:translateX(-50%);width:60px;height:60px;border:0;border-radius:50%;background:#d71920;color:#fff;display:grid;place-items:center}
+.fab svg{width:30px;height:30px;stroke-width:2.5}
+body.tk #t{bottom:calc(120px + env(safe-area-inset-bottom))}
 </style></head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -31,10 +40,15 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4)
 let me,stores=[],view,ym=today().slice(0,7);
 const cl=p=>p==null?'':p>=1?'ok':p>=.9?'wn':'er',stName=id=>(stores.find(s=>s.id===id)||{}).name||'';
 function toast(m){const t=$('#t');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
-const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{dr(0);({dash,in:inp,tgt,kelola})[v]()};
+const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{dr(0);({dash,in:inp,tgt,kelola,prof})[v]()};
 const ext=()=>window.open(CFG.CATALOG_URL,'_blank');
 function shell(t,b){const A=me.role==='admin',nav=A?[['dash','Dashboard'],['tgt','Target'],['kelola','Toko & Akun']]:[['in','Input Harian'],['dash','Capaian Saya']];
-$('#app').innerHTML=`<header><button class=ib onclick="dr(1)" aria-label="Menu">☰</button><b>${t}</b></header><div id=sc onclick="dr(0)"></div><aside id=sd><div class=lg>NICESO <span>KPI</span></div><div class=who>${esc(me.name||'')}<small>${A?'Admin':esc(stName(me.store_id))}</small></div>${nav.map(n=>`<a class="${view===n[0]?'on':''}" onclick="go('${n[0]}')">${n[1]}</a>`).join('')}${CFG.CATALOG_URL?`<p class=sec>Link Eksternal</p><a onclick="ext()">Katalog NICESO ↗</a>`:''}<a class=out onclick="sb.auth.signOut().then(showLogin)">Keluar</a></aside><main>${b}</main>`}
+document.body.classList.toggle('tk',!A);
+$('#app').innerHTML=`<header><button class=ib onclick="dr(1)" aria-label="Menu">☰</button><b>${t}</b></header><div id=sc onclick="dr(0)"></div><aside id=sd><div class=lg>NICESO <span>KPI</span></div><div class=who>${esc(me.name||'')}<small>${A?'Admin':esc(stName(me.store_id))}</small></div>${nav.map(n=>`<a class="${view===n[0]?'on':''}" onclick="go('${n[0]}')">${n[1]}</a>`).join('')}${CFG.CATALOG_URL?`<p class=sec>Link Eksternal</p><a onclick="ext()">Katalog NICESO ↗</a>`:''}<a class=out onclick="sb.auth.signOut().then(showLogin)">Keluar</a></aside><main class="${A?'':'tp'}">${b}</main>${A?'':tabs()}`}
+const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const tabs=()=>`<nav class=tb><button class="${view==='dash'?'on':''}" onclick="go('dash')">${ic('<path d="M5 20V11M12 20V4M19 20v-6"/>')}KPI</button><div class=md><svg viewBox="0 0 120 66" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H8C30 0 32 45 60 45S90 0 112 0H120V66H0Z"/></svg><button class=fab aria-label="Input harian" onclick="go('in')">${ic('<path d="M12 5v14M5 12h14"/>')}</button></div><button class="${view==='prof'?'on':''}" onclick="go('prof')">${ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>')}Profil</button></nav>`;
+async function prof(){view='prof';const{data:{session}}=await sb.auth.getSession();
+shell('Profil',`<section class=cd><div><small class=mu>Nama</small><br><b>${esc(me.name||'-')}</b></div><div><small class=mu>Toko</small><br><b>${esc(stName(me.store_id))}</b></div><div><small class=mu>Email</small><br><b>${esc(session?.user.email)}</b></div><button class=b1 onclick="sb.auth.signOut().then(showLogin)">Keluar</button></section>`)}
 function showLogin(){$('#app').innerHTML=`<div class=lgn><h1>NICESO <span>KPI</span></h1><label>Email<input id=em type=email autocomplete=username></label><label>Password<input id=pw type=password autocomplete=current-password onkeydown="if(event.key==='Enter')login()"></label><p class=er id=le></p><button class=b1 onclick="login()">Masuk</button></div>`}
 async function login(){const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error){$('#le').textContent='Email atau password salah';return}boot()}
 async function boot(){const{data:{session}}=await sb.auth.getSession();if(!session)return showLogin();
