@@ -62,6 +62,10 @@ body.tk #t{bottom:calc(112px + env(safe-area-inset-bottom))}
 .dr{border-top:1px solid var(--bd);padding-top:12px}.dr .bt b{font-size:14px}
 .ak{flex-wrap:wrap}.ak>span{flex-basis:100%}.ak>.b2{flex:1}.ak>.pri{background:var(--r);border-color:var(--r);color:#fff}
 .bk{height:40px;padding:0 14px;flex:none;border:0;border-radius:12px;background:var(--r);color:#fff;font-size:12.5px;font-weight:600}.ring b i{font-style:normal;font-size:22px;margin-left:2px}
+.big{font-size:30px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}.pct{font-size:20px;font-weight:700;background:var(--r);color:#fff;border-radius:12px;padding:4px 12px}
+.st{background:var(--c);border:1px solid var(--bd);border-radius:18px;padding:14px;min-width:0}.st small{display:block;color:var(--mu);font-size:12px}.st b{display:block;font-size:16px;overflow-wrap:anywhere}.st span{font-size:11.5px;color:var(--mu)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.st.w{grid-column:1/-1;border-left:5px solid var(--r)}.up{color:#15803d}.dn{color:var(--r)}
+input[type=file]{padding:11px;font-size:13px}
 </style></head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -71,12 +75,12 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4)
 let me,stores=[],view,ym=today().slice(0,7);
 const cl=p=>p==null?'':p>=1?'ok':p>=.9?'wn':'er',stName=id=>(stores.find(s=>s.id===id)||{}).name||'';
 function toast(m){const t=$('#t');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
-const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{dr(0);document.activeElement.blur();mark(v);({dash,in:inp,tgt,kelola,prof})[v]()};
+const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{dr(0);document.activeElement.blur();mark(v);({dash,in:inp,tgt,kelola,prof,imp})[v]()};
 const ext=()=>window.open(CFG.CATALOG_URL,'_blank');
 let shown;let adm=null;
 function masuk(id){adm=me;me={...me,role:'store',store_id:id,name:stName(id)};fm='';shown=undefined;go('dash')}
 function balik(){me=adm;adm=null;shown=undefined;go('kelola')}
-function shell(t,b){const ord={dash:0,in:1,prof:2},an=shown===view?'':(ord[view]<ord[shown]?'an-l':'an-r');shown=view;const A=me.role==='admin',nav=A?[['dash','Dashboard'],['tgt','Target'],['kelola','Toko & Akun']]:[['in','Input Harian'],['dash','Pencapaian Saya']];
+function shell(t,b){const ord={dash:0,in:1,prof:2},an=shown===view?'':(ord[view]<ord[shown]?'an-l':'an-r');shown=view;const A=me.role==='admin',nav=A?[['dash','Dashboard'],['tgt','Target'],['kelola','Toko & Akun'],['imp','Impor Excel']]:[['in','Input Harian'],['dash','Pencapaian Saya']];
 document.body.classList.toggle('tk',!A);
 $('#app').innerHTML=`<header><button class=ib onclick="dr(1)" aria-label="Buka menu">☰</button>${A?`<b>${t}</b>`:`<div class=hi><small>${esc(stName(me.store_id))}</small><b>${t}</b></div>${adm?`<button class=bk onclick="balik()">Kembali ke Admin</button>`:`<div class=av>${ini()}</div>`}`}</header><div id=sc onclick="dr(0)"></div><aside id=sd><div class=lg>NICESO <span>KPI</span></div><div class=who>${esc(me.name||'')}<small>${A?'Admin':adm?'Dilihat oleh admin':esc(stName(me.store_id))}</small></div>${nav.map(n=>`<a class="${view===n[0]?'on':''}" onclick="go('${n[0]}')">${n[1]}</a>`).join('')}${CFG.CATALOG_URL?`<p class=sec>Link Eksternal</p><a onclick="ext()">Katalog NICESO ↗</a>`:''}<p class=sec>Tampilan</p><div class=th><button data-m=light onclick="setTheme('light')">Terang</button><button data-m=dark onclick="setTheme('dark')">Gelap</button><button data-m=auto onclick="setTheme('auto')">Otomatis</button></div>${adm?`<a onclick="balik()">Kembali ke Admin</a>`:''}<a class=out onclick="sb.auth.signOut().then(showLogin)">Keluar</a></aside><main class="${A?'':'tp'} ${an}">${b}</main>`;mark(view);if(an)scrollTo(0,0)}
 const ini=()=>esc((me.name||stName(me.store_id)||'T').trim().charAt(0).toUpperCase());
@@ -109,6 +113,21 @@ const ring=v=>`<div class="ring ${cl(v==null?null:v/100)}"><svg viewBox="0 0 120
 let f1,f2,fm,hari=[];
 function rinci(){const L=hari.filter(x=>x.day>=f1&&x.day<=f2),sum=k=>L.reduce((a,r)=>a+ +r[k],0),o=sum('omzet'),st=sum('struk'),q=sum('qty');
 $('#dt').innerHTML=L.length?`<div class=pvw><div><small>Total omzet</small><b style="font-size:15px">${rp(o)}</b></div><div><small>Hari terinput</small><b style="font-size:15px">${L.length} hari</b></div></div><p class=mu>Struk ${nf(st)} · Qty ${nf(q)} · ATV ${st?rp(o/st):'–'} · UTP ${st?nf(q/st):'–'}</p>${L.map(r=>`<div class=dr><div class=bt><b>${new Date(r.day+'T00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'})}</b><b>${rp(r.omzet)}</b></div><p class=mu>Struk ${nf(r.struk)} · Qty ${nf(r.qty)} · ATV ${r.struk?rp(r.omzet/r.struk):'–'} · UTP ${r.struk?nf(r.qty/r.struk):'–'}</p></div>`).join('')}`:'<p class=mu>Belum ada input pada rentang tanggal ini.</p>'}
+const shift=(v,n)=>{const[y,m]=v.split('-').map(Number),d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const dim=v=>{const[y,m]=v.split('-').map(Number);return new Date(y,m,0).getDate()};
+async function lalu(v,cut){const{data,error}=await sb.from('daily_sales').select('day,omzet').eq('store_id',me.store_id).gte('day',v+'-01').lte('day',v+'-'+dim(v));
+if(error||!data.length)return null;const sum=a=>a.reduce((x,r)=>x+ +r.omzet,0);
+if(cut<31&&data.length===1&&data[0].day.endsWith('-01'))return sum(data)*Math.min(cut,dim(v))/dim(v);
+return sum(data.filter(r=>+r.day.slice(8)<=cut))}
+function tumbuh(label,now,old){const g=old?(now-old)/old*100:null;return`<div class=st><small>${label}</small><b class="${g==null?'':g>=0?'up':'dn'}">${g==null?'–':(g>=0?'▲ ':'▼ ')+nf(Math.abs(g))+'%'}</b><span>${old==null?'Belum ada data':'Pembanding '+rp(old)}</span></div>`}
+function pen(c,o1,o12,el,last){const t=c.tg?+c.tg.omzet:0,o=c.o,kurang=Math.max(0,t-o),now=ym===today().slice(0,7),n=hari.length,avg=n?o/n:0,
+sisa=now?last-el+(hari.some(r=>r.day===today())?0:1):0;
+const th=!t?['–','Target belum diisi']:!now?[rp(t/last),'Rata-rata target bulan ini']:!kurang?['Tercapai','Target bulan ini sudah terpenuhi']:sisa?[rp(kurang/sisa),'Perlu per hari, sisa '+sisa+' hari']:['–','Tidak ada sisa hari'];
+return`<section class="cd hero"><div><small class=mu>Omzet bulan ini</small><div class=big>${rp(o)}</div><span class=mu>Target ${t?rp(t):'belum diisi'}</span></div><div class=hd><b>Persentase pencapaian</b><span class=pct>${t?nf(o/t*100)+'%':'–'}</span></div>${bar('Progres',rp(o),t?rp(t):'',t?o/t:null)}</section>
+<div class=two><div class="st w"><small>Kekurangan omzet</small><b class=big>${t?rp(kurang):'–'}</b>${t&&o>t?`<span>Lebih ${rp(o-t)} dari target</span>`:''}</div>
+<div class=st><small>Target harian</small><b>${th[0]}</b><span>${th[1]}</span></div><div class=st><small>Rata-rata harian</small><b>${rp(avg)}</b><span>${t&&n?nf(avg/(t/last)*100)+'% dari target harian, ':''}${n} hari terinput</span></div>
+${tumbuh('Pertumbuhan MoM',o,o1)}${tumbuh('Pertumbuhan YoY',o,o12)}</div>
+<section class=cd>${ring(c.score)}<p class=mu style="text-align:center">Skor gabungan: omzet 50%, ATV 25%, UTP 25%</p>${bar('ATV',rp(c.atv),c.tg&&c.tg.atv?rp(c.tg.atv):'',c.pa)}${bar('UTP',nf(c.utp),c.tg&&+c.tg.utp?nf(c.tg.utp):'',c.pu)}<p class=mu>Proyeksi akhir bulan <b>${rp(c.proj)}</b></p></section>`}
 async function dash(){view='dash';const[y,m]=ym.split('-').map(Number),last=new Date(y,m,0).getDate(),A=me.role==='admin';
 const[r,t]=await Promise.all([sb.from('daily_sales').select('*').gte('day',ym+'-01').lte('day',ym+'-'+last),sb.from('targets').select('*').eq('month',ym+'-01')]);
 if(view!=='dash')return;
@@ -119,6 +138,9 @@ const sum=A?`<section class=cd><span class=mu>Total omzet area</span><b style="f
 let det='';if(!A){const a=ym+'-01',z=ym+'-'+String(last).padStart(2,'0');if(fm!==ym){fm=ym;f1=a;f2=z}
 hari=(r.data||[]).filter(x=>x.store_id===me.store_id).sort((x,y)=>y.day.localeCompare(x.day));
 det=`<section class=cd><b>Rincian harian</b><div class=fl><label>Dari<input type=date min=${a} max=${z} value=${f1} onchange="f1=this.value||'${a}';rinci()"></label><label>Sampai<input type=date min=${a} max=${z} value=${f2} onchange="f2=this.value||'${z}';rinci()"></label></div><div id=dt style="display:grid;gap:12px"></div></section>`}
+if(!A){const m=ym,cut=m===today().slice(0,7)?Math.max(0,...hari.map(x=>+x.day.slice(8))):31;
+const[o1,o12]=cut?await Promise.all([lalu(shift(m,-1),cut),lalu(shift(m,-12),cut)]):[null,null];if(view!=='dash'||m!==ym)return;
+shell('Pencapaian Saya',`<input type=month value="${ym}" onchange="ym=this.value;dash()">${L[0]?pen(L[0],o1,o12,el,last):'<p class=mu>Belum ada data.</p>'}${det}`);rinci();return}
 shell(A?'Dashboard':'Pencapaian Saya',`<input type=month value="${ym}" onchange="ym=this.value;dash()">${sum}${L.map((c,i)=>`<section class="cd ${A?'':'hero'}">${A?`<div class=hd><span class=rk>${i+1}</span><b>${esc(c.s.name)}</b><span class="sc ${cl(c.score==null?null:c.score/100)}">${c.score==null?'–':c.score+'%'}</span></div>`:ring(c.score)+'<p class=mu style="text-align:center">Gabungan: omzet 50%, ATV 25%, UTP 25%</p>'}${bar('Omzet',rp(c.o),c.tg&&c.tg.omzet?rp(c.tg.omzet):'',c.po)}${bar('ATV',rp(c.atv),c.tg&&c.tg.atv?rp(c.tg.atv):'',c.pa)}${bar('UTP',nf(c.utp),c.tg&&+c.tg.utp?nf(c.tg.utp):'',c.pu)}<p class=mu>Proyeksi akhir bulan <b>${rp(c.proj)}</b>${c.tg&&c.tg.omzet?' · '+Math.round(c.proj/c.tg.omzet*100)+'% dari target':''}</p></section>`).join('')||'<p class=mu>Belum ada data.</p>'}${det}`);if(!A)rinci()}
 function inp(){view='in';shell('Input Harian',`<section class=cd><label>Tanggal<input id=dy type=date max="${today()}" value="${today()}" onchange="ld()"></label><div class=g3><label>Omzet (Rp)<input id=om type=number inputmode=numeric min=0 oninput=pv()></label><label>Struk<input id=sk type=number inputmode=numeric min=0 oninput=pv()></label><label>Qty (pcs)<input id=qy type=number inputmode=numeric min=0 oninput=pv()></label></div><div class=pvw><div><small>ATV</small><b id=pa>–</b></div><div><small>UTP</small><b id=pu>–</b></div></div><p class=note id=nt></p><button class=b1 id=sv onclick=save()>Simpan</button></section>`);ld()}
 function pv(){const o=+$('#om').value,s=+$('#sk').value,q=+$('#qy').value;$('#pa').textContent=s?rp(o/s):'–';$('#pu').textContent=s?nf(q/s):'–'}
@@ -155,5 +177,32 @@ function askReset(btn,id){const row=btn.parentElement;row.innerHTML=`<input type
 row.children[1].onclick=async()=>{if(await api({action:'reset',user_id:id,password:row.children[0].value})){toast('Password diganti');kelola()}}}
 async function delAcc(btn,id){if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent='Yakin?';return}
 if(await api({action:'del',user_id:id})){toast('Akun dihapus');kelola()}}
+let baris=[];
+const xl=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)});
+function imp(){view='imp';baris=[];shell('Impor Excel',`<section class=cd><b>1. Unduh template</b><p class=mu>Sheet Harian untuk data per tanggal. Sheet Bulanan untuk total bulan lalu atau tahun lalu. Nama toko harus sama dengan di aplikasi.</p><button class=b2 onclick="tpl()">Unduh template</button></section><section class=cd><b>2. Pilih file yang sudah diisi</b><input type=file accept=".xlsx,.xls" onchange="baca(this.files[0])"><div id=pr class=mu></div></section>`)}
+async function tpl(){try{await xl()}catch(e){return toast('Gagal memuat pembaca Excel')}const X=XLSX,w=X.utils.book_new(),nm=stores[0]?.name||'Nama Toko';
+X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([['Toko','Tanggal (YYYY-MM-DD)','Omzet','Struk','Qty']]),'Harian');
+X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([['Toko','Bulan (1-12)','Tahun','Omzet','Struk','Qty']]),'Bulanan');
+X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([['Daftar nama toko'],...stores.map(s=>[s.name])]),'Toko');X.writeFile(w,'template-niceso.xlsx')}
+function tanggal(v){let y,m,d;if(typeof v==='number'){const c=XLSX.SSF.parse_date_code(v);if(!c)return;({y,m,d}=c)}else{const a=String(v).trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/),b=String(v).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(a)[,y,m,d]=a.map(Number);else if(b)[,d,m,y]=b.map(Number);else return}
+const t=new Date(Date.UTC(y,m-1,d));if(y>=2000&&t.getUTCMonth()===m-1&&t.getUTCDate()===d)return t.toISOString().slice(0,10)}
+const angka=v=>typeof v==='number'?v:/^(Rp)?\s*\d{1,3}(\.\d{3})*$|^\d+$/i.test(String(v).trim())?+String(v).replace(/\D/g,''):NaN;
+async function baca(f){if(!f)return;baris=[];const pr=$('#pr');pr.textContent='Memeriksa file…';const err=[],seen=new Set();
+try{await xl();const w=XLSX.read(await f.arrayBuffer());
+for(const sh of['Harian','Bulanan']){if(!w.Sheets[sh])continue;const rows=XLSX.utils.sheet_to_json(w.Sheets[sh],{header:1,defval:''}),B=sh==='Bulanan';
+for(let i=1;i<rows.length;i++){const r=rows[i];if(r.every(x=>x===''))continue;const at=sh+' baris '+(i+1);
+const st=stores.find(s=>s.name.trim().toLowerCase()===String(r[0]).trim().toLowerCase()),day=B?tanggal(`${r[2]}-${r[1]}-1`):tanggal(r[1]),[omzet,struk,qty]=r.slice(B?3:2,B?6:5).map(v=>v===''?NaN:angka(v));
+if(!st){err.push(at+': toko tidak dikenal');continue}if(!day||day>today()){err.push(at+': tanggal tidak valid');continue}
+if(![omzet,struk,qty].every(n=>n>=0)||!Number.isInteger(struk)||!Number.isInteger(qty)){err.push(at+': angka kosong atau salah');continue}
+const k=st.id+day;if(seen.has(k)){err.push(at+': data ganda');continue}seen.add(k);
+if(B){const m=day.slice(0,7),{data,error}=await sb.from('daily_sales').select('day').eq('store_id',st.id).gte('day',day).lte('day',m+'-'+dim(m));
+if(error||data.some(x=>x.day!==day)){err.push(at+(error?': gagal memeriksa data':': bulan ini sudah punya data harian'));continue}
+if(rows.length&&[...seen].some(x=>x!==k&&x.startsWith(st.id+m))){err.push(at+': bentrok dengan sheet Harian');continue}}
+baris.push({store_id:st.id,day,omzet,struk,qty,updated_at:new Date().toISOString()})}}}catch(e){err.push('File tidak bisa dibaca atau koneksi bermasalah')}
+if(!pr.isConnected)return;if(err.length){baris=[];pr.innerHTML='<b class=er>Perbaiki dulu, belum ada yang disimpan:</b><br>'+err.slice(0,10).map(esc).join('<br>')+(err.length>10?`<br>dan ${err.length-10} lainnya`:'')}
+else pr.innerHTML=baris.length?`<p>${baris.length} baris siap diimpor. Data pada toko dan tanggal yang sama akan diganti.</p><button class=b1 style="width:100%;margin-top:10px" onclick="kirim(this)">Impor sekarang</button>`:'Tidak ada data di sheet Harian atau Bulanan.'}
+async function kirim(b){b.disabled=true;b.classList.add('load');b.textContent='Mengimpor…';
+const{error}=await sb.from('daily_sales').upsert(baris,{onConflict:'store_id,day'});b.classList.remove('load');
+if(error){b.disabled=false;b.textContent='Impor sekarang';return toast('Gagal: '+error.message)}b.classList.add('done');b.textContent='Berhasil diimpor ✓';baris=[]}
 boot();
 </script></body></html>
