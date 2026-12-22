@@ -68,6 +68,11 @@ body.tk #t{bottom:calc(112px + env(safe-area-inset-bottom))}
 input[type=file]{padding:11px;font-size:13px}
 .b2{transition:transform .12s,background-color .12s}.b2:active{transform:scale(.95);background:rgba(215,25,32,.12)}
 .b2.load{display:flex;align-items:center;justify-content:center;gap:10px}.b2.load::before{border-color:rgba(215,25,32,.25);border-top-color:#d71920}
+textarea{width:100%;margin:8px 0;padding:12px;border:1.5px solid var(--bd);border-radius:14px;background:var(--c);color:var(--tx);font:16px/1.4 Poppins,sans-serif}
+a.b2,#st1 .b2,#st2 .b2,details .b2{display:flex;width:100%;align-items:center;justify-content:center;margin-top:8px;text-decoration:none}
+details summary{cursor:pointer}#st1:empty,#st2:empty,#pr:empty{display:none}
+body.muat::after{content:"";position:fixed;top:env(safe-area-inset-top);left:0;height:3px;width:100%;background:var(--r);transform-origin:left;animation:grow 1.2s ease-out infinite;z-index:40}
+@media(min-width:900px){main{max-width:720px}}
 </style></head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -76,8 +81,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 let me,stores=[],view,ym=today().slice(0,7);
 const cl=p=>p==null?'':p>=1?'ok':p>=.9?'wn':'er',stName=id=>(stores.find(s=>s.id===id)||{}).name||'';
-function toast(m){const t=$('#t');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
-const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{dr(0);document.activeElement.blur();mark(v);({dash,in:inp,tgt,kelola,prof,imp})[v]()};
+let tt;function toast(m){const t=$('#t');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),Math.max(2200,m.length*65))}
+const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{dr(0);document.activeElement.blur();mark(v);document.body.classList.add('muat');Promise.resolve(({dash,in:inp,tgt,kelola,prof,imp})[v]()).finally(()=>document.body.classList.remove('muat'))};
+addEventListener('unhandledrejection',()=>toast('Terjadi gangguan. Periksa koneksi lalu coba lagi.'));
+addEventListener('offline',()=>toast('Anda sedang offline'));addEventListener('online',()=>toast('Kembali online'));
 const ext=()=>window.open(CFG.CATALOG_URL,'_blank');
 let shown;let adm=null;
 function masuk(id){adm=me;me={...me,role:'store',store_id:id,name:stName(id)};fm='';shown=undefined;go('dash')}
@@ -101,9 +108,10 @@ async function prof(){view='prof';const{data:{session}}=await sb.auth.getSession
 if(view!=='prof')return;
 shell('Profil',`<section class="cd pf"><div class=av>${ini()}</div><b>${esc(me.name||'-')}</b><div class=ls><div><small>Toko</small>${esc(stName(me.store_id))}</div><div><small>${adm?'Email admin':'Email'}</small>${esc(session?.user.email)}</div></div><button class=b1 onclick="${adm?'balik()':'sb.auth.signOut().then(showLogin)'}">${adm?'Kembali ke Admin':'Keluar'}</button></section>`)}
 function showLogin(){adm=null;fm='';document.body.classList.remove('tk','op','kb');shown=undefined;$('#app').innerHTML=`<div class=lgn><h1>NICESO <span>KPI</span></h1><label>Email<input id=em type=email autocomplete=username></label><label>Password<input id=pw type=password autocomplete=current-password onkeydown="if(event.key==='Enter')login()"></label><p class=er id=le></p><button class=b1 onclick="login()">Masuk</button></div>`}
-async function login(){const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error){$('#le').textContent='Email atau password salah';return}boot()}
+async function login(){const b=$('.lgn .b1');if(b.disabled)return;b.disabled=true;b.textContent='Memeriksa…';const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error){b.disabled=false;b.textContent='Masuk';$('#le').textContent=error.status===400?'Email atau password salah':'Tidak bisa terhubung. Periksa internet.';return}boot()}
 async function boot(){const{data:{session}}=await sb.auth.getSession();if(!session)return showLogin();
 const[p,s]=await Promise.all([sb.from('profiles').select('role,store_id,name').eq('user_id',session.user.id).maybeSingle(),sb.from('stores').select('id,name').order('sort')]);
+if(p.error||s.error){$('#app').innerHTML='<div class=lgn><h1>NICESO <span>KPI</span></h1><p>Gagal memuat data. Periksa koneksi internet.</p><button class=b1 onclick="boot()">Coba lagi</button></div>';return}
 if(!p.data){document.body.classList.remove('tk');$('#app').innerHTML='<div class=lgn><p>Akun belum didaftarkan. Hubungi admin.</p><button class=b1 onclick="sb.auth.signOut().then(showLogin)">Keluar</button></div>';return}
 me=p.data;stores=s.data||[];go(me.role==='admin'?'dash':'in')}
 const bar=(l,v,t,p)=>`<div class=br><div class=bt><span>${l}</span><span><b>${v}</b>${t?' / '+t:''}</span></div><i><u class="${cl(p)}" style="width:${Math.min(100,(p||0)*100)}%"></u></i></div>`;
@@ -130,9 +138,11 @@ return`<section class="cd hero"><div><small class=mu>Omzet bulan ini</small><div
 <div class=st><small>Target harian</small><b>${th[0]}</b><span>${th[1]}</span></div><div class=st><small>Rata-rata harian</small><b>${rp(avg)}</b><span>${t&&n?nf(avg/(t/last)*100)+'% dari target harian, ':''}${n} hari terinput</span></div>
 ${tumbuh('Pertumbuhan MoM',o,o1)}${tumbuh('Pertumbuhan YoY',o,o12)}</div>
 <section class=cd>${ring(c.score)}<p class=mu style="text-align:center">Skor gabungan: omzet 50%, ATV 25%, UTP 25%</p>${bar('ATV',rp(c.atv),c.tg&&c.tg.atv?rp(c.tg.atv):'',c.pa)}${bar('UTP',nf(c.utp),c.tg&&+c.tg.utp?nf(c.tg.utp):'',c.pu)}<p class=mu>Proyeksi akhir bulan <b>${rp(c.proj)}</b></p></section>`}
+const gagal=(j,v)=>shell(j,`<section class=cd><p>Data gagal dimuat.</p><button class=b1 onclick="go('${v}')">Coba lagi</button></section>`);
 async function dash(){view='dash';const[y,m]=ym.split('-').map(Number),last=new Date(y,m,0).getDate(),A=me.role==='admin';
 const[r,t]=await Promise.all([sb.from('daily_sales').select('*').gte('day',ym+'-01').lte('day',ym+'-'+last),sb.from('targets').select('*').eq('month',ym+'-01')]);
 if(view!=='dash')return;
+if(r.error||t.error)return gagal('Dashboard','dash');
 const el=ym===today().slice(0,7)?+today().slice(8):last;
 const L=(A?stores:stores.filter(s=>s.id===me.store_id)).map(s=>calc(s,(r.data||[]).filter(x=>x.store_id===s.id),(t.data||[]).find(x=>x.store_id===s.id),el,last)).sort((a,b)=>(b.score??-1)-(a.score??-1));
 const to=L.reduce((a,c)=>a+c.o,0),tt=L.reduce((a,c)=>a+(c.tg?+c.tg.omzet:0),0);
@@ -149,7 +159,8 @@ function pv(){const o=+$('#om').value,s=+$('#sk').value,q=+$('#qy').value;$('#pa
 async function ld(){const d=$('#dy'),day=d.value;['#om','#sk','#qy'].forEach(i=>$(i).value='');$('#nt').textContent='';pv();
 const{data}=await sb.from('daily_sales').select('*').eq('store_id',me.store_id).eq('day',day).maybeSingle();if(data&&d.isConnected&&d.value===day)info(data)}
 function info(r){$('#nt').textContent=`Tanggal ini sudah diinput: ${rp(r.omzet)}, ${nf(r.struk)} struk, ${nf(r.qty)} pcs. Simpan lagi untuk mengganti.`}
-async function save(){if(['#om','#sk','#qy'].some(i=>$(i).value===''))return toast('Lengkapi semua kolom');const b=$('#sv'),day=$('#dy').value;
+async function save(){if(['#om','#sk','#qy'].some(i=>$(i).value===''))return toast('Lengkapi semua kolom');const b=$('#sv'),day=$('#dy').value,[o,k,q]=['#om','#sk','#qy'].map(i=>+$(i).value);
+if(!day||day>today())return toast('Tanggal tidak valid');if(o<0||k<0||q<0||!Number.isInteger(k)||!Number.isInteger(q))return toast('Angka tidak boleh negatif; Struk dan Qty harus bulat');
 const row={store_id:me.store_id,day,omzet:+$('#om').value,struk:+$('#sk').value,qty:+$('#qy').value,updated_at:new Date().toISOString()};
 document.activeElement.blur();b.disabled=true;b.classList.add('load');b.textContent='Menyimpan…';
 const[{error}]=await Promise.all([sb.from('daily_sales').upsert(row,{onConflict:'store_id,day'}),new Promise(r=>setTimeout(r,600))]);
@@ -157,10 +168,13 @@ b.classList.remove('load');if(error){b.disabled=false;b.textContent='Simpan';ret
 b.classList.add('done');b.textContent='Tersimpan ✓';
 if(b.isConnected&&$('#dy').value===day){['#om','#sk','#qy'].forEach(i=>$(i).value='');pv();info(row)}
 setTimeout(()=>{b.classList.remove('done');b.disabled=false;b.textContent='Simpan'},1800)}
-async function tgt(){view='tgt';const{data}=await sb.from('targets').select('*').eq('month',ym+'-01');
+async function tgt(){view='tgt';const{data,error}=await sb.from('targets').select('*').eq('month',ym+'-01');
+if(view!=='tgt')return;if(error)return gagal('Target Bulanan','tgt');
 shell('Target Bulanan',`<input type=month value="${ym}" onchange="ym=this.value;tgt()">${stores.map(s=>{const t=(data||[]).find(x=>x.store_id===s.id)||{};return`<section class=cd data-s="${s.id}"><b>${esc(s.name)}</b><div class=g3><label>Omzet<input type=number class=to value="${t.omzet||''}"></label><label>ATV<input type=number class=ta value="${t.atv||''}"></label><label>UTP<input type=number step=0.01 class=tu value="${t.utp||''}"></label></div></section>`}).join('')}<button class=b1 onclick=saveT()>Simpan target</button>`)}
 async function saveT(){const rows=[...document.querySelectorAll('[data-s]')].map(e=>({store_id:e.dataset.s,month:ym+'-01',omzet:+e.querySelector('.to').value||0,atv:+e.querySelector('.ta').value||0,utp:+e.querySelector('.tu').value||0}));
-const{error}=await sb.from('targets').upsert(rows,{onConflict:'store_id,month'});toast(error?'Gagal: '+error.message:'Target tersimpan')}
+if(rows.some(r=>r.omzet<0||r.atv<0||r.utp<0))return toast('Target tidak boleh negatif');
+const b=$('#app main>.b1');if(b.disabled)return;b.disabled=true;
+const{error}=await sb.from('targets').upsert(rows,{onConflict:'store_id,month'});b.disabled=false;toast(error?'Gagal: '+error.message:'Target tersimpan')}
 async function api(body){const{data,error}=await sb.functions.invoke('akun',{body});if(!error)return data;
 let m='Fungsi akun belum bisa dihubungi';try{m=(await error.context.json()).error||m}catch(e){}toast(m);return null}
 async function kelola(){view='kelola';
@@ -205,7 +219,7 @@ add('Harian',[['Toko','Tanggal (YYYY-MM-DD)','Omzet','Struk','Qty'],...d.map(x=>
 add('Rekap Bulanan',[['Toko','Bulan','Omzet','Struk','Qty'],...rekap(7)]);
 add('Rekap Tahunan',[['Toko','Tahun','Omzet','Struk','Qty'],...rekap(4)]);
 simpan(w,`kpi-niceso_${a}_${z}.xlsx`,'#st2')}catch(e){stat('#st2','Gagal ekspor: '+(e?.message||'pustaka Excel tidak bisa dimuat, periksa internet'))}finally{b.disabled=false}}
-function imp(){xl().catch(()=>{});view='imp';baris=[];shell('Impor & Ekspor Excel',`<section class=cd><b>1. Unduh template</b><p class=mu>Sheet Harian untuk data per tanggal. Sheet Bulanan untuk total bulan lalu atau tahun lalu. Nama toko harus sama dengan di aplikasi.</p><button class=b2 onclick="tpl(this)">Unduh template</button><div id=st1 class=mu></div></section><section class=cd><b>2. Pilih file yang sudah diisi</b><input type=file accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" onchange="baca(this.files[0])"><p class=mu>Atau salin baris dari Excel / Google Sheets (dipisah kolom), lalu tempel di sini:</p><textarea id=tp rows=5 style="width:100%" placeholder="Toko, Tanggal, Omzet, Struk, Qty"></textarea><button class=b2 onclick="tempel()">Periksa data tempelan</button><div id=pr class=mu></div></section><section class=cd><b>Ekspor data</b><p class=mu>Berisi data harian, rekap bulanan, dan rekap tahunan.</p><label class=mu>Dari <input type=date id=d1 value="${today().slice(0,4)}-01-01"></label><label class=mu>Sampai <input type=date id=d2 value="${today()}"></label><button class=b2 onclick="eks(this)">Ekspor ke Excel</button><div id=st2 class=mu></div></section>`)}
+function imp(){xl().catch(()=>{});view='imp';baris=[];shell('Impor & Ekspor Excel',`<section class=cd><b>1. Unduh template</b><p class=mu>Sheet Harian untuk data per tanggal. Sheet Bulanan untuk total bulan lalu atau tahun lalu. Nama toko harus sama dengan di aplikasi.</p><button class=b2 onclick="tpl(this)">Unduh template</button><div id=st1 class=mu></div></section><section class=cd><b>2. Pilih file yang sudah diisi</b><input type=file accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" onchange="baca(this.files[0])"><details><summary class=mu>Tidak bisa pilih file? Tempel data</summary><p class=mu>Salin baris dari Excel / Google Sheets (dipisah kolom), lalu tempel di sini:</p><textarea id=tp rows=5 style="width:100%" placeholder="Toko, Tanggal, Omzet, Struk, Qty"></textarea><button class=b2 onclick="tempel()">Periksa data tempelan</button></details><div id=pr class=mu></div></section><section class=cd><b>Ekspor data</b><p class=mu>Berisi data harian, rekap bulanan, dan rekap tahunan.</p><label class=mu>Dari <input type=date id=d1 value="${today().slice(0,4)}-01-01"></label><label class=mu>Sampai <input type=date id=d2 value="${today()}"></label><button class=b2 onclick="eks(this)">Ekspor ke Excel</button><div id=st2 class=mu></div></section>`)}
 async function tpl(b){if(b.disabled)return;const teks=b.textContent;b.disabled=true;b.classList.add('load');b.textContent='Menyiapkan…';try{await buatTpl()}catch(e){stat('#st1','Gagal membuat template: '+e.message)}finally{b.disabled=false;b.classList.remove('load');b.textContent=teks}}
 async function buatTpl(){stat('#st1','Menyiapkan template…');try{await xl()}catch(e){return stat('#st1','Gagal memuat pustaka Excel, periksa internet.')}const X=XLSX,w=X.utils.book_new(),nm=stores[0]?.name||'Nama Toko';
 X.utils.book_append_sheet(w,X.utils.aoa_to_sheet([['Toko','Tanggal (YYYY-MM-DD)','Omzet','Struk','Qty']]),'Harian');
