@@ -50,25 +50,73 @@ jobs:
           package com.niceso.kpi;
           import android.app.Activity;
           import android.content.Intent;
+          import android.net.Uri;
           import android.os.Bundle;
+          import android.util.Base64;
           import android.webkit.*;
+          import android.widget.Toast;
+          import java.io.OutputStream;
 
           public class MainActivity extends Activity {
+            private ValueCallback<Uri[]> pilih;
+            private byte[] data;
+
             @Override protected void onCreate(Bundle b) {
               super.onCreate(b);
               WebView w = new WebView(this);
               w.getSettings().setJavaScriptEnabled(true);
               w.getSettings().setDomStorageEnabled(true);
+              w.addJavascriptInterface(new Jembatan(), "Android");
               w.setWebViewClient(new WebViewClient() {
                 @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                   if (r.getUrl().toString().startsWith("${URL}")) return false;
-                  startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl()));
+                  try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception e) { pesan("Tautan tidak bisa dibuka"); }
                   return true;
                 }
               });
-              w.setWebChromeClient(new WebChromeClient());
+              w.setWebChromeClient(new WebChromeClient() {
+                @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                  if (pilih != null) pilih.onReceiveValue(null);
+                  pilih = cb;
+                  Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                  i.addCategory(Intent.CATEGORY_OPENABLE);
+                  i.setType("*/*");
+                  try { startActivityForResult(i, 1); } catch (Exception e) { pilih = null; return false; }
+                  return true;
+                }
+              });
               setContentView(w);
               w.loadUrl("${URL}");
+            }
+
+            private void pesan(String t) { Toast.makeText(this, t, Toast.LENGTH_LONG).show(); }
+
+            class Jembatan {
+              @JavascriptInterface public void saveFile(final String nama, final String isi) {
+                runOnUiThread(() -> {
+                  data = Base64.decode(isi, Base64.DEFAULT);
+                  Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                  i.addCategory(Intent.CATEGORY_OPENABLE);
+                  i.setType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                  i.putExtra(Intent.EXTRA_TITLE, nama);
+                  try { startActivityForResult(i, 2); } catch (Exception e) { pesan("Tidak bisa menyimpan file"); }
+                });
+              }
+            }
+
+            @Override protected void onActivityResult(int kode, int hasil, Intent d) {
+              super.onActivityResult(kode, hasil, d);
+              Uri u = hasil == RESULT_OK && d != null ? d.getData() : null;
+              if (kode == 1 && pilih != null) {
+                pilih.onReceiveValue(u == null ? null : new Uri[]{u});
+                pilih = null;
+              }
+              if (kode == 2 && u != null && data != null) {
+                try (OutputStream o = getContentResolver().openOutputStream(u)) {
+                  o.write(data);
+                  pesan("File tersimpan");
+                } catch (Exception e) { pesan("Gagal menyimpan file"); }
+              }
             }
           }
           EOF
@@ -83,4 +131,3 @@ jobs:
         with:
           name: NICESO-KPI-apk
           path: android/app/build/outputs/apk/release/*.apk
-          
