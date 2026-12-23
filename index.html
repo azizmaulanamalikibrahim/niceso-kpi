@@ -197,7 +197,8 @@ let baris=[];
 const muat=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;const gagal=()=>{clearTimeout(t);e.remove();no()},t=setTimeout(gagal,12000);e.onload=()=>{clearTimeout(t);ok()};e.onerror=gagal;document.head.append(e)});
 const xl=()=>window.XLSX?Promise.resolve():muat('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js').catch(()=>muat('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'));
 const stat=(id,t)=>{const e=$(id);if(e)e.textContent=t};
-function simpan(w,nama,id){const type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',blob=new Blob([XLSX.write(w,{bookType:'xlsx',type:'array'})],{type}),e=$(id);if(!e)return;
+function simpan(w,nama,id){if(window.Android&&Android.saveFile){const x=$(id);if(x)x.textContent='Pilih folder penyimpanan, lalu ketuk Simpan.';return Android.saveFile(nama,XLSX.write(w,{bookType:'xlsx',type:'base64'}))}
+const type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',blob=new Blob([XLSX.write(w,{bookType:'xlsx',type:'array'})],{type}),e=$(id);if(!e)return;
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nama;a.textContent='Unduh '+nama;a.className='b2';a.style.display='block';e.textContent='File siap. Ketuk untuk menyimpan:';e.append(a);tombolCSV(w,e);tombolSalin(w,e);
 const f=new File([blob],nama,{type});if(navigator.canShare?.({files:[f]})){const s=document.createElement('button');s.className='b2';s.textContent='Bagikan / simpan ke…';s.onclick=()=>navigator.share({files:[f]}).catch(x=>{if(x.name!=='AbortError')toast('Tidak bisa membagikan: '+x.message)});e.append(s)}}
 function salin(t,e){const x=document.createElement('textarea');x.value=t;x.readOnly=true;x.style.cssText='width:100%;height:90px';e.append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}
@@ -206,8 +207,7 @@ function mode(){const u=navigator.userAgent;return /; wv\)|FBAN|FBAV|Instagram|L
 function tombolCSV(w,e){for(const n of w.SheetNames){const teks='\ufeff'+XLSX.utils.sheet_to_json(w.Sheets[n],{header:1,defval:''}).map(r=>r.map(c=>{const v=String(c);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n');
 const f=new File([teks],'niceso-'+n.toLowerCase().replace(/ /g,'-')+'.csv',{type:'text/csv'});if(!navigator.canShare?.({files:[f]}))continue;
 const b=document.createElement('button');b.className='b2';b.textContent='Bagikan CSV '+n+' (bisa dibuka di Excel)';b.onclick=()=>navigator.share({files:[f]}).catch(x=>{if(x.name!=='AbortError')toast('Gagal membagikan: '+x.message)});e.append(b)}
-const p=document.createElement('p');p.textContent='Aplikasi dibuka lewat: '+mode();e.append(p);
-if(/Android/.test(navigator.userAgent)&&mode()!=='browser'){const a=document.createElement('a');a.className='b2';a.textContent='Buka di Chrome';a.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end';e.append(a)}}
+const p=document.createElement('p');p.textContent='Aplikasi dibuka lewat: '+mode();e.append(p);}
 function tombolSalin(w,e){const p=document.createElement('p');p.textContent='Tidak bisa diunduh? Salin, lalu tempel di Excel / Google Sheets:';e.append(p);
 for(const n of w.SheetNames){const b=document.createElement('button');b.className='b2';b.textContent='Salin sheet '+n;b.onclick=()=>salin(XLSX.utils.sheet_to_json(w.Sheets[n],{header:1,defval:''}).map(r=>r.join('\t')).join('\n'),e);e.append(b)}}
 async function tempel(){const rows=$('#tp').value.split(/\r?\n/).filter(x=>x.trim()).map(x=>x.split('\t').map(c=>c.trim()));
