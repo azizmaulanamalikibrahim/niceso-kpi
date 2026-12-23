@@ -95,6 +95,13 @@ input::file-selector-button{margin-right:12px;padding:8px 14px;border:0;border-r
 [data-mode=light] [data-m=light],[data-mode=dark] [data-m=dark],[data-mode=auto] [data-m=auto]{background:var(--c);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .lgn{margin-top:14vh}.lgn h1{border:0;padding:0;letter-spacing:-.03em;text-align:center;margin-bottom:8px}
 #t{border-radius:12px;font-size:13px;text-align:center}
+.b1.done{display:flex;align-items:center;justify-content:center;gap:8px}.b1.done::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22m8%2012.5%202.8%202.8L16.5%209.5%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22m8%2012.5%202.8%202.8L16.5%209.5%22/%3E%3C/svg%3E") center/contain no-repeat}
+details summary{list-style:none;display:flex;align-items:center;gap:6px}summary::-webkit-details-marker{display:none}summary::before{content:"";width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23808088%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m9%206%206%206-6%206%22/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s}details[open] summary::before{transform:rotate(90deg)}
+input::-webkit-calendar-picker-indicator{width:20px;height:20px;padding:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23808088%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%225%22%20width%3D%2216%22%20height%3D%2215%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22M4%2010h16M9%203v4M15%203v4%22/%3E%3C/svg%3E") center/contain no-repeat}
+select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var(--c) url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23808088%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22/%3E%3C/svg%3E") right 12px center/18px no-repeat}
+.kg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.kg .st{display:flex;flex-direction:column;gap:2px;padding:14px;background:var(--c);border:1px solid var(--bd);min-width:0}.kg b{font-size:17px;overflow-wrap:anywhere}
+.gr{display:flex;align-items:flex-end;gap:2px;height:120px}.gr i{flex:1;background:var(--r);border-radius:3px 3px 0 0}
+.ap b{display:flex;justify-content:space-between}.ap span{font-size:12px;color:var(--r)}.ap span.ok{color:#15803d}
 </style></head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -104,23 +111,23 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4)
 let me,stores=[],view,ym=today().slice(0,7);
 const cl=p=>p==null?'':p>=1?'ok':p>=.9?'wn':'er',stName=id=>(stores.find(s=>s.id===id)||{}).name||'';
 let tt;function toast(m){const t=$('#t');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),Math.max(2200,m.length*65))}
-const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{dr(0);document.activeElement.blur();mark(v);document.body.classList.add('muat');Promise.resolve(({dash,in:inp,tgt,kelola,prof,imp})[v]()).finally(()=>document.body.classList.remove('muat'))};
+const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{dr(0);document.activeElement.blur();mark(v);document.body.classList.add('muat');Promise.resolve(({dash,kpi:()=>dash('kpi'),in:inp,tgt,kelola,prof,imp})[v]()).finally(()=>document.body.classList.remove('muat'))};
 addEventListener('unhandledrejection',()=>toast('Terjadi gangguan. Periksa koneksi lalu coba lagi.'));
 addEventListener('offline',()=>toast('Anda sedang offline'));addEventListener('online',()=>toast('Kembali online'));
 const ext=()=>window.open(CFG.CATALOG_URL,'_blank');
 let shown;let adm=null;
 function masuk(id){adm=me;me={...me,role:'store',store_id:id,name:stName(id)};fm='';shown=undefined;go('dash')}
 function balik(){me=adm;adm=null;shown=undefined;go('kelola')}
-const IC={'menu':'<path d="M4 7h16M4 12h10M4 17h16"/>','dash':'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>','tgt':'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/>','kelola':'<path d="M4 10v10h16V10M3 10l2-6h14l2 6H3M10 20v-5h4v5"/>','imp':'<path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/>','in':'<path d="M12 5v14M5 12h14"/>','ext':'<path d="M7 17 17 7M8 7h9v9"/>','out':'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>','unduh':'<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/>'};
+const IC={'kpi':'<path d="M5 20v-7M12 20V4M19 20v-11"/>','turun':'<path d="M7 7l10 10M16 8v9H7"/>','menu':'<path d="M4 7h16M4 12h10M4 17h16"/>','dash':'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>','tgt':'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/>','kelola':'<path d="M4 10v10h16V10M3 10l2-6h14l2 6H3M10 20v-5h4v5"/>','imp':'<path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/>','in':'<path d="M12 5v14M5 12h14"/>','ext':'<path d="M7 17 17 7M8 7h9v9"/>','out':'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>','unduh':'<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/>'};
 const ik=n=>`<svg class=ik viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
 function shell(t,b){const ord={dash:0,in:1,prof:2},an=shown===view?'':(ord[view]<ord[shown]?'an-l':'an-r');shown=view;const A=me.role==='admin',nav=A?[['dash','Dashboard'],['tgt','Target'],['kelola','Toko & Akun'],['imp','Impor & Ekspor']]:[['in','Input Harian'],['dash','Pencapaian Saya']];
 document.body.classList.toggle('tk',!A);
-$('#app').innerHTML=`<header><button class=ib onclick="dr(1)" aria-label="Buka menu">${ik('menu')}</button>${A?`<b>${t}</b>`:`<div class=hi><small>${esc(stName(me.store_id))}</small><b>${t}</b></div>${adm?`<button class=bk onclick="balik()">Kembali ke Admin</button>`:`<div class=av>${ini()}</div>`}`}</header><div id=sc onclick="dr(0)"></div><aside id=sd><div class=lg>NICESO <span>KPI</span></div><div class=who>${esc(me.name||'')}<small>${A?'Admin':adm?'Dilihat oleh admin':esc(stName(me.store_id))}</small></div>${nav.map(n=>`<a class="${view===n[0]?'on':''}" onclick="go('${n[0]}')">${ik(n[0])}${n[1]}</a>`).join('')}${CFG.CATALOG_URL?`<p class=sec>Link Eksternal</p><a onclick="ext()">${ik('ext')}Katalog NICESO</a>`:''}<p class=sec>Tampilan</p><div class=th><button data-m=light onclick="setTheme('light')">Terang</button><button data-m=dark onclick="setTheme('dark')">Gelap</button><button data-m=auto onclick="setTheme('auto')">Otomatis</button></div>${adm?`<a onclick="balik()">Kembali ke Admin</a>`:''}<a class=out onclick="sb.auth.signOut().then(showLogin)">${ik('out')}Keluar</a></aside><main class="${A?'':'tp'} ${an}">${b}</main>`;mark(view);if(an)scrollTo(0,0)}
+$('#app').innerHTML=`<header><button class=ib onclick="dr(1)" aria-label="Buka menu">${ik('menu')}</button>${A?`<b>${t}</b>`:`<div class=hi><small>${esc(stName(me.store_id))}</small><b>${t}</b></div>${adm?`<button class=bk onclick="balik()">Kembali ke Admin</button>`:`<div class=av role=button aria-label="Buka profil" onclick="go('prof')">${ini()}</div>`}`}</header><div id=sc onclick="dr(0)"></div><aside id=sd><div class=lg>NICESO <span>KPI</span></div><div class=who>${esc(me.name||'')}<small>${A?'Admin':adm?'Dilihat oleh admin':esc(stName(me.store_id))}</small></div>${nav.map(n=>`<a class="${view===n[0]?'on':''}" onclick="go('${n[0]}')">${ik(n[0])}${n[1]}</a>`).join('')}${CFG.CATALOG_URL?`<p class=sec>Link Eksternal</p><a onclick="ext()">${ik('ext')}Katalog NICESO</a>`:''}<p class=sec>Tampilan</p><div class=th><button data-m=light onclick="setTheme('light')">Terang</button><button data-m=dark onclick="setTheme('dark')">Gelap</button><button data-m=auto onclick="setTheme('auto')">Otomatis</button></div>${adm?`<a onclick="balik()">Kembali ke Admin</a>`:''}<a class=out onclick="sb.auth.signOut().then(showLogin)">${ik('out')}Keluar</a></aside><main class="${A?'':'tp'} ${an}">${b}</main>`;mark(view);if(an)scrollTo(0,0)}
 const ini=()=>esc((me.name||stName(me.store_id)||'T').trim().charAt(0).toUpperCase());
 const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const nv=document.createElement('nav');nv.className='tb';
 const tbb=(v,d,l,x)=>`<button data-v=${v} onclick="go('${v}')">${x?`<span class=pl>${ic(d)}</span>`:ic(d)}${l}</button>`;
-nv.innerHTML='<em></em>'+tbb('dash',IC.dash,'Pencapaian')+tbb('in','<path d="M12 5v14M5 12h14"/>','Input',1)+tbb('prof','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>','Profil');
+nv.innerHTML='<em></em>'+tbb('dash',IC.dash,'Dashboard')+tbb('in','<path d="M12 5v14M5 12h14"/>','Input',1)+tbb('kpi','<path d="M5 20v-7M12 20V4M19 20v-11"/>','KPI');
 document.body.append(nv);
 function mark(v){nv.dataset.v=v;nv.querySelectorAll('button').forEach(e=>e.classList.toggle('on',e.dataset.v===v))}
 const kb=o=>document.body.classList.toggle('kb',o),typing=e=>e&&e.matches('input:not([type=date]):not([type=month]),textarea');
@@ -153,7 +160,7 @@ async function lalu(v,cut){const{data,error}=await sb.from('daily_sales').select
 if(error||!data.length)return null;const sum=a=>a.reduce((x,r)=>x+ +r.omzet,0);
 if(cut<31&&data.length===1&&data[0].day.endsWith('-01'))return sum(data)*Math.min(cut,dim(v))/dim(v);
 return sum(data.filter(r=>+r.day.slice(8)<=cut))}
-function tumbuh(label,now,old){const g=old?(now-old)/old*100:null;return`<div class=st><small>${label}</small><b class="${g==null?'':g>=0?'up':'dn'}">${g==null?'–':(g>=0?'▲ ':'▼ ')+nf(Math.abs(g))+'%'}</b><span>${old==null?'Belum ada data':'Pembanding '+rp(old)}</span></div>`}
+function tumbuh(label,now,old){const g=old?(now-old)/old*100:null;return`<div class=st><small>${label}</small><b class="${g==null?'':g>=0?'up':'dn'}">${g==null?'–':ik(g>=0?'ext':'turun')+' '+nf(Math.abs(g))+'%'}</b><span>${old==null?'Belum ada data':'Pembanding '+rp(old)}</span></div>`}
 function pen(c,o1,o12,el,last){const t=c.tg?+c.tg.omzet:0,o=c.o,kurang=Math.max(0,t-o),now=ym===today().slice(0,7),n=hari.length,avg=n?o/n:0,
 sisa=now?last-el+(hari.some(r=>r.day===today())?0:1):0;
 const th=!t?['–','Target belum diisi']:!now?[rp(t/last),'Rata-rata target bulan ini']:!kurang?['Tercapai','Target bulan ini sudah terpenuhi']:sisa?[rp(kurang/sisa),'Perlu per hari, sisa '+sisa+' hari']:['–','Tidak ada sisa hari'];
@@ -163,10 +170,10 @@ return`<section class="cd hero"><div><small class=mu>Omzet bulan ini</small><div
 ${tumbuh('Pertumbuhan MoM',o,o1)}${tumbuh('Pertumbuhan YoY',o,o12)}</div>
 <section class=cd>${ring(c.score)}<p class=mu style="text-align:center">Skor gabungan: omzet 50%, ATV 25%, UTP 25%</p>${bar('ATV',rp(c.atv),c.tg&&c.tg.atv?rp(c.tg.atv):'',c.pa)}${bar('UTP',nf(c.utp),c.tg&&+c.tg.utp?nf(c.tg.utp):'',c.pu)}<p class=mu>Proyeksi akhir bulan <b>${rp(c.proj)}</b></p></section>`}
 const gagal=(j,v)=>shell(j,`<section class=cd><p>Data gagal dimuat.</p><button class=b1 onclick="go('${v}')">Coba lagi</button></section>`);
-async function dash(){view='dash';const[y,m]=ym.split('-').map(Number),last=new Date(y,m,0).getDate(),A=me.role==='admin';
+async function dash(v='dash'){view=v;const[y,m]=ym.split('-').map(Number),last=new Date(y,m,0).getDate(),A=me.role==='admin';
 const[r,t]=await Promise.all([sb.from('daily_sales').select('*').gte('day',ym+'-01').lte('day',ym+'-'+last),sb.from('targets').select('*').eq('month',ym+'-01')]);
-if(view!=='dash')return;
-if(r.error||t.error)return gagal('Dashboard','dash');
+if(view!==v)return;
+if(r.error||t.error)return gagal(v==='kpi'?'KPI':'Dashboard',v);
 const el=ym===today().slice(0,7)?+today().slice(8):last;
 const L=(A?stores:stores.filter(s=>s.id===me.store_id)).map(s=>calc(s,(r.data||[]).filter(x=>x.store_id===s.id),(t.data||[]).find(x=>x.store_id===s.id),el,last)).sort((a,b)=>(b.score??-1)-(a.score??-1));
 const to=L.reduce((a,c)=>a+c.o,0),tt=L.reduce((a,c)=>a+(c.tg?+c.tg.omzet:0),0);
@@ -175,9 +182,22 @@ let det='';if(!A){const a=ym+'-01',z=ym+'-'+String(last).padStart(2,'0');if(fm!=
 hari=(r.data||[]).filter(x=>x.store_id===me.store_id).sort((x,y)=>y.day.localeCompare(x.day));
 det=`<section class=cd><b>Rincian harian</b><div class=fl><label>Dari<input type=date min=${a} max=${z} value=${f1} onchange="f1=this.value||'${a}';rinci()"></label><label>Sampai<input type=date min=${a} max=${z} value=${f2} onchange="f2=this.value||'${z}';rinci()"></label></div><div id=dt style="display:grid;gap:12px"></div></section>`}
 if(!A){const m=ym,cut=m===today().slice(0,7)?Math.max(0,...hari.map(x=>+x.day.slice(8))):31;
-const[o1,o12]=cut?await Promise.all([lalu(shift(m,-1),cut),lalu(shift(m,-12),cut)]):[null,null];if(view!=='dash'||m!==ym)return;
-shell('Pencapaian Saya',`<input type=month value="${ym}" onchange="ym=this.value;dash()">${L[0]?pen(L[0],o1,o12,el,last):'<p class=mu>Belum ada data.</p>'}${det}`);rinci();return}
+const[o1,o12]=cut?await Promise.all([lalu(shift(m,-1),cut),lalu(shift(m,-12),cut)]):[null,null];if(view!==v||m!==ym)return;
+const c=L[0],bln=`<input type=month value="${ym}" onchange="ym=this.value;dash(view)">`;
+if(!c){shell(v==='kpi'?'KPI':'Dashboard',bln+'<section class=cd><p class=mu>Belum ada data toko.</p></section>');return}
+if(v==='kpi'){shell('KPI',bln+pen(c,o1,o12,el,last)+rencana(c,el,last)+det);rinci()}else shell('Dashboard',bln+ringkas(c,o1,el,last));return}
 shell(A?'Dashboard':'Pencapaian Saya',`<input type=month value="${ym}" onchange="ym=this.value;dash()">${sum}${L.map((c,i)=>`<section class="cd ${A?'':'hero'}">${A?`<div class=hd><span class=rk>${i+1}</span><b>${esc(c.s.name)}</b><span class="sc ${cl(c.score==null?null:c.score/100)}">${c.score==null?'–':c.score+'%'}</span></div>`:ring(c.score)+'<p class=mu style="text-align:center">Gabungan: omzet 50%, ATV 25%, UTP 25%</p>'}${bar('Omzet',rp(c.o),c.tg&&c.tg.omzet?rp(c.tg.omzet):'',c.po)}${bar('ATV',rp(c.atv),c.tg&&c.tg.atv?rp(c.tg.atv):'',c.pa)}${bar('UTP',nf(c.utp),c.tg&&+c.tg.utp?nf(c.tg.utp):'',c.pu)}<p class=mu>Proyeksi akhir bulan <b>${rp(c.proj)}</b>${c.tg&&c.tg.omzet?' · '+Math.round(c.proj/c.tg.omzet*100)+'% dari target':''}</p></section>`).join('')||'<p class=mu>Belum ada data.</p>'}${det}`);if(!A)rinci()}
+function ringkas(c,o1,el,last){const T=c.tg&&+c.tg.omzet||0,p=T?c.o/T:0,H={};hari.forEach(x=>H[+x.day.slice(8)]=+x.omzet);const max=Math.max(1,...Object.values(H));
+const kartu=(l,v,k)=>`<div class=st><span class=mu>${l}</span><b>${v}</b><small class=mu>${k}</small></div>`,g=o1?(c.o/o1-1)*100:null;
+return `<section class=cd><span class=mu>Omzet bulan ini</span><b class=big>${rp(c.o)}</b>${T?bar('Target',Math.round(p*100)+'%',rp(T),p):'<p class=mu>Target belum diisi.</p>'}</section>
+<div class=kg>${kartu('ATV',rp(c.atv),c.pa!=null?Math.round(c.pa*100)+'% target':'–')}${kartu('UTP',nf(c.utp),c.pu!=null?Math.round(c.pu*100)+'% target':'–')}${kartu('Proyeksi',rp(c.proj),'akhir bulan')}${kartu('vs bulan lalu',g==null?'–':(g>=0?'+':'')+Math.round(g)+'%','periode sama')}</div>
+<section class=cd><b>Omzet harian</b><div class=gr>${Array.from({length:last},(_,i)=>`<i title="Tgl ${i+1}: ${rp(H[i+1]||0)}" style="height:${Math.max(2,(H[i+1]||0)/max*100)}%"></i>`).join('')}</div><div class=hd><span class=mu>1</span><span class=mu style="margin-left:auto">${last}</span></div></section>
+<button class=b1 onclick="go('kpi')">Lihat rincian KPI</button>`}
+function rencana(c,el,last){const t=c.tg;if(!t)return '<section class=cd><b>Evaluasi & action plan</b><p class=mu>Target bulan ini belum diisi.</p></section>';
+const sisa=last-el,L=[],cek=(n,p,saran)=>{if(p!=null)L.push(`<div class=ap><b>${n}<span class="${p>=1?'ok':'no'}">${p>=1?'Tercapai':'Perlu perhatian'}</span></b><p class=mu>${p>=1?'Pertahankan cara kerja saat ini.':saran}</p></div>`)};
+cek('Omzet',t.omzet?c.proj/t.omzet:null,sisa>0?`Kejar ${rp(Math.max(0,t.omzet-c.o)/sisa)} per hari selama ${sisa} hari.`:'Target bulan ini belum tercapai.');
+cek('ATV',c.pa,'Tawarkan produk tambahan atau paket di kasir.');cek('UTP',c.pu,'Ajak pelanggan menambah satu barang pelengkap.');
+return `<section class=cd><b>Evaluasi & action plan</b>${L.join('')||'<p class=mu>Target belum lengkap.</p>'}</section>`}
 function inp(){view='in';shell('Input Harian',`<section class=cd><label>Tanggal<input id=dy type=date max="${today()}" value="${today()}" onchange="ld()"></label><div class=g3><label>Omzet (Rp)<input id=om type=number inputmode=numeric min=0 oninput=pv()></label><label>Struk<input id=sk type=number inputmode=numeric min=0 oninput=pv()></label><label>Qty (pcs)<input id=qy type=number inputmode=numeric min=0 oninput=pv()></label></div><div class=pvw><div><small>ATV</small><b id=pa>–</b></div><div><small>UTP</small><b id=pu>–</b></div></div><p class=note id=nt></p><button class=b1 id=sv onclick=save()>Simpan</button></section>`);ld()}
 function pv(){const o=+$('#om').value,s=+$('#sk').value,q=+$('#qy').value;$('#pa').textContent=s?rp(o/s):'–';$('#pu').textContent=s?nf(q/s):'–'}
 async function ld(){const d=$('#dy'),day=d.value;['#om','#sk','#qy'].forEach(i=>$(i).value='');$('#nt').textContent='';pv();
@@ -189,7 +209,7 @@ const row={store_id:me.store_id,day,omzet:+$('#om').value,struk:+$('#sk').value,
 document.activeElement.blur();b.disabled=true;b.classList.add('load');b.textContent='Menyimpan…';
 const[{error}]=await Promise.all([sb.from('daily_sales').upsert(row,{onConflict:'store_id,day'}),new Promise(r=>setTimeout(r,600))]);
 b.classList.remove('load');if(error){b.disabled=false;b.textContent='Simpan';return toast('Gagal menyimpan: '+error.message)}
-b.classList.add('done');b.textContent='Tersimpan ✓';
+b.classList.add('done');b.textContent='Tersimpan';
 if(b.isConnected&&$('#dy').value===day){['#om','#sk','#qy'].forEach(i=>$(i).value='');pv();info(row)}
 setTimeout(()=>{b.classList.remove('done');b.disabled=false;b.textContent='Simpan'},1800)}
 async function tgt(){view='tgt';const{data,error}=await sb.from('targets').select('*').eq('month',ym+'-01');
@@ -283,6 +303,6 @@ if(!pr.isConnected)return;if(err.length){baris=[];pr.innerHTML='<b class=er>Perb
 else pr.innerHTML=baris.length?`<p>${baris.length} baris siap diimpor. Data pada toko dan tanggal yang sama akan diganti.</p><button class=b1 style="width:100%;margin-top:10px" onclick="kirim(this)">Impor sekarang</button>`:'<p><b>Belum ada data untuk diimpor.</b> Isi mulai <b>baris 3</b> di sheet Harian atau Bulanan, simpan file, lalu pilih lagi. Baris yang nama tokonya diawali CONTOH dilewati.</p><button class=b1 style="width:100%;margin-top:10px" disabled>Impor sekarang</button>'}
 async function kirim(b){b.disabled=true;b.classList.add('load');b.textContent='Mengimpor…';
 let error;for(let i=0;i<baris.length&&!error;i+=500)({error}=await sb.from('daily_sales').upsert(baris.slice(i,i+500),{onConflict:'store_id,day'}));b.classList.remove('load');
-if(error){b.disabled=false;b.textContent='Impor sekarang';return toast('Gagal: '+error.message)}b.classList.add('done');b.textContent='Berhasil diimpor ✓';baris=[]}
+if(error){b.disabled=false;b.textContent='Impor sekarang';return toast('Gagal: '+error.message)}b.classList.add('done');b.textContent='Berhasil diimpor';baris=[]}
 boot();
 </script></body></html>
