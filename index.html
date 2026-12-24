@@ -378,7 +378,7 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4)
 let me,stores=[],view,ym=today().slice(0,7);
 const cl=p=>p==null?'':p>=1?'ok':p>=.9?'wn':'er',stName=id=>(stores.find(s=>s.id===id)||{}).name||'';
 let tt;function toast(m){const t=$('#t');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),Math.max(2200,m.length*65))}
-const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{dr(0);document.activeElement.blur();mark(v);document.body.classList.add('muat');Promise.resolve(({dash,rekap,datakpi:()=>datakpi(),kpi:()=>dash('kpi'),in:inp,tgt,kelola,prof,imp,spv,monitor:()=>ops('monitor'),kunjungan:()=>ops('kunjungan')})[v]()).finally(()=>document.body.classList.remove('muat'))};
+const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{if(v==='kpi')v='dash';dr(0);document.activeElement.blur();mark(v);document.body.classList.add('muat');Promise.resolve(({dash,rekap,datakpi:()=>datakpi(),in:inp,tgt,kelola,prof,imp,spv,monitor:()=>ops('monitor'),kunjungan:()=>ops('kunjungan')})[v]()).finally(()=>document.body.classList.remove('muat'))};
 addEventListener('unhandledrejection',()=>toast('Terjadi gangguan. Periksa koneksi lalu coba lagi.'));
 addEventListener('offline',()=>toast('Anda sedang offline'));addEventListener('online',()=>toast('Kembali online'));
 const ext=()=>window.open(CFG.CATALOG_URL,'_blank');
@@ -387,14 +387,14 @@ function masuk(id){adm=me;me={...me,role:'store',store_id:id,name:stName(id)};fm
 function balik(){me=adm;adm=null;shown=undefined;go('kelola')}
 const IC={'datakpi':'<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>','rekap':'<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>','kpi':'<path d="M5 20v-7M12 20V4M19 20v-11"/>','turun':'<path d="M7 7l10 10M16 8v9H7"/>','menu':'<path d="M4 7h16M4 12h10M4 17h16"/>','dash':'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>','tgt':'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/>','kelola':'<path d="M4 10v10h16V10M3 10l2-6h14l2 6H3M10 20v-5h4v5"/>','imp':'<path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/>','in':'<path d="M12 5v14M5 12h14"/>','ext':'<path d="M7 17 17 7M8 7h9v9"/>','out':'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>','unduh':'<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/>'};
 const ik=n=>`<svg class=ik viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
-function shell(t,b){const ord={dash:0,in:1,kpi:2,prof:3},an=shown===view?'':(ord[view]<ord[shown]?'an-l':'an-r');shown=view;const A=me.role==='admin',nav=A?[['tgt','Target']]:[['in','Input Harian'],['dash','Dashboard'],['kpi','KPI'],['rekap','Rekap']];
+function shell(t,b){const ord={dash:0,in:1,rekap:2,prof:3},an=shown===view?'':(ord[view]<ord[shown]?'an-l':'an-r');shown=view;const A=me.role==='admin',nav=A?[['tgt','Target']]:[['in','Input Harian'],['dash','Dashboard'],['rekap','Rekap KPI']];
 document.body.classList.toggle('tk',!A);
 $('#app').innerHTML=`<header><button class=ib onclick="dr(1)" aria-label="Buka menu">${ik('menu')}</button>${A?`<b>${t}</b>`:`<div class=hi><small>${esc(stName(me.store_id))}</small><b>${t}</b></div>${adm?`<button class=bk onclick="balik()">Kembali ke Admin</button>`:`<div class=av role=button aria-label="Buka profil" onclick="go('prof')">${ini()}</div>`}`}</header><div id=sc onclick="dr(0)"></div><aside id=sd><div class=lg>NICESO <span>KPI</span></div><div class=who>${esc(me.name||'')}<small>${A?'Admin':adm?'Dilihat oleh admin':esc(stName(me.store_id))}</small></div>${nav.map(n=>`<a class="${view===n[0]?'on':''}" onclick="go('${n[0]}')">${ik(n[0])}${n[1]}</a>`).join('')}${CFG.CATALOG_URL?`<p class=sec>Link Eksternal</p><a onclick="ext()">${ik('ext')}Katalog NICESO</a>`:''}<p class=sec>Tampilan</p><div class=th><button data-m=light onclick="setTheme('light')">Terang</button><button data-m=dark onclick="setTheme('dark')">Gelap</button><button data-m=auto onclick="setTheme('auto')">Otomatis</button></div>${adm?`<a onclick="balik()">Kembali ke Admin</a>`:''}<a class=out onclick="sb.auth.signOut().then(showLogin)">${ik('out')}Keluar</a></aside><main class="${A?'':'tp'} ${an}">${b}</main>`;mark(view);if(an)scrollTo(0,0)}
 const ini=()=>esc((me.name||stName(me.store_id)||'T').trim().charAt(0).toUpperCase());
 const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const nv=document.createElement('nav');nv.className='tb';
 const tbb=(v,d,l,x)=>`<button data-v=${v} onclick="go('${v}')">${x?`<span class=pl>${ic(d)}</span>`:ic(d)}${l}</button>`;
-nv.innerHTML='<em></em>'+tbb('dash',IC.dash,'Dashboard')+tbb('in','<path d="M12 5v14M5 12h14"/>','Input',1)+tbb('kpi','<path d="M5 20v-7M12 20V4M19 20v-11"/>','KPI');
+nv.innerHTML='<em></em>'+tbb('dash',IC.dash,'Dashboard')+tbb('in','<path d="M12 5v14M5 12h14"/>','Input',1)+tbb('rekap','<path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/>','Rekap KPI');
 document.body.append(nv);
 function mark(v){nv.dataset.v=v;nv.querySelectorAll('button').forEach(e=>e.classList.toggle('on',e.dataset.v===v))}
 const kb=o=>document.body.classList.toggle('kb',o),typing=e=>e&&e.matches('input:not([type=date]):not([type=month]),textarea');
@@ -417,7 +417,7 @@ function omzetHero(o,t){const p=t?o/t:null,sisa=t?Math.max(0,t-o):null;return `<
 function calc(s,rows,tg,el,dim){const sum=k=>rows.reduce((a,r)=>a+r[k],0),o=sum('omzet'),st=sum('struk'),q=sum('qty'),atv=st?o/st:0,utp=st?q/st:0;
 const po=tg&&tg.omzet?o/tg.omzet:null,pa=tg&&tg.atv?atv/tg.atv:null,pu=tg&&+tg.utp?utp/tg.utp:null;
 const score=po==null||pa==null||pu==null?null:Math.round((Math.min(po,1.2)*.5+Math.min(pa,1.2)*.25+Math.min(pu,1.2)*.25)*100);
-return{s,o,atv,utp,po,pa,pu,tg,score,proj:el?o/el*dim:0}}
+return{s,o,st,q,atv,utp,po,pa,pu,tg,score,proj:el?o/el*dim:0}}
 const ring=v=>`<div class="ring ${cl(v==null?null:v/100)}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx=60 cy=60 r=52 />${v?`<circle class=v cx=60 cy=60 r=52 pathLength=100 style="stroke-dashoffset:${100-Math.min(v,100)}"/>`:''}</svg><div><b>${v??'–'}${v==null?'':'<i>%</i>'}</b><small>${v==null?'Belum ada skor':v>=100?'Target tercapai':v>=90?'Hampir tercapai':'Perlu dikejar'}</small></div></div>`;
 let f1,f2,fm,hari=[];
 function rinci(){const L=hari.filter(x=>x.day>=f1&&x.day<=f2),sum=k=>L.reduce((a,r)=>a+ +r[k],0),o=sum('omzet'),st=sum('struk'),q=sum('qty');
@@ -427,15 +427,6 @@ const dim=v=>{const[y,m]=v.split('-').map(Number);return new Date(y,m,0).getDate
 function hitung(data,v,cut){if(!data||!data.length)return null;const sum=a=>a.reduce((x,r)=>x+ +r.omzet,0);
 if(cut<31&&data.length===1&&data[0].day.endsWith('-01'))return sum(data)*Math.min(cut,dim(v))/dim(v);
 return sum(data.filter(r=>+r.day.slice(8)<=cut))}
-function tumbuh(label,now,old){const g=old?(now-old)/old*100:null;return`<div class=st><small>${label}</small><b class="${g==null?'':g>=0?'up':'dn'}">${g==null?'–':ik(g>=0?'ext':'turun')+' '+nf(Math.abs(g))+'%'}</b><span>${old==null?'Belum ada data':'Pembanding '+rp(old)}</span></div>`}
-function pen(c,o1,o12,el,last){const t=c.tg?+c.tg.omzet:0,o=c.o,kurang=Math.max(0,t-o),now=ym===today().slice(0,7),n=hari.length,avg=n?o/n:0,
-sisa=now?last-el+(hari.some(r=>r.day===today())?0:1):0;
-const th=!t?['–','Target belum diisi']:!now?[rp(t/last),'Rata-rata target bulan ini']:!kurang?['Tercapai','Target bulan ini sudah terpenuhi']:sisa?[rp(kurang/sisa),'Perlu per hari, sisa '+sisa+' hari']:['–','Tidak ada sisa hari'];
-return`${omzetHero(o,t)}
-<div class=two><div class="st w"><small>Kekurangan omzet</small><b class=big>${t?rp(kurang):'–'}</b>${t&&o>t?`<span>Lebih ${rp(o-t)} dari target</span>`:''}</div>
-<div class=st><small>Kebutuhan rata-rata</small><b>${th[0]}</b><span>${th[1]}</span></div><div class=st><small>Rata-rata harian</small><b>${rp(avg)}</b><span>${t&&n?nf(avg/(t/last)*100)+'% dari target harian, ':''}${n} hari terinput</span></div>
-${tumbuh('Pertumbuhan MoM',o,o1)}${tumbuh('Pertumbuhan YoY',o,o12)}</div>
-<section class=cd>${ring(c.score)}<p class=mu style="text-align:center">Skor gabungan: omzet 50%, ATV 25%, UPT 25%</p>${bar('ATV',rp(c.atv),c.tg&&c.tg.atv?rp(c.tg.atv):'',c.pa)}${bar('UPT',nf(c.utp),c.tg&&+c.tg.utp?nf(c.tg.utp):'',c.pu)}<p class=mu>Proyeksi akhir bulan <b>${rp(c.proj)}</b></p></section>`}
 const gagal=(j,v)=>shell(j,`<section class=cd><p>Data gagal dimuat.</p><button class=b1 onclick="go('${v}')">Coba lagi</button></section>`);
 const simpanan=new Map;
 async function riwayat(m){const[y,b]=m.split('-').map(Number),awal=new Date(Date.UTC(y,b-4,1)).toISOString().slice(0,10),d=[];
@@ -460,7 +451,7 @@ if(!A){const m=ym,cut=m===today().slice(0,7)?Math.max(0,...hari.map(x=>+x.day.sl
 const[o1,o12]=cut?[hitung(D.p1,shift(m,-1),cut),hitung(D.p12,shift(m,-12),cut)]:[null,null];
 const c=L[0],bln=`<input type=month value="${ym}" onchange="ym=this.value;dash(view)">`;
 if(!c){shell(v==='kpi'?'KPI':'Dashboard',bln+'<section class=cd><p class=mu>Belum ada data toko.</p></section>');return}
-if(v==='kpi'){shell('KPI',bln+pen(c,o1,o12,el,last)+rencana(c,el,last)+det+'<button class=b2 style="width:100%" onclick="go(\'rekap\')">Rekap bulanan & tahunan</button>');rinci()}else shell('Dashboard',bln+ringkas(c,o1,el,last));return}
+shell('Dashboard',bln+tokoDashboard(c,o1,el,last)+rencana(c,el,last)+det);rinci();return}
 shell(A?'Dashboard':'Pencapaian Saya',`<input type=month value="${ym}" onchange="ym=this.value;dash()">${sum}${L.map((c,i)=>`<section class="cd ${A?'':'hero'}">${A?`<div class=hd><span class=rk>${i+1}</span><b>${esc(c.s.name)}</b><span class="sc ${cl(c.score==null?null:c.score/100)}">${c.score==null?'–':c.score+'%'}</span></div>`:ring(c.score)+'<p class=mu style="text-align:center">Gabungan: omzet 50%, ATV 25%, UPT 25%</p>'}${bar('Omzet',rp(c.o),c.tg&&c.tg.omzet?rp(c.tg.omzet):'',c.po)}${bar('ATV',rp(c.atv),c.tg&&c.tg.atv?rp(c.tg.atv):'',c.pa)}${bar('UPT',nf(c.utp),c.tg&&+c.tg.utp?nf(c.tg.utp):'',c.pu)}<p class=mu>Proyeksi akhir bulan <b>${rp(c.proj)}</b>${c.tg&&c.tg.omzet?' · '+Math.round(c.proj/c.tg.omzet*100)+'% dari target':''}</p></section>`).join('')||'<p class=mu>Belum ada data.</p>'}${det}`);if(!A)rinci()}
 function areaSummary(D,L,to,tt,last){
 const total=(D.r||[]).filter(r=>L.some(c=>String(c.s.id)===String(r.store_id))),st=total.reduce((a,r)=>a+(+r.struk||0),0),qty=total.reduce((a,r)=>a+(+r.qty||0),0),p=tt?to/tt:null;
@@ -469,12 +460,30 @@ const metric=(l,v)=>`<div class=st><small>${l}</small><b>${v}</b></div>`;
 return `<section class="cd area-hero"><span class=hero-label>Total omzet area</span><b class=big>${rp(to)}</b>${p!=null?bar('Pencapaian target',Math.round(p*100)+'%',rp(tt),p):'<p class=mu>Target area belum diisi.</p>'}<div class=hero-foot><div><small>Sisa target</small><b>${tt?rp(Math.max(0,tt-to)):'–'}</b></div><div><small>Toko</small><b>${L.length} toko</b></div></div></section>
 <div class=area-metrics>${metric('ATV area',st?rp(to/st):'–')}${metric('UPT area',st?nf(qty/st):'–')}${metric('Total transaksi',nf(st))}${metric('Item terjual',nf(qty))}</div>
 <section class=cd><b class=area-section-title>Tren omzet area</b><div class=chart-legend><span>Weekday</span><span>Weekend</span></div><div class=area-chart>${Array.from({length:last},(_,i)=>{const n=i+1,week=[0,6].includes(new Date(ym+'-'+String(n).padStart(2,'0')+'T12:00').getDay()),v=days[n];return `<i class="${v==null?'empty':week?'weekend':''}" style="height:${v==null?2:Math.max(2,v/max*100)}%" title="Tanggal ${n}: ${v==null?'Belum ada data':rp(v)}"></i>`}).join('')}</div><div class=bt><span>01</span><span>${String(last).padStart(2,'0')}</span></div></section><div class=area-section-title>Ranking & performa toko</div>`}
-function ringkas(c,o1,el,last){const T=c.tg&&+c.tg.omzet||0,p=T?c.o/T:0,H={};hari.forEach(x=>H[+x.day.slice(8)]=+x.omzet);const max=Math.max(1,...Object.values(H));
-const kartu=(l,v,k)=>`<div class=st><span class=mu>${l}</span><b>${v}</b><small class=mu>${k}</small></div>`,g=o1?(c.o/o1-1)*100:null;
-return `${omzetHero(c.o,T)}
-<div class=kg>${kartu('ATV',rp(c.atv),c.pa!=null?Math.round(c.pa*100)+'% target':'–')}${kartu('UPT',nf(c.utp),c.pu!=null?Math.round(c.pu*100)+'% target':'–')}${kartu('Proyeksi',rp(c.proj),'akhir bulan')}${kartu('vs bulan lalu',g==null?'–':(g>=0?'+':'')+Math.round(g)+'%','periode sama')}</div>
-<section class=cd><b>Omzet harian</b><div class=gr>${Array.from({length:last},(_,i)=>`<i title="Tgl ${i+1}: ${rp(H[i+1]||0)}" style="height:${Math.max(2,(H[i+1]||0)/max*100)}%"></i>`).join('')}</div><div class=hd><span class=mu>1</span><span class=mu style="margin-left:auto">${last}</span></div></section>
-<button class=b1 onclick="go('kpi')">Lihat rincian KPI</button>`}
+function tokoDashboard(c,o1,el,last){
+ const T=c.tg&&+c.tg.omzet||0,g=o1!=null&&o1>0?(c.o/o1-1)*100:null,H={};
+ hari.forEach(x=>H[+x.day.slice(8)]=+x.omzet);
+ const max=Math.max(1,...Object.values(H));
+ const metric=(l,v,s)=>`<div class="st"><small>${l}</small><b>${v}</b><span>${s}</span></div>`;
+ return `${omzetHero(c.o,T)}
+ <div class="kg toko-kpi-compact">
+ ${metric('ATV',rp(c.atv),c.pa!=null?nf(c.pa*100)+'% dari target':'Target belum diatur')}
+ ${metric('UPT',nf(c.utp),c.pu!=null?nf(c.pu*100)+'% dari target':'Target belum diatur')}
+ ${metric('Transaksi',nf(c.st),'Bulan terpilih')}
+ ${metric('Pertumbuhan MoM',g==null?'—':(g>=0?'+':'')+nf(g)+'%',o1==null?'Data pembanding tidak tersedia':'Dibanding periode bulan lalu')}
+ </div>
+ <section class=cd><div class=hd><b>Performa KPI</b><span class=mu>Skor gabungan</span></div>${ring(c.score)}
+ <p class=mu style="text-align:center">Omzet 50% · ATV 25% · UPT 25%</p>
+ ${bar('Omzet',rp(c.o),T?rp(T):'Target belum diatur',c.po)}
+ ${bar('ATV',rp(c.atv),c.tg&&c.tg.atv?rp(c.tg.atv):'—',c.pa)}
+ ${bar('UPT',nf(c.utp),c.tg&&+c.tg.utp?nf(c.tg.utp):'—',c.pu)}
+ <div class=bt><span class=mu>Proyeksi akhir bulan</span><b>${rp(c.proj)}${T?' · '+nf(c.proj/T*100)+'% target':''}</b></div>
+ </section>
+ <section class=cd><div class=hd><b>Tren omzet harian</b><span class=mu>${hari.length} hari terinput</span></div>
+ <div class=gr>${Array.from({length:last},(_,i)=>`<i title="Tanggal ${i+1}: ${rp(H[i+1]||0)}" style="height:${Math.max(2,(H[i+1]||0)/max*100)}%"></i>`).join('')}</div>
+ <div class=hd><small class=mu>01</small><small class=mu>${String(last).padStart(2,'0')}</small></div></section>`;
+}
+
 function rencana(c,el,last){const t=c.tg;if(!t)return '<section class=cd><b>Evaluasi & action plan</b><p class=mu>Target bulan ini belum diisi.</p></section>';
 const sisa=last-el+(ym===today().slice(0,7)&&!hari.some(x=>x.day===today())?1:0),L=[],cek=(n,p,saran)=>{if(p!=null)L.push(`<div class=ap><b>${n}<span class="${p>=1?'ok':'no'}">${p>=1?'Tercapai':'Perlu perhatian'}</span></b><p class=mu>${p>=1?'Pertahankan cara kerja saat ini.':saran}</p></div>`)};
 cek('Omzet',t.omzet?c.proj/t.omzet:null,sisa>0?`Kejar ${rp(Math.max(0,t.omzet-c.o)/sisa)} per hari selama ${sisa} hari.`:'Target bulan ini belum tercapai.');
@@ -712,14 +721,14 @@ return `<article class="sales-store"><div class="hd"><b>${esc(x.s.name)}</b><spa
 <div class="sales-store-month"><small>${label}</small><b>${rp(o)}</b><small>${tgl(ym+'-01')} – ${tgl(batas)}</small></div>
 ${p==null?'':`<div class="pg"><i style="width:${Math.min(100,Math.max(0,p*100))}%"></i></div>`}</article>`}).join('')||'<p class="mu">Belum ada toko.</p>'}</div></section>`}
 /* tab bar berlekuk */
-function barNav(){const A=me.role==='admin',it=A?NAV.map(n=>n[0]):['dash','in','kpi'],nama={datakpi:'Data KPI',dash:'Dashboard',in:'Input',kpi:'KPI',tgt:'Target',kelola:'Akun',rekap:'Rekap',imp:'Impor Ekspor'};
+function barNav(){const A=me.role==='admin',it=A?NAV.map(n=>n[0]):['dash','in','rekap'],nama={datakpi:'Data KPI',dash:'Dashboard',in:'Input',kpi:'KPI',tgt:'Target',kelola:'Akun',rekap:'Rekap KPI',imp:'Impor Ekspor'};
 let n=$('.nb');if(!n||n.dataset.k!==it.join()){n?.remove();n=document.createElement('nav');n.className='nb';n.dataset.k=it.join();n.setAttribute('aria-label','Menu utama');
 n.innerHTML=`<div class=trk><div class=mv><svg width="100" height="40" viewBox="0 0 100 40"><path d="M6.63 0A12 12 0 0 1 18.2 8.8A33 33 0 0 0 81.8 8.8A12 12 0 0 1 93.37 0Z"/></svg><i></i></div></div>`+it.map(v=>`<button data-v="${v}" onclick="go('${v}')">${ik(v==='in'?'in':v)}<span>${nama[v]}</span></button>`).join('');document.body.append(n)}
 const i=it.indexOf(view),mv=n.querySelector('.mv');n.style.setProperty('--n',it.length);mv.hidden=i<0;
 if(i>=0){mv.style.transform=`translateX(${i*100}%)`;const o=mv.querySelector('i');if(o.dataset.v!==view){o.dataset.v=view;o.innerHTML=ik(view)}}
 n.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===view;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
 const shell1=shell;shell=function(t,b){shell1(t,b);barNav();document.body.dataset.page=view;
-const main=$('#app main'),info={in:['Laporan toko','Input harian','Masukkan omzet, transaksi, dan item terjual. ATV dan UPT dihitung otomatis.'],datakpi:['Administrasi','Data KPI','Pilih toko dan bulan untuk melihat atau memperbarui laporan harian.'],tgt:['Perencanaan','Target bulanan','Atur target omzet, ATV, dan UPT per toko untuk periode terpilih.'],rekap:['Laporan performa','Rekap KPI','Tinjau ringkasan penjualan tahunan dan bulanan.']}[view];
+const main=$('#app main'),info={in:['Laporan toko','Input harian','Masukkan omzet, transaksi, dan item terjual. ATV dan UPT dihitung otomatis.'],datakpi:['Administrasi','Data KPI','Pilih toko dan bulan untuk melihat atau memperbarui laporan harian.'],tgt:['Perencanaan','Target bulanan','Atur target omzet, ATV, dan UPT per toko untuk periode terpilih.'],rekap:['Laporan performa','Rekap KPI','Pantau ringkasan omzet, transaksi, item, dan tren penjualan bulanan maupun tahunan.']}[view];
 if(main&&info){const intro=document.createElement('div');intro.className='page-intro';intro.innerHTML=`<span class="eyebrow">${info[0]}</span><strong>${info[1]}</strong><p>${info[2]}</p>`;main.prepend(intro)}
 };
 /* target pertumbuhan: bulanan +5%, tahunan +15% */
