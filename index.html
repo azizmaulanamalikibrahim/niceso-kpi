@@ -298,13 +298,22 @@ input,select,textarea{border-radius:13px}
 }
 :root[data-theme=dark] .area-hero-admin{background:linear-gradient(125deg,#20232b,#292d38)!important}
 
-.dupe-dialog{border:1px solid var(--bd);background:var(--c);color:var(--tx);border-radius:20px;width:min(90vw,390px);padding:20px;box-shadow:0 16px 50px #0003}.dupe-dialog::backdrop{background:#0007}.dupe-body{display:grid;gap:12px}.dupe-body>b{font-size:19px}.dupe-body p{margin:0;font-size:14px;line-height:1.5}.dupe-summary{padding:12px;border-radius:12px;background:var(--soft);font-size:13px}.dupe-actions{display:flex;gap:10px}.dupe-actions button{flex:1;width:auto;margin:0}
-/* Align the active tab indicator with the exact button grid. */
-.nb{padding:0!important;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));overflow:visible}
-.nb button{width:100%;min-width:0;justify-content:center;padding:4px 0;gap:3px;position:relative;z-index:1}
-.nb .trk{left:0!important;right:0!important;top:0;z-index:2;pointer-events:none}
-.nb .mv{width:calc(100% / var(--n,3))}.nb .mv>svg{display:none}.nb .mv i{top:0;left:50%;margin-left:-18px;width:36px;height:36px;transform:translateY(-3px);box-shadow:0 2px 8px #0002}
-.nb button.on{justify-content:flex-end;padding-bottom:5px}.nb button.on .ik{opacity:0;transform:none}.nb button span{line-height:1.2}.nb .mv i .ik{width:20px;height:20px}
+/* Duplicate confirmation: only on save */
+.dupe-dialog{position:fixed;inset:0;margin:auto;border:1px solid var(--bd);background:var(--c);color:var(--tx);border-radius:22px;width:min(calc(100vw - 36px),390px);max-height:calc(100dvh - 36px);overflow:auto;padding:24px;box-shadow:0 20px 60px #0004;box-sizing:border-box}
+.dupe-dialog[open]{animation:warn-in .28s cubic-bezier(.2,.8,.2,1) both}
+.dupe-dialog::backdrop{background:rgba(0,0,0,.38);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fade-in .22s ease both}
+.dupe-body{display:grid;gap:12px;text-align:center}.dupe-body>b{font-size:19px}.dupe-body p{margin:0;font-size:14px;line-height:1.5}.dupe-summary{padding:12px;border-radius:12px;background:var(--soft);font-size:13px}.dupe-actions{display:flex;gap:10px;margin-top:4px}.dupe-actions button{flex:1;width:auto;margin:0}
+.dupe-warning{display:grid;place-items:center;justify-self:center;width:56px;height:56px;border-radius:50%;background:#f59e0b20;color:#d97706;animation:warn-icon .4s .08s both}.dupe-warning svg{width:30px;height:30px}
+@keyframes warn-in{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}@keyframes warn-icon{0%{transform:scale(.65)}65%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.dupe-dialog[open],.dupe-dialog::backdrop,.dupe-warning{animation:none}}
+/* Restore original floating notched navigation; labels share a baseline. */
+.nb{padding:0 22px;box-sizing:border-box}
+.nb[data-k*=datakpi]{padding:0 10px}
+.nb .trk{z-index:1}
+.nb button{position:relative;min-width:0;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 9px;gap:4px}
+.nb button span{display:block;white-space:nowrap;line-height:12px;height:12px;text-align:center}
+.nb button .ik{flex-shrink:0}
 </style><style id="page-refresh">
 body[data-page] main .page-intro{display:grid;gap:4px;padding:4px 2px 8px}
 .page-intro .eyebrow{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--r);text-transform:uppercase}
@@ -453,11 +462,11 @@ const baris=(l,r)=>`<tr><th>${l}</th><td>${rp(r.o)}</td><td>${nf(r.s)}</td><td>$
 $('#rk').innerHTML=`<section class=cd><b>Rekap tahunan</b>${tabel('Tahun',th.map(t=>baris(t,T[t])).join(''))}</section><section class=cd><b>Rekap bulanan</b><select aria-label="Tahun" onchange="rkY=this.value;isiRekap()">${th.map(t=>`<option ${t===rkY?'selected':''}>${t}</option>`).join('')}</select>${tabel('Bulan',['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'].map((n,i)=>{const r=B[rkY+'-'+String(i+1).padStart(2,'0')];return r?baris(n,r):''}).join(''))}</section>`}
 function angkaOmzet(v){return Number(String(v).replace(/[^0-9]/g,''))||0}
 function formatOmzet(el){const raw=el.value,caret=el.selectionStart??raw.length,after=raw.slice(caret).replace(/\D/g,'').length,digits=raw.replace(/\D/g,'');el.value=digits.replace(/\B(?=(\d{3})+(?!\d))/g,'.');let p=el.value.length,n=0;while(p>0&&n<after){p--;if(/\d/.test(el.value[p]))n++}el.setSelectionRange(p,p)}
-function konfirmasiDuplikat(r){return new Promise(resolve=>{const d=document.createElement('dialog');d.className='dupe-dialog';d.innerHTML=`<div class="dupe-body"><b>Tanggal sudah diinput</b><p>Data tanggal ${esc(r.day)} sudah tersedia.</p><div class="dupe-summary">${rp(r.omzet)} · ${nf(r.struk)} transaksi · ${nf(r.qty)} item</div><p>Jika dilanjutkan, data lama akan diganti saat disimpan.</p><div class="dupe-actions"><button type="button" class="b2" data-no>Batal</button><button type="button" class="b1" data-yes>Lanjutkan</button></div></div>`;document.body.append(d);let ok=false;d.querySelector('[data-no]').onclick=()=>d.close();d.querySelector('[data-yes]').onclick=()=>{ok=true;d.close()};d.addEventListener('close',()=>{d.remove();resolve(ok)},{once:true});d.showModal()})}
+function konfirmasiDuplikat(r){return new Promise(resolve=>{const d=document.createElement('dialog');d.className='dupe-dialog';d.innerHTML=`<div class="dupe-body"><div class="dupe-warning" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 9v5m0 3h.01"/></svg></div><b>Tanggal sudah diinput</b><p>Data tanggal ${esc(r.day)} sudah tersedia.</p><div class="dupe-summary">${rp(r.omzet)} · ${nf(r.struk)} transaksi · ${nf(r.qty)} item</div><p>Jika dilanjutkan, data lama akan diganti saat disimpan.</p><div class="dupe-actions"><button type="button" class="b2" data-no>Batal</button><button type="button" class="b1" data-yes>Lanjutkan</button></div></div>`;document.body.append(d);let ok=false;d.querySelector('[data-no]').onclick=()=>d.close();d.querySelector('[data-yes]').onclick=()=>{ok=true;d.close()};d.addEventListener('close',()=>{d.remove();resolve(ok)},{once:true});d.showModal()})}
 function inp(){view='in';shell('Input Harian',`<section class=cd><label>Tanggal<input id=dy type=date max="${today()}" value="${today()}" onchange="ld()"></label><div class=g3><label>Omzet (Rp)<input id=om type=text inputmode=numeric autocomplete=off oninput="formatOmzet(this);pv()"></label><label>Total Transaksi<input id=sk type=number inputmode=numeric min=0 oninput=pv()></label><label>Total Item Terjual<input id=qy type=number inputmode=numeric min=0 oninput=pv()></label></div><div class=pvw><div><small>ATV</small><b id=pa>–</b></div><div><small>UPT</small><b id=pu>–</b></div></div><p class=note id=nt></p><button class=b1 id=sv onclick=save()>Simpan</button></section>`);ld()}
 function pv(){const o=angkaOmzet($('#om').value),s=+$('#sk').value,q=+$('#qy').value;$('#pa').textContent=s?rp(o/s):'–';$('#pu').textContent=s?nf(q/s):'–'}
 async function ld(){const d=$('#dy'),day=d.value;['#om','#sk','#qy'].forEach(i=>$(i).value='');$('#nt').textContent='';pv();
-const{data,error}=await sb.from('daily_sales').select('*').eq('store_id',me.store_id).eq('day',day).maybeSingle();if(!d.isConnected||d.value!==day)return;if(error){$('#nt').textContent='Data belum bisa diperiksa. Periksa koneksi lalu coba pilih tanggal kembali.';return}if(data)await konfirmasiDuplikat(data)}
+const{data,error}=await sb.from('daily_sales').select('*').eq('store_id',me.store_id).eq('day',day).maybeSingle();if(!d.isConnected||d.value!==day)return;if(error){$('#nt').textContent='Data belum bisa diperiksa. Periksa koneksi lalu coba pilih tanggal kembali.';return}/* Duplikat dikonfirmasi hanya saat Simpan. */ }
 function info(r){ /* Notifikasi duplikat ditampilkan melalui dialog. */ }
 async function save(){if(['#om','#sk','#qy'].some(i=>$(i).value===''))return toast('Lengkapi semua kolom');const b=$('#sv'),day=$('#dy').value,[o,k,q]=[angkaOmzet($('#om').value),+$('#sk').value,+$('#qy').value];
 if(!day||day>today())return toast('Tanggal tidak valid');if(o<0||k<0||q<0||!Number.isInteger(k)||!Number.isInteger(q))return toast('Angka tidak boleh negatif; Total Transaksi dan Total Item Terjual harus bulat');
