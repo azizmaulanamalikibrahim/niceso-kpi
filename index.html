@@ -129,6 +129,7 @@ body main,body.adm main,body.tk main{padding-bottom:120px}body #t,body.adm #t{bo
 .mv i .ik{animation:pop .35s .12s both}@keyframes pop{from{opacity:0;transform:scale(.5)}}
 @media(prefers-reduced-motion:reduce){.mv,.mv i .ik,.nb button .ik{transition:none;animation:none}}
 .b2.hps{color:var(--r)}.rw input{min-width:0;flex:1}
+.dk3{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px;margin:10px 0}.dk3 input{width:100%;min-width:0;padding:0 8px}.bl{display:flex;justify-content:space-between;width:100%;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--tx);font:13px Poppins,sans-serif}.bl.on{background:var(--soft);color:var(--r)}
 </style></head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -406,7 +407,7 @@ main.innerHTML='';main.append(pilih);
 main.insertAdjacentHTML('beforeend',`<section class="cd ah"><span>Total omzet area</span><b class=big>${rp(O)}</b>${T?`<div class=pg><i style="width:${Math.min(100,O/T*100)}%"></i></div><span>${Math.round(O/T*100)}% dari ${rp(T)}</span>`:'<span>Target belum diisi</span>'}</section>
 <div class=kg>${kartu('Proyeksi',rp(L.reduce((a,x)=>a+x.c.proj,0)),'akhir bulan')}${kartu('Omzet hari ini',kini?rp(jml(H,'omzet')):'–',kini?nf(jml(H,'struk'))+' transaksi':'bulan berjalan saja')}${kartu('Sudah input',kini?`${L.length-belum.length}/${L.length}`:'–','toko hari ini')}${kartu('Perlu perhatian',L.filter(x=>x.laju!=null&&x.laju<.8).length,'toko di bawah 80%')}</div>
 ${kini&&belum.length?`<p class=note>Belum input: ${belum.map(x=>esc(x.s.name)).join(', ')}</p>`:''}
-<section class=cd><b>Peringkat toko</b>${L.map((x,i)=>`<details class=tr><summary><span class=rk>${i+1}</span><span class=nm>${esc(x.s.name)}<small class=mu>${rp(x.c.o)}</small></span>${x.laju==null?'<span class=mu>–</span>':`<span class="pl2 ${warna(x.laju)}">${Math.round(x.p*100)}%</span>`}</summary>${brs('Target',x.T?rp(x.T):'–')}${brs('ATV',rp(x.c.atv))}${brs('UTP',nf(x.c.utp))}${brs('Proyeksi',rp(x.c.proj))}<button class=b2 onclick="masuk('${x.s.id}')">Lihat sebagai toko</button></details>`).join('')||'<p class=mu>Belum ada toko.</p>'}<small class=mu>Warna mengikuti laju terhadap target berjalan.</small></section>
+<button class=b1 onclick="datakpi()">Kelola data KPI</button><section class=cd><b>Peringkat toko</b>${L.map((x,i)=>`<details class=tr><summary><span class=rk>${i+1}</span><span class=nm>${esc(x.s.name)}<small class=mu>${rp(x.c.o)}</small></span>${x.laju==null?'<span class=mu>–</span>':`<span class="pl2 ${warna(x.laju)}">${Math.round(x.p*100)}%</span>`}</summary>${brs('Target',x.T?rp(x.T):'–')}${brs('ATV',rp(x.c.atv))}${brs('UTP',nf(x.c.utp))}${brs('Proyeksi',rp(x.c.proj))}<button class=b1 style="width:100%;margin-top:10px" onclick="datakpi('${x.s.id}')">Detail & ubah data</button><button class=b2 onclick="masuk('${x.s.id}')">Lihat sebagai toko</button></details>`).join('')||'<p class=mu>Belum ada toko.</p>'}<small class=mu>Warna mengikuti laju terhadap target berjalan.</small></section>
 ${targetHarian(stores)}`);gulir()}
 /* tab bar berlekuk */
 function barNav(){const A=me.role==='admin',it=A?NAV.map(n=>n[0]):['dash','in','kpi'],nama={dash:'Dashboard',in:'Input',kpi:'KPI',tgt:'Target',kelola:'Toko',rekap:'Rekap',imp:'Excel'};
@@ -435,5 +436,27 @@ if(cek.some(c=>c.count>0)){b.disabled=false;return toast(`Tidak dihapus: ${s.nam
 if(!confirm('Hapus toko "'+s.name+'"? Tidak bisa dibatalkan.')){b.disabled=false;return}
 const{data,error}=await sb.from('stores').delete().eq('id',s.id).select();b.disabled=false;
 if(error||!data?.length)return toast('Gagal menghapus. Periksa izin (RLS) tabel stores.');toast('Toko dihapus');simpanan.clear();kelola()}
+/* data KPI: admin mengubah data */
+let dkT='',dkB='',dkR=[];
+const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+async function datakpi(id){if(me.role!=='admin')return;view='datakpi';dkT=String(id||dkT||stores[0]?.id||'');dkB=dkB||today().slice(0,7);
+if(!dkT){shell('Data KPI','<section class=cd><p class=mu>Belum ada toko.</p></section>');return}
+const y=dkB.slice(0,4),T=dkT,B=dkB,d=[];
+for(;;){const{data,error}=await sb.from('daily_sales').select('day,omzet,struk,qty').eq('store_id',T).gte('day',y+'-01-01').lte('day',y+'-12-31').order('day').range(d.length,d.length+999);if(view!=='datakpi'||T!==dkT||B!==dkB)return;if(error)return gagal('Data KPI','dash');if(!data.length)break;d.push(...data)}
+dkR=d;const R=d.filter(x=>x.day.startsWith(dkB)),sum=(a,l)=>brs('Omzet',rp(jml(a,'omzet')))+brs('Total Transaksi',nf(jml(a,'struk')))+brs('Total Item Terjual',nf(jml(a,'qty')))+brs(l,a.length);
+const isian=(x)=>`<div class=dk3><label>Omzet<input type=number min=0 inputmode=numeric class=o value="${x.omzet??''}"></label><label>Transaksi<input type=number min=0 inputmode=numeric class=s value="${x.struk??''}"></label><label>Item<input type=number min=0 inputmode=numeric class=q value="${x.qty??''}"></label></div>`;
+shell('Data KPI',`<select aria-label="Toko" onchange="datakpi(this.value)">${stores.map(s=>`<option value="${s.id}" ${String(s.id)===dkT?'selected':''}>${esc(s.name)}</option>`).join('')}</select><input type=month aria-label="Bulan" value="${dkB}" onchange="if(this.value){dkB=this.value;datakpi()}">
+${kartuX('Tahun '+y,sum(d,'Hari terisi'))}
+<section class=cd><b>Per bulan ${y}</b>${BLN.map((n,i)=>{const k=y+'-'+String(i+1).padStart(2,'0'),a=d.filter(x=>x.day.startsWith(k));return`<button class="bl ${k===dkB?'on':''}" onclick="dkB='${k}';datakpi()"><span>${n}</span><b>${a.length?rp(jml(a,'omzet')):'–'}</b></button>`}).join('')}</section>
+<section class=cd data-baru><b>Tambah data harian</b><label>Tanggal<input type=date class=t min="${dkB}-01" max="${dkB===today().slice(0,7)?today():dkB+'-'+dim(dkB)}"></label>${isian({})}<button class=b1 onclick="simpanData(this)">Tambah</button></section>
+<section class=cd><b>Harian ${BLN[+dkB.slice(5)-1]} ${y}</b>${R.map(x=>`<details class=tr><summary><span class=nm>${x.day.split('-').reverse().join('/')}</span><b>${rp(x.omzet)}</b></summary><div data-t="${x.day}">${isian(x)}<div class=rw><button class=b2 onclick="simpanData(this)">Simpan</button><button class="b2 hps" onclick="hapusData(this)">Hapus</button></div></div></details>`).join('')||'<p class=mu>Belum ada data bulan ini.</p>'}</section>`)}
+async function simpanData(b){const e=b.closest('[data-t],[data-baru]'),baru=e.hasAttribute('data-baru'),day=baru?e.querySelector('.t').value:e.dataset.t,v=['.o','.s','.q'].map(k=>e.querySelector(k).value),[omzet,struk,qty]=v.map(Number);
+if(!day||!day.startsWith(dkB)||day>today())return toast('Pilih tanggal di bulan ini, tidak boleh tanggal depan');if(v.includes('')||omzet<0||struk<0||qty<0||!Number.isInteger(struk)||!Number.isInteger(qty))return toast('Isi semua angka dengan benar');
+if(baru&&dkR.some(x=>x.day===day)&&!confirm('Tanggal ini sudah ada datanya. Ganti?'))return;b.disabled=true;
+const{data,error}=await sb.from('daily_sales').upsert({store_id:stores.find(s=>String(s.id)===dkT).id,day,omzet,struk,qty,updated_at:new Date().toISOString()},{onConflict:'store_id,day'}).select();b.disabled=false;
+if(error||!data?.length)return toast('Gagal menyimpan'+(error?': '+error.message:''));toast('Data tersimpan');simpanan.clear();datakpi()}
+async function hapusData(b){const day=b.closest('[data-t]').dataset.t;if(!confirm('Hapus data tanggal '+day+'?'))return;b.disabled=true;
+const{data,error}=await sb.from('daily_sales').delete().eq('store_id',dkT).eq('day',day).select();b.disabled=false;
+if(error||!data?.length)return toast('Gagal menghapus. Periksa izin (RLS) tabel daily_sales.');toast('Data dihapus');simpanan.clear();datakpi()}
 boot();
 </script></body></html>
