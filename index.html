@@ -128,6 +128,7 @@ body main,body.adm main,body.tk main{padding-bottom:120px}body #t,body.adm #t{bo
 .mv i,:root[data-theme=dark] .mv i{background:var(--r);color:#fff;box-shadow:none}
 .mv i .ik{animation:pop .35s .12s both}@keyframes pop{from{opacity:0;transform:scale(.5)}}
 @media(prefers-reduced-motion:reduce){.mv,.mv i .ik,.nb button .ik{transition:none;animation:none}}
+.b2.hps{color:var(--r)}.rw input{min-width:0;flex:1}
 </style></head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -347,7 +348,7 @@ async function kirim(b){b.disabled=true;b.classList.add('load');b.textContent='M
 let error;for(let i=0;i<baris.length&&!error;i+=500)({error}=await sb.from('daily_sales').upsert(baris.slice(i,i+500),{onConflict:'store_id,day'}));b.classList.remove('load');
 if(error){b.disabled=false;b.textContent='Impor sekarang';return toast('Gagal: '+error.message)}b.classList.add('done');b.textContent='Berhasil diimpor';baris=[]}
 /* fitur pemantauan */
-function tampil(v,D){DT=D;gambar(v,D);if(me.role==='admin')return adminDash(D);tambahan(v,D);gulir()}
+function tampil(v,D){D={...D,t:targetOtomatis(D.h,D.t,ym)};DT=D;gambar(v,D);if(me.role==='admin')return adminDash(D);tambahan(v,D);gulir()}
 function gulir(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 for(const el of document.querySelectorAll('#app main .big,#app .kg b')){const akhir=el.textContent,m=akhir.match(/\d{1,3}(\.\d{3})+|\d+/);if(!m||akhir[m.index+m[0].length]===',')continue;
 const n=+m[0].replace(/\./g,''),t0=performance.now(),f=t=>{const p=Math.min(1,(t-t0)/700);el.textContent=p<1?akhir.replace(m[0],Math.round(n*(1-(1-p)**3)).toLocaleString('id-ID')):akhir;if(p<1&&el.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}}
@@ -415,5 +416,24 @@ const i=it.indexOf(view),mv=n.querySelector('.mv');n.style.setProperty('--n',it.
 if(i>=0){mv.style.transform=`translateX(${i*100}%)`;const o=mv.querySelector('i');if(o.dataset.v!==view){o.dataset.v=view;o.innerHTML=ik(view)}}
 n.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===view;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
 const shell1=shell;shell=function(t,b){shell1(t,b);barNav()};
+/* target pertumbuhan: bulanan +5%, tahunan +15% */
+const NAIK_BULAN=1.05,NAIK_TAHUN=1.15;
+function targetOtomatis(data,tg,bln){const P=shift(bln,-1),total={};data.forEach(x=>{if(x.day.startsWith(P))total[x.store_id]=(total[x.store_id]||0)+(+x.omzet||0)});
+const out=tg.filter(t=>!total[t.store_id]);for(const s of stores){if(total[s.id])out.push({atv:0,utp:0,...tg.find(t=>t.store_id===s.id),store_id:s.id,omzet:Math.round(total[s.id]*NAIK_BULAN)})}return out}
+const tgt0=tgt;tgt=async function(){await tgt0();if(view!=='tgt')return;const bln=ym,P=shift(bln,-1),d=[];
+for(;;){const{data,error}=await sb.from('daily_sales').select('store_id,day,omzet').gte('day',P+'-01').lte('day',P+'-'+dim(P)).order('day').order('store_id').range(d.length,d.length+999);if(error)return toast('Target otomatis gagal dimuat');if(!data.length)break;d.push(...data)}
+if(view!=='tgt'||bln!==ym)return;const auto=targetOtomatis(d,[],bln);
+document.querySelectorAll('[data-s]').forEach(e=>{const t=auto.find(x=>String(x.store_id)===e.dataset.s),i=e.querySelector('.to');if(t){i.value=t.omzet;i.readOnly=true}e.insertAdjacentHTML('beforeend',`<small class=mu>${t?'Omzet otomatis: total bulan sebelumnya + 5%':'Belum ada data bulan sebelumnya, isi manual'}</small>`)})};
+const isiRekap0=isiRekap;isiRekap=function(){isiRekap0();const y=+today().slice(0,4),sum=t=>RK.filter(x=>(!rkT||String(x.store_id)===rkT)&&x.day.startsWith(String(t))).reduce((a,x)=>a+(+x.omzet||0),0),lalu_=sum(y-1),kini=sum(y),T=Math.round(lalu_*NAIK_TAHUN);
+$('#rk').insertAdjacentHTML('afterbegin',kartuX('Target tahunan '+y,T?bar('Pencapaian',Math.round(kini/T*100)+'%',rp(T),kini/T)+brs('Omzet '+y,rp(kini))+`<small class=mu>Total ${y-1} + 15%</small>`:`<p class=mu>Belum ada data ${y-1}.</p>`))};
+/* kelola toko */
+const kelola0=kelola;kelola=async function(){await kelola0();if(view!=='kelola')return;for(const s of stores){const i=document.getElementById('n-'+s.id);if(!i)continue;const b=i.parentElement.querySelector('button');b.textContent='Ubah';const h=document.createElement('button');h.className='b2 hps';h.textContent='Hapus';h.onclick=()=>hapusToko(s,h);b.after(h)}};
+async function hapusToko(s,b){if(b.disabled)return;b.disabled=true;
+const cek=await Promise.all(['daily_sales','targets','profiles'].map(t=>sb.from(t).select('store_id',{count:'exact',head:true}).eq('store_id',s.id)));
+if(cek.some(c=>c.error)){b.disabled=false;return toast('Tidak bisa memeriksa data toko')}
+if(cek.some(c=>c.count>0)){b.disabled=false;return toast(`Tidak dihapus: ${s.name} masih punya ${cek[0].count} data penjualan, ${cek[1].count} target, ${cek[2].count} akun.`)}
+if(!confirm('Hapus toko "'+s.name+'"? Tidak bisa dibatalkan.')){b.disabled=false;return}
+const{data,error}=await sb.from('stores').delete().eq('id',s.id).select();b.disabled=false;
+if(error||!data?.length)return toast('Gagal menghapus. Periksa izin (RLS) tabel stores.');toast('Toko dihapus');simpanan.clear();kelola()}
 boot();
 </script></body></html>
