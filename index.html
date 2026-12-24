@@ -341,7 +341,14 @@ body[data-page="rekap"] tr:first-child{background:var(--bg);font-weight:600}
 body[data-page="rekap"] tr:last-child td,body[data-page="rekap"] tr:last-child th{border-bottom:0}
 @media(min-width:760px){body[data-page="datakpi"] .dk3{grid-template-columns:1.6fr 1fr 1fr}body[data-page="datakpi"] .dk3 label:first-child{grid-column:auto}body[data-page="tgt"] .g3{grid-template-columns:2fr 1fr 1fr}body[data-page="tgt"] .g3>label:first-child{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){.page-intro{animation:none!important}}
-</style></head><body><div id="app"></div><div id="t"></div>
+</style><style>
+.sales-store-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:12px}
+.sales-store{min-width:0}.sales-store .sales-store-list .sales-store{border:1px solid var(--line,rgba(128,128,128,.25));border-radius:16px;padding:14px;display:grid;gap:12px;min-width:0}
+.sales-store small{display:block;font-size:12px;opacity:.78}.sales-store .sales-store-today strong{display:block;font-size:21px;line-height:1.35;margin-top:3px}
+.sales-store-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sales-store-grid b,.sales-store-month b{display:block;margin-top:3px;overflow-wrap:anywhere}
+.sales-store-month{border-top:1px solid rgba(128,128,128,.25);padding-top:10px}.sales-store-month b{font-size:18px}.sales-store .pg{margin:0}
+</style>
+</head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
 const rp=n=>'Rp '+Math.round(n||0).toLocaleString('id-ID'),nf=n=>(+n||0).toLocaleString('id-ID',{maximumFractionDigits:2});
@@ -641,13 +648,27 @@ return `<section class=cd><div class=hd><b>Analisis & rekomendasi area</b><span 
 }
 function adminDash(D){const main=$('#app main'),pilih=main&&main.querySelector('input[type=month]');if(!pilih)return;
 const hr=today(),kini=ym===hr.slice(0,7),[y,m]=ym.split('-').map(Number),last=new Date(y,m,0).getDate(),el=kini?+hr.slice(8):last;
+// Hanya realisasi sampai hari ini untuk periode berjalan.
+if(kini)D={...D,r:D.r.filter(x=>x.day<=hr)};
 const L=stores.map(s=>{const R=D.r.filter(x=>x.store_id===s.id),c=calc(s,R,D.t.find(x=>x.store_id===s.id),el,last),T=+c.tg?.omzet||0;return{s,c,T,p:T?c.o/T:null,laju:T?c.o/(T*el/last):null,sudah:R.some(x=>x.day===hr)}}).sort((a,b)=>(b.p??-1)-(a.p??-1));
 const O=L.reduce((a,x)=>a+x.c.o,0),T=L.reduce((a,x)=>a+x.T,0),belum=L.filter(x=>!x.sudah),H=D.r.filter(x=>x.day===hr),kartu=(l,n,k,ic)=>`<div class="st dash-stat"><span class=mu>${ic?ik(ic):''}${l}</span><b>${n}</b><small class=mu>${k}</small></div>`;
 main.innerHTML='';pilih.setAttribute('aria-label','Pilih periode laporan');const toolbar=document.createElement('div');toolbar.className='dash-toolbar';toolbar.innerHTML=`<div><small>MONITORING AREA</small><b>Ringkasan performa</b></div>`;toolbar.append(pilih);main.append(toolbar);
 main.insertAdjacentHTML('beforeend',`<section class="cd ah area-hero-admin"><div class=admin-hero-top><div><span class=hero-label>Total omzet area</span><b class=big>${rp(O)}</b><span class=admin-hero-sub>${T?`${nf(O/T*100)}% dari target ${rp(T)}`:'Target area belum diisi'}</span></div><div class=admin-hero-icon>${ik('kpi')}</div></div>${T?`<div class=pg><i style="width:${Math.min(100,O/T*100)}%"></i></div>`:''}<div class=hero-foot><div><small>Sisa target</small><b>${T?rp(Math.max(0,T-O)):'–'}</b></div><div><small>Proyeksi akhir bulan</small><b>${rp(L.reduce((a,x)=>a+x.c.proj,0))}</b></div><div><small>Jumlah toko</small><b>${L.length} toko</b></div></div></section>
+${rincianOmzetAdmin(L,D,hr,kini,last)}
 <div class="kg admin-kpis">${kartu('Omzet hari ini',kini?rp(jml(H,'omzet')):'–',kini?nf(jml(H,'struk'))+' transaksi':'periode terpilih','in')}${kartu('Toko sudah input',kini?`${L.length-belum.length}/${L.length}`:'–',kini?'laporan hari ini':'periode terpilih','kelola')}${kartu('Perlu perhatian',L.filter(x=>x.laju!=null&&x.laju<.8).length,'toko di bawah 80% target berjalan','turun')}${kartu('Target area',T?rp(T):'Belum diisi','target omzet bulanan','tgt')}</div>
 ${kini&&belum.length?`<p class=note>Belum input hari ini: ${belum.map(x=>esc(x.s.name)).join(', ')}</p>`:''}
 <div class=admin-lower-grid><div class=admin-lower-main>${intelArea(L,D,el,last,kini)}</div><div class=admin-lower-side><section class=cd><div class=hd><b>Peringkat toko</b><span class=mu>${L.length} toko</span></div>${L.map((x,i)=>`<details class=tr><summary><span class=rk>${i+1}</span><span class=nm>${esc(x.s.name)}<small class=mu>${rp(x.c.o)} omzet</small></span>${x.laju==null?'<span class=mu>–</span>':`<span class="pl2 ${warna(x.laju)}">${Math.round(x.p*100)}%</span>`}</summary>${brs('Target',x.T?rp(x.T):'–')}${brs('ATV',rp(x.c.atv))}${brs('UPT',nf(x.c.utp))}${brs('Proyeksi',rp(x.c.proj))}<button class=b1 style="width:100%;margin-top:10px" onclick="datakpi('${x.s.id}')">Detail & ubah data</button><button class=b2 onclick="masuk('${x.s.id}')">Lihat sebagai toko</button></details>`).join('')||'<p class=mu>Belum ada toko.</p>'}<small class=mu>Persentase menunjukkan pencapaian terhadap target bulanan.</small></section><button class="b2 admin-manage-btn" onclick="datakpi()">Kelola data KPI ${ik('ext')}</button>${targetHarian(stores)}</div></div>`);gulir()}
+/* Rincian omzet admin: realisasi bulan berjalan, bukan proyeksi */
+function rincianOmzetAdmin(L,D,hr,kini,last){
+const batas=kini?hr:ym+'-'+String(last).padStart(2,'0'),tgl=d=>new Date(d+'T12:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+const label=kini?'Pencapaian bulan berjalan':'Pencapaian periode terpilih';
+return `<section class="cd store-sales"><div class="hd"><b>${kini?'Rincian omzet hari ini':'Rincian omzet toko'}</b></div><p class="mu">${kini?tgl(hr):'Pilih bulan berjalan untuk melihat omzet hari ini.'}</p>
+<div class="sales-store-list">${L.map(x=>{const rows=D.r.filter(r=>String(r.store_id)===String(x.s.id)&&r.day>=ym+'-01'&&r.day<=batas),daily=rows.find(r=>r.day===hr),o=jml(rows,'omzet'),t=x.T,rest=t>0?Math.max(0,t-o):null,p=t>0?o/t:null;
+return `<article class="sales-store"><div class="hd"><b>${esc(x.s.name)}</b><span class="mu">${p==null?'Target belum diisi':nf(p*100)+'%'}</span></div>
+<div class="sales-store-today"><small>Omzet hari ini</small><strong>${kini?(daily?rp(+daily.omzet):'Belum input'):'–'}</strong></div>
+<div class="sales-store-grid"><div><small>Target bulanan</small><b>${t>0?rp(t):'Belum diisi'}</b></div><div><small>Sisa target</small><b>${rest==null?'–':rp(rest)}</b></div></div>
+<div class="sales-store-month"><small>${label}</small><b>${rp(o)}</b><small>${tgl(ym+'-01')} – ${tgl(batas)}</small></div>
+${p==null?'':`<div class="pg"><i style="width:${Math.min(100,Math.max(0,p*100))}%"></i></div>`}</article>`}).join('')||'<p class="mu">Belum ada toko.</p>'}</div></section>`}
 /* tab bar berlekuk */
 function barNav(){const A=me.role==='admin',it=A?NAV.map(n=>n[0]):['dash','in','kpi'],nama={datakpi:'Data KPI',dash:'Dashboard',in:'Input',kpi:'KPI',tgt:'Target',kelola:'Toko',rekap:'Rekap',imp:'Excel'};
 let n=$('.nb');if(!n||n.dataset.k!==it.join()){n?.remove();n=document.createElement('nav');n.className='nb';n.dataset.k=it.join();n.setAttribute('aria-label','Menu utama');
