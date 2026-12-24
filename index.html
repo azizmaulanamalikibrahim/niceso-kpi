@@ -105,6 +105,21 @@ select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var
 .tw{overflow-x:auto}.tw table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}.tw th,.tw td{padding:10px 6px;border-bottom:1px solid var(--bd);text-align:right;font-weight:400}.tw th:first-child{text-align:left;font-weight:600}
 .sk{border-radius:16px;background:var(--bd);animation:sk 1s ease-in-out infinite alternate}@keyframes sk{to{opacity:.45}}
 .br2{display:flex;justify-content:space-between;gap:12px;font-size:13px}.br2 b{text-align:right}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}.dot.h{background:#16a34a}.dot.k{background:#eab308}.dot.m{background:#dc2626}
+.ab{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;background:var(--c);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.ab button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--mu);font:500 10px Poppins,sans-serif;padding:6px 0;border-radius:12px}.ab button.on{color:var(--r);background:var(--soft)}
+body.adm main{padding-bottom:96px}body.adm #t{bottom:88px}
+.cd.ah{background:var(--r);border-color:var(--r);color:#fff;gap:8px}.ah .big{font-size:32px}.pg{height:6px;border-radius:6px;background:rgba(255,255,255,.3);overflow:hidden}.pg i{display:block;height:100%;background:#fff}
+.tr{border-bottom:1px solid var(--bd);padding-bottom:10px}.tr summary{display:flex;align-items:center;gap:10px;cursor:pointer}.tr summary::before{display:none}.tr .nm{flex:1;display:flex;flex-direction:column;font-weight:600;min-width:0}.tr .nm small{font-weight:400}.tr .rk{width:28px;height:28px;border-radius:8px;display:grid;place-items:center}.tr .br2{padding:6px 0 0 38px}.tr .b2{width:100%;margin-top:10px}
+.pl2{font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px}.pl2.h{background:#16a34a22;color:#16a34a}.pl2.k{background:#eab30826;color:#a16207}.pl2.m{background:#dc262622;color:#dc2626}
+.tb,.ab{display:none!important}
+.nb{position:fixed;z-index:15;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:480px;margin:auto;height:62px;padding:0 16px;display:flex;background:#111113;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+body:not(:has(#app header)) .nb{display:none}
+.nb button{flex:1;border:0;background:none;color:#fff;display:grid;place-items:center;padding:0}.nb .ik{width:23px;height:23px}.nb button.on .ik{opacity:0}
+.trk{position:absolute;left:16px;right:16px;top:0;pointer-events:none}.mv{width:calc(100% / var(--n));position:relative;transition:transform .45s cubic-bezier(.34,1.3,.5,1)}
+.mv>svg{position:absolute;left:50%;top:-1px;width:88px;height:42px;margin-left:-44px;fill:var(--bg)}
+.mv i{position:absolute;left:50%;top:-24px;width:52px;height:52px;margin-left:-26px;border-radius:50%;background:#111113;color:#fbb034;display:grid;place-items:center}
+body main,body.adm main,body.tk main{padding-bottom:120px}body #t,body.adm #t{bottom:104px}
+:root[data-theme=dark] .nb,:root[data-theme=dark] .mv i{background:#232328}
 </style></head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -168,18 +183,20 @@ sisa=now?last-el+(hari.some(r=>r.day===today())?0:1):0;
 const th=!t?['–','Target belum diisi']:!now?[rp(t/last),'Rata-rata target bulan ini']:!kurang?['Tercapai','Target bulan ini sudah terpenuhi']:sisa?[rp(kurang/sisa),'Perlu per hari, sisa '+sisa+' hari']:['–','Tidak ada sisa hari'];
 return`<section class="cd hero"><div><small class=mu>Omzet bulan ini</small><div class=big>${rp(o)}</div><span class=mu>Target ${t?rp(t):'belum diisi'}</span></div><div class=hd><b>Persentase pencapaian</b><span class=pct>${t?nf(o/t*100)+'%':'–'}</span></div>${bar('Progres',rp(o),t?rp(t):'',t?o/t:null)}</section>
 <div class=two><div class="st w"><small>Kekurangan omzet</small><b class=big>${t?rp(kurang):'–'}</b>${t&&o>t?`<span>Lebih ${rp(o-t)} dari target</span>`:''}</div>
-<div class=st><small>Target harian</small><b>${th[0]}</b><span>${th[1]}</span></div><div class=st><small>Rata-rata harian</small><b>${rp(avg)}</b><span>${t&&n?nf(avg/(t/last)*100)+'% dari target harian, ':''}${n} hari terinput</span></div>
+<div class=st><small>Kebutuhan rata-rata</small><b>${th[0]}</b><span>${th[1]}</span></div><div class=st><small>Rata-rata harian</small><b>${rp(avg)}</b><span>${t&&n?nf(avg/(t/last)*100)+'% dari target harian, ':''}${n} hari terinput</span></div>
 ${tumbuh('Pertumbuhan MoM',o,o1)}${tumbuh('Pertumbuhan YoY',o,o12)}</div>
 <section class=cd>${ring(c.score)}<p class=mu style="text-align:center">Skor gabungan: omzet 50%, ATV 25%, UTP 25%</p>${bar('ATV',rp(c.atv),c.tg&&c.tg.atv?rp(c.tg.atv):'',c.pa)}${bar('UTP',nf(c.utp),c.tg&&+c.tg.utp?nf(c.tg.utp):'',c.pu)}<p class=mu>Proyeksi akhir bulan <b>${rp(c.proj)}</b></p></section>`}
 const gagal=(j,v)=>shell(j,`<section class=cd><p>Data gagal dimuat.</p><button class=b1 onclick="go('${v}')">Coba lagi</button></section>`);
 const simpanan=new Map;
+async function riwayat(m){const[y,b]=m.split('-').map(Number),awal=new Date(Date.UTC(y,b-4,1)).toISOString().slice(0,10),d=[];
+for(;;){const{data,error}=await sb.from('daily_sales').select('store_id,day,omzet').gte('day',awal).lt('day',m+'-01').order('day').order('store_id').range(d.length,d.length+999);if(error||!data.length)return d;d.push(...data)}}
 async function dash(v='dash'){view=v;const m=ym,A=me.role==='admin',key=me.role+me.store_id+m,judul=v==='kpi'?'KPI':'Dashboard',ada=simpanan.get(key);
 if(ada)tampil(v,ada);else shell(judul,'<div class=sk style="height:48px"></div><div class=sk style="height:130px"></div><div class=sk style="height:96px"></div><div class=sk style="height:180px"></div>');
 const banding=n=>A?Promise.resolve({data:[]}):sb.from('daily_sales').select('day,omzet,struk,qty').eq('store_id',me.store_id).gte('day',shift(m,n)+'-01').lte('day',shift(m,n)+'-'+dim(shift(m,n)));
-const[r,t,p1,p12]=await Promise.all([sb.from('daily_sales').select('store_id,day,omzet,struk,qty').gte('day',m+'-01').lte('day',m+'-'+dim(m)),sb.from('targets').select('*').eq('month',m+'-01'),banding(-1),banding(-12)]);
+const[r,t,p1,p12,h]=await Promise.all([sb.from('daily_sales').select('store_id,day,omzet,struk,qty').gte('day',m+'-01').lte('day',m+'-'+dim(m)),sb.from('targets').select('*').eq('month',m+'-01'),banding(-1),banding(-12),riwayat(m)]);
 if(view!==v||m!==ym)return;
 if(r.error||t.error){if(!ada)gagal(judul,v);else toast('Data belum bisa diperbarui');return}
-const baru={r:r.data||[],t:t.data||[],p1:p1.error?[]:p1.data,p12:p12.error?[]:p12.data};simpanan.set(key,baru);
+const baru={r:r.data||[],t:t.data||[],p1:p1.error?[]:p1.data,p12:p12.error?[]:p12.data,h};simpanan.set(key,baru);
 if(!ada||JSON.stringify(ada)!==JSON.stringify(baru))tampil(v,baru)}
 function gambar(v,D){const[y,mo]=ym.split('-').map(Number),last=new Date(y,mo,0).getDate(),A=me.role==='admin',r={data:D.r},t={data:D.t};
 const el=ym===today().slice(0,7)?+today().slice(8):last;
@@ -322,7 +339,7 @@ async function kirim(b){b.disabled=true;b.classList.add('load');b.textContent='M
 let error;for(let i=0;i<baris.length&&!error;i+=500)({error}=await sb.from('daily_sales').upsert(baris.slice(i,i+500),{onConflict:'store_id,day'}));b.classList.remove('load');
 if(error){b.disabled=false;b.textContent='Impor sekarang';return toast('Gagal: '+error.message)}b.classList.add('done');b.textContent='Berhasil diimpor';baris=[]}
 /* fitur pemantauan */
-function tampil(v,D){gambar(v,D);tambahan(v,D);gulir()}
+function tampil(v,D){DT=D;gambar(v,D);if(me.role==='admin')return adminDash(D);tambahan(v,D);gulir()}
 function gulir(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 for(const el of document.querySelectorAll('#app main .big,#app .kg b')){const akhir=el.textContent,m=akhir.match(/\d{1,3}(\.\d{3})+|\d+/);if(!m||akhir[m.index+m[0].length]===',')continue;
 const n=+m[0].replace(/\./g,''),t0=performance.now(),f=t=>{const p=Math.min(1,(t-t0)/700);el.textContent=p<1?akhir.replace(m[0],Math.round(n*(1-(1-p)**3)).toLocaleString('id-ID')):akhir;if(p<1&&el.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}}
@@ -334,7 +351,7 @@ let atas='',bawah='';
 if(kini){const H=R.filter(x=>x.day===hr),belum=toko.filter(s=>!H.some(x=>x.store_id===s.id));
 if(belum.length)atas+=`<p class=note>${A?`Belum input hari ini (${belum.length}): ${belum.map(x=>esc(x.name)).join(', ')}`:'Anda belum input laporan hari ini.'}</p>${A?'':'<button class=b1 onclick="go(\'in\')">Input sekarang</button>'}`;
 if(v!=='kpi')atas+=kartuX('Laporan hari ini',brs('Omzet',rp(jml(H,'omzet')))+brs('Total Transaksi',nf(jml(H,'struk')))+brs('Total Item Terjual',nf(jml(H,'qty'))))}
-if(T)bawah+=kartuX('Target harian',brs('Target harian otomatis',rp(T/last))+(sisa?brs('Kebutuhan omzet per hari',rp(Math.max(0,T-O)/sisa)):''));
+bawah+=targetHarian(toko);
 if(A||v==='kpi'){const S=toko.map(s=>{const t=+tg(s.id)?.omzet,p=t?jml(R.filter(x=>x.store_id===s.id),'omzet')/(t*el/last):null;return p==null?'':brs(esc(A?s.name:'Omzet vs target berjalan'),Math.round(p*100)+'%',warna(p))});
 if(!A){const c=calc(toko[0],R,tg(me.store_id),el,last);[['ATV',c.pa],['UTP',c.pu]].forEach(([n,p])=>{if(p!=null)S.push(brs(n,Math.round(p*100)+'%',warna(p)))})}
 if(S.join(''))bawah+=kartuX('Indikator performa',S.join('')+'<small class=mu>Hijau ≥100%, kuning 80–99%, merah di bawah 80%.</small>');
@@ -355,5 +372,40 @@ const{data}=await sb.from('daily_sales').select('omzet').eq('store_id',me.store_
 const r=data?.length>=5?jml(data,'omzet')/data.length:0,aneh=[];if(r&&o>r*3)aneh.push('Omzet lebih dari 3x rata-rata.');if(r&&o<r*.3)aneh.push('Omzet jauh di bawah rata-rata.');if(o>0&&!s)aneh.push('Ada omzet tetapi transaksi 0.');if(q<s)aneh.push('Item terjual lebih sedikit dari transaksi.');
 if(aneh.length&&!confirm('Data tidak wajar:\n'+aneh.join('\n')+'\nTetap simpan?'))return;
 await save0();if(b.classList.contains('done')){const{error}=await sb.from('daily_sales').update({catatan:k||c?k+' | '+c:null}).eq('store_id',me.store_id).eq('day',day);if(error&&(k||c))toast('Omzet tersimpan, tetapi catatan gagal. Jalankan SQL kolom catatan.')}};
+/* target weekday/weekend */
+let DT=null;
+const akhirPekan=d=>[0,6].includes(new Date(d+'T12:00').getDay());
+function pola(id){if(!DT)return null;const semua=DT.h.concat(DT.r).filter(x=>x.store_id===id),n={};semua.forEach(x=>{const k=x.day.slice(0,7);n[k]=(n[k]||0)+1});
+const a=[[],[]];semua.forEach(x=>{if(!(x.day.endsWith('-01')&&n[x.day.slice(0,7)]===1))a[+akhirPekan(x.day)].push(+x.omzet||0)});
+const avg=v=>v.length?v.reduce((p,q)=>p+q,0)/v.length:0,cukup=a[0].length>=8&&a[1].length>=4&&avg(a[0])>0&&avg(a[1])>0,semuaHari=avg(a[0].concat(a[1])),wd=cukup?avg(a[0]):semuaHari,we=cukup?avg(a[1]):semuaHari,r=cukup?we/wd:1;
+const[y,m]=ym.split('-').map(Number),last=new Date(y,m,0).getDate(),hr=today(),R=DT.r.filter(x=>x.store_id===id),J=[0,0],S=[0,0];
+for(let i=1;i<=last;i++){const d=ym+'-'+String(i).padStart(2,'0'),w=+akhirPekan(d);J[w]++;if(d>hr||d===hr&&!R.some(x=>x.day===d))S[w]++}
+const O=jml(R,'omzet'),T=+DT.t.find(x=>x.store_id===id)?.omzet||0,dasar=T/(J[0]+r*J[1]),sb_=S[0]+r*S[1],perlu=sb_?Math.max(0,T-O)/sb_:0;
+return{cukup,T,wd:dasar,we:dasar*r,pwd:perlu,pwe:perlu*r,sisa:S,proj:semuaHari?O+wd*S[0]+we*S[1]:null}}
+const calc1=calc;calc=function(s,...a){const c=calc1(s,...a),p=pola(s.id);if(p&&p.proj!=null)c.proj=p.proj;return c};
+function targetHarian(toko){const P=toko.map(s=>pola(s.id)).filter(p=>p&&p.T);if(!P.length)return'';const t=k=>rp(P.reduce((a,p)=>a+p[k],0)),ada=P[0].sisa[0]+P[0].sisa[1];
+return kartuX('Target harian','<small class=mu>Target dasar</small>'+brs('Weekday (Sen–Jum)',t('wd'))+brs('Weekend (Sab–Min)',t('we'))+(ada?`<small class=mu>Kebutuhan sisa bulan: ${P[0].sisa[0]} weekday, ${P[0].sisa[1]} weekend</small>`+brs('Per hari weekday',t('pwd'))+brs('Per hari weekend',t('pwe')):'')+(P.some(p=>!p.cukup)?'<small class=mu>Riwayat harian belum cukup untuk sebagian toko, jadi weekday dan weekend disamakan.</small>':''))}
+/* tampilan admin */
+const NAV=[['dash','Dashboard'],['tgt','Target'],['kelola','Toko'],['rekap','Rekap'],['imp','Excel']];
+const shell0=shell;shell=function(t,b){shell0(t,b);const A=me.role==='admin';document.body.classList.toggle('adm',A);
+if(A)$('#app').insertAdjacentHTML('beforeend',`<nav class=ab aria-label="Menu admin">${NAV.map(([v,n])=>`<button class="${v===view?'on':''}" onclick="go('${v}')">${ik(v)}<span>${n}</span></button>`).join('')}</nav>`)};
+function adminDash(D){const main=$('#app main'),pilih=main&&main.querySelector('input[type=month]');if(!pilih)return;
+const hr=today(),kini=ym===hr.slice(0,7),[y,m]=ym.split('-').map(Number),last=new Date(y,m,0).getDate(),el=kini?+hr.slice(8):last;
+const L=stores.map(s=>{const R=D.r.filter(x=>x.store_id===s.id),c=calc(s,R,D.t.find(x=>x.store_id===s.id),el,last),T=+c.tg?.omzet||0;return{s,c,T,p:T?c.o/T:null,laju:T?c.o/(T*el/last):null,sudah:R.some(x=>x.day===hr)}}).sort((a,b)=>(b.p??-1)-(a.p??-1));
+const O=L.reduce((a,x)=>a+x.c.o,0),T=L.reduce((a,x)=>a+x.T,0),belum=L.filter(x=>!x.sudah),H=D.r.filter(x=>x.day===hr),kartu=(l,n,k)=>`<div class=st><span class=mu>${l}</span><b>${n}</b><small class=mu>${k}</small></div>`;
+main.innerHTML='';main.append(pilih);
+main.insertAdjacentHTML('beforeend',`<section class="cd ah"><span>Total omzet area</span><b class=big>${rp(O)}</b>${T?`<div class=pg><i style="width:${Math.min(100,O/T*100)}%"></i></div><span>${Math.round(O/T*100)}% dari ${rp(T)}</span>`:'<span>Target belum diisi</span>'}</section>
+<div class=kg>${kartu('Proyeksi',rp(L.reduce((a,x)=>a+x.c.proj,0)),'akhir bulan')}${kartu('Omzet hari ini',kini?rp(jml(H,'omzet')):'–',kini?nf(jml(H,'struk'))+' transaksi':'bulan berjalan saja')}${kartu('Sudah input',kini?`${L.length-belum.length}/${L.length}`:'–','toko hari ini')}${kartu('Perlu perhatian',L.filter(x=>x.laju!=null&&x.laju<.8).length,'toko di bawah 80%')}</div>
+${kini&&belum.length?`<p class=note>Belum input: ${belum.map(x=>esc(x.s.name)).join(', ')}</p>`:''}
+<section class=cd><b>Peringkat toko</b>${L.map((x,i)=>`<details class=tr><summary><span class=rk>${i+1}</span><span class=nm>${esc(x.s.name)}<small class=mu>${rp(x.c.o)}</small></span>${x.laju==null?'<span class=mu>–</span>':`<span class="pl2 ${warna(x.laju)}">${Math.round(x.p*100)}%</span>`}</summary>${brs('Target',x.T?rp(x.T):'–')}${brs('ATV',rp(x.c.atv))}${brs('UTP',nf(x.c.utp))}${brs('Proyeksi',rp(x.c.proj))}<button class=b2 onclick="masuk('${x.s.id}')">Lihat sebagai toko</button></details>`).join('')||'<p class=mu>Belum ada toko.</p>'}<small class=mu>Warna mengikuti laju terhadap target berjalan.</small></section>
+${targetHarian(stores)}`);gulir()}
+/* tab bar berlekuk */
+function barNav(){const A=me.role==='admin',it=A?NAV.map(n=>n[0]):['dash','in','kpi'],nama={dash:'Dashboard',in:'Input',kpi:'KPI',tgt:'Target',kelola:'Toko',rekap:'Rekap',imp:'Excel'};
+let n=$('.nb');if(!n||n.dataset.k!==it.join()){n?.remove();n=document.createElement('nav');n.className='nb';n.dataset.k=it.join();n.setAttribute('aria-label','Menu utama');
+n.innerHTML=`<div class=trk><div class=mv><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 0C20 0 14 40 50 40S80 0 100 0Z"/></svg><i></i></div></div>`+it.map(v=>`<button data-v="${v}" aria-label="${nama[v]}" onclick="go('${v}')">${ik(v==='in'?'in':v)}</button>`).join('');document.body.append(n)}
+const i=it.indexOf(view),mv=n.querySelector('.mv');n.style.setProperty('--n',it.length);mv.hidden=i<0;
+if(i>=0){mv.style.transform=`translateX(${i*100}%)`;mv.querySelector('i').innerHTML=ik(view)}
+n.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===view;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
+const shell1=shell;shell=function(t,b){shell1(t,b);barNav()};
 boot();
 </script></body></html>
