@@ -104,6 +104,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var
 .ap b{display:flex;justify-content:space-between}.ap span{font-size:12px;color:var(--r)}.ap span.ok{color:#15803d}
 .tw{overflow-x:auto}.tw table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}.tw th,.tw td{padding:10px 6px;border-bottom:1px solid var(--bd);text-align:right;font-weight:400}.tw th:first-child{text-align:left;font-weight:600}
 .sk{border-radius:16px;background:var(--bd);animation:sk 1s ease-in-out infinite alternate}@keyframes sk{to{opacity:.45}}
+.br2{display:flex;justify-content:space-between;gap:12px;font-size:13px}.br2 b{text-align:right}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}.dot.h{background:#16a34a}.dot.k{background:#eab308}.dot.m{background:#dc2626}
 </style></head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -173,13 +174,13 @@ ${tumbuh('Pertumbuhan MoM',o,o1)}${tumbuh('Pertumbuhan YoY',o,o12)}</div>
 const gagal=(j,v)=>shell(j,`<section class=cd><p>Data gagal dimuat.</p><button class=b1 onclick="go('${v}')">Coba lagi</button></section>`);
 const simpanan=new Map;
 async function dash(v='dash'){view=v;const m=ym,A=me.role==='admin',key=me.role+me.store_id+m,judul=v==='kpi'?'KPI':'Dashboard',ada=simpanan.get(key);
-if(ada)gambar(v,ada);else shell(judul,'<div class=sk style="height:48px"></div><div class=sk style="height:130px"></div><div class=sk style="height:96px"></div><div class=sk style="height:180px"></div>');
-const banding=n=>A?Promise.resolve({data:[]}):sb.from('daily_sales').select('day,omzet').eq('store_id',me.store_id).gte('day',shift(m,n)+'-01').lte('day',shift(m,n)+'-'+dim(shift(m,n)));
+if(ada)tampil(v,ada);else shell(judul,'<div class=sk style="height:48px"></div><div class=sk style="height:130px"></div><div class=sk style="height:96px"></div><div class=sk style="height:180px"></div>');
+const banding=n=>A?Promise.resolve({data:[]}):sb.from('daily_sales').select('day,omzet,struk,qty').eq('store_id',me.store_id).gte('day',shift(m,n)+'-01').lte('day',shift(m,n)+'-'+dim(shift(m,n)));
 const[r,t,p1,p12]=await Promise.all([sb.from('daily_sales').select('store_id,day,omzet,struk,qty').gte('day',m+'-01').lte('day',m+'-'+dim(m)),sb.from('targets').select('*').eq('month',m+'-01'),banding(-1),banding(-12)]);
 if(view!==v||m!==ym)return;
 if(r.error||t.error){if(!ada)gagal(judul,v);else toast('Data belum bisa diperbarui');return}
 const baru={r:r.data||[],t:t.data||[],p1:p1.error?[]:p1.data,p12:p12.error?[]:p12.data};simpanan.set(key,baru);
-if(!ada||JSON.stringify(ada)!==JSON.stringify(baru))gambar(v,baru)}
+if(!ada||JSON.stringify(ada)!==JSON.stringify(baru))tampil(v,baru)}
 function gambar(v,D){const[y,mo]=ym.split('-').map(Number),last=new Date(y,mo,0).getDate(),A=me.role==='admin',r={data:D.r},t={data:D.t};
 const el=ym===today().slice(0,7)?+today().slice(8):last;
 const L=(A?stores:stores.filter(s=>s.id===me.store_id)).map(s=>calc(s,(r.data||[]).filter(x=>x.store_id===s.id),(t.data||[]).find(x=>x.store_id===s.id),el,last)).sort((a,b)=>(b.score??-1)-(a.score??-1));
@@ -201,7 +202,7 @@ return `<section class=cd><span class=mu>Omzet bulan ini</span><b class=big>${rp
 <section class=cd><b>Omzet harian</b><div class=gr>${Array.from({length:last},(_,i)=>`<i title="Tgl ${i+1}: ${rp(H[i+1]||0)}" style="height:${Math.max(2,(H[i+1]||0)/max*100)}%"></i>`).join('')}</div><div class=hd><span class=mu>1</span><span class=mu style="margin-left:auto">${last}</span></div></section>
 <button class=b1 onclick="go('kpi')">Lihat rincian KPI</button>`}
 function rencana(c,el,last){const t=c.tg;if(!t)return '<section class=cd><b>Evaluasi & action plan</b><p class=mu>Target bulan ini belum diisi.</p></section>';
-const sisa=last-el,L=[],cek=(n,p,saran)=>{if(p!=null)L.push(`<div class=ap><b>${n}<span class="${p>=1?'ok':'no'}">${p>=1?'Tercapai':'Perlu perhatian'}</span></b><p class=mu>${p>=1?'Pertahankan cara kerja saat ini.':saran}</p></div>`)};
+const sisa=last-el+(ym===today().slice(0,7)&&!hari.some(x=>x.day===today())?1:0),L=[],cek=(n,p,saran)=>{if(p!=null)L.push(`<div class=ap><b>${n}<span class="${p>=1?'ok':'no'}">${p>=1?'Tercapai':'Perlu perhatian'}</span></b><p class=mu>${p>=1?'Pertahankan cara kerja saat ini.':saran}</p></div>`)};
 cek('Omzet',t.omzet?c.proj/t.omzet:null,sisa>0?`Kejar ${rp(Math.max(0,t.omzet-c.o)/sisa)} per hari selama ${sisa} hari.`:'Target bulan ini belum tercapai.');
 cek('ATV',c.pa,'Tawarkan produk tambahan atau paket di kasir.');cek('UTP',c.pu,'Ajak pelanggan menambah satu barang pelengkap.');
 return `<section class=cd><b>Evaluasi & action plan</b>${L.join('')||'<p class=mu>Target belum lengkap.</p>'}</section>`}
@@ -320,5 +321,39 @@ else pr.innerHTML=baris.length?`<p>${baris.length} baris siap diimpor. Data pada
 async function kirim(b){b.disabled=true;b.classList.add('load');b.textContent='Mengimpor…';
 let error;for(let i=0;i<baris.length&&!error;i+=500)({error}=await sb.from('daily_sales').upsert(baris.slice(i,i+500),{onConflict:'store_id,day'}));b.classList.remove('load');
 if(error){b.disabled=false;b.textContent='Impor sekarang';return toast('Gagal: '+error.message)}b.classList.add('done');b.textContent='Berhasil diimpor';baris=[]}
+/* fitur pemantauan */
+function tampil(v,D){gambar(v,D);tambahan(v,D);gulir()}
+function gulir(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+for(const el of document.querySelectorAll('#app main .big,#app .kg b')){const akhir=el.textContent,m=akhir.match(/\d{1,3}(\.\d{3})+|\d+/);if(!m||akhir[m.index+m[0].length]===',')continue;
+const n=+m[0].replace(/\./g,''),t0=performance.now(),f=t=>{const p=Math.min(1,(t-t0)/700);el.textContent=p<1?akhir.replace(m[0],Math.round(n*(1-(1-p)**3)).toLocaleString('id-ID')):akhir;if(p<1&&el.isConnected)requestAnimationFrame(f)};requestAnimationFrame(f)}}
+const jml=(a,k)=>a.reduce((x,r)=>x+(+r[k]||0),0),kartuX=(j,isi)=>`<section class=cd><b>${j}</b>${isi}</section>`,brs=(l,n,w='')=>`<div class=br2><span>${w?`<i class="dot ${w}"></i>`:''}${l}</span><b>${n}</b></div>`,warna=p=>p>=1?'h':p>=.8?'k':'m';
+function tambahan(v,D){const main=$('#app main');if(!main||!main.querySelector('input[type=month]'))return;
+const A=me.role==='admin',hr=today(),kini=ym===hr.slice(0,7),[y,m]=ym.split('-').map(Number),last=new Date(y,m,0).getDate(),el=kini?+hr.slice(8):last;
+const toko=A?stores:stores.filter(x=>x.id===me.store_id),R=A?D.r:D.r.filter(x=>x.store_id===me.store_id),tg=id=>D.t.find(x=>x.store_id===id),T=toko.reduce((a,x)=>a+(+tg(x.id)?.omzet||0),0),O=jml(R,'omzet'),sisa=kini?last-el+(R.some(x=>x.day===hr)?0:1):0;
+let atas='',bawah='';
+if(kini){const H=R.filter(x=>x.day===hr),belum=toko.filter(s=>!H.some(x=>x.store_id===s.id));
+if(belum.length)atas+=`<p class=note>${A?`Belum input hari ini (${belum.length}): ${belum.map(x=>esc(x.name)).join(', ')}`:'Anda belum input laporan hari ini.'}</p>${A?'':'<button class=b1 onclick="go(\'in\')">Input sekarang</button>'}`;
+if(v!=='kpi')atas+=kartuX('Laporan hari ini',brs('Omzet',rp(jml(H,'omzet')))+brs('Total Transaksi',nf(jml(H,'struk')))+brs('Total Item Terjual',nf(jml(H,'qty'))))}
+if(T)bawah+=kartuX('Target harian',brs('Target harian otomatis',rp(T/last))+(sisa?brs('Kebutuhan omzet per hari',rp(Math.max(0,T-O)/sisa)):''));
+if(A||v==='kpi'){const S=toko.map(s=>{const t=+tg(s.id)?.omzet,p=t?jml(R.filter(x=>x.store_id===s.id),'omzet')/(t*el/last):null;return p==null?'':brs(esc(A?s.name:'Omzet vs target berjalan'),Math.round(p*100)+'%',warna(p))});
+if(!A){const c=calc(toko[0],R,tg(me.store_id),el,last);[['ATV',c.pa],['UTP',c.pu]].forEach(([n,p])=>{if(p!=null)S.push(brs(n,Math.round(p*100)+'%',warna(p)))})}
+if(S.join(''))bawah+=kartuX('Indikator performa',S.join('')+'<small class=mu>Hijau ≥100%, kuning 80–99%, merah di bawah 80%.</small>');
+const per={};R.forEach(x=>per[x.day]=(per[x.day]||0)+ +x.omzet);const rata=w=>{const a=Object.keys(per).filter(d=>[0,6].includes(new Date(d+'T12:00').getDay())===w).map(d=>per[d]);return a.length?rp(a.reduce((p,q)=>p+q,0)/a.length):'–'};
+bawah+=kartuX('Weekday & weekend',brs('Rata-rata Senin–Jumat',rata(false))+brs('Rata-rata Sabtu–Minggu',rata(true)))}
+if(!A&&v==='kpi'&&R.length){const cut=Math.max(...R.map(x=>+x.day.slice(8))),P=D.p1.filter(x=>+x.day.slice(8)<=cut);let isi='<p class=mu>Data bulan lalu belum cukup untuk dibandingkan.</p>';
+if(P.length>1){const f=a=>{const o=jml(a,'omzet'),s=jml(a,'struk');return[o,s,s?o/s:0,s?jml(a,'qty')/s:0]},n=f(R),l=f(P),d=i=>l[i]?Math.round((n[i]/l[i]-1)*100):0;
+const sebab=[[1,'Total transaksi turun: pengunjung atau pembeli berkurang.'],[2,'ATV turun: nilai belanja per transaksi mengecil.'],[3,'UTP turun: item per transaksi berkurang.']].filter(([i])=>d(i)<0).map(([i,t])=>`<p class=mu>${t} (${d(i)}%)</p>`).join('');
+isi=brs('Omzet vs periode sama',(d(0)>0?'+':'')+d(0)+'%')+(d(0)<0?sebab:'<p class=mu>Omzet tidak turun.</p>')}
+bawah+=kartuX('Analisis penurunan KPI',isi)}
+main.querySelector('input[type=month]').insertAdjacentHTML('afterend',atas);main.insertAdjacentHTML('beforeend',bawah)}
+const inp0=inp,ld0=ld,save0=save;
+inp=function(){inp0();$('#sv').insertAdjacentHTML('beforebegin','<label>Kondisi toko<select id=kd><option value="">Normal</option><option>Hujan</option><option>Event / promo</option><option>Tanggal merah</option><option>Stok kosong</option><option>Lainnya</option></select></label><label>Catatan<input id=ct maxlength=200></label>')};
+ld=async function(){const day=$('#dy').value;if($('#kd')){$('#kd').value='';$('#ct').value=''}await ld0();
+const{data}=await sb.from('daily_sales').select('catatan').eq('store_id',me.store_id).eq('day',day).maybeSingle();if(data?.catatan&&$('#dy')?.value===day){const[k,...c]=data.catatan.split(' | ');$('#kd').value=k;$('#ct').value=c.join(' | ')}};
+save=async function(){const day=$('#dy').value,o=+$('#om').value,s=+$('#sk').value,q=+$('#qy').value,k=$('#kd').value,c=$('#ct').value.trim(),b=$('#sv');if(b.disabled)return;
+const{data}=await sb.from('daily_sales').select('omzet').eq('store_id',me.store_id).neq('day',day).order('day',{ascending:false}).limit(30);
+const r=data?.length>=5?jml(data,'omzet')/data.length:0,aneh=[];if(r&&o>r*3)aneh.push('Omzet lebih dari 3x rata-rata.');if(r&&o<r*.3)aneh.push('Omzet jauh di bawah rata-rata.');if(o>0&&!s)aneh.push('Ada omzet tetapi transaksi 0.');if(q<s)aneh.push('Item terjual lebih sedikit dari transaksi.');
+if(aneh.length&&!confirm('Data tidak wajar:\n'+aneh.join('\n')+'\nTetap simpan?'))return;
+await save0();if(b.classList.contains('done')){const{error}=await sb.from('daily_sales').update({catatan:k||c?k+' | '+c:null}).eq('store_id',me.store_id).eq('day',day);if(error&&(k||c))toast('Omzet tersimpan, tetapi catatan gagal. Jalankan SQL kolom catatan.')}};
 boot();
 </script></body></html>
