@@ -443,6 +443,26 @@ body[data-role=admin] .account-store-index,body[data-role=admin] .account-user-a
 .ad-io input[type=file]{width:100%;padding:18px;border:1px dashed var(--mu);border-radius:10px;margin-bottom:10px}.ad-out button{width:100%}
 @media(min-width:760px){.ad-kpi,body[data-role=admin] .rk-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.ad-io{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:start}}
 </style>
+<style id="akun-v2">
+#app .ak{display:grid;gap:16px;max-width:720px;margin-inline:auto;width:100%}
+#app .ak-stage{display:grid;grid-template-columns:1fr 1fr;padding:26px 22px;border-radius:18px;color:#fff;background:radial-gradient(120% 140% at 100% 0,#7a1218 0,transparent 55%),#111114}
+#app .ak-stage b{display:block;font-size:40px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}#app .ak-stage span{font-size:12px;color:#c9c9d0}
+#app .ak-stage div+div{padding-left:22px;border-left:1px solid #ffffff26}
+#app .ak-card{background:var(--c);border:1px solid var(--bd);border-radius:18px;padding:18px;min-width:0}
+#app .ak h3{font-size:16px}#app .ak p{font-size:12px;color:var(--mu);margin-bottom:8px}
+#app .ak input,#app .ak select{width:100%;min-width:0;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+#app .ak button{min-height:40px;padding:0 14px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+#app .ak .ak-del{color:var(--r);border-color:transparent;background:transparent}
+#app .ak-store{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:6px 0}
+#app .ak-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px;padding-top:14px;border-top:1px solid var(--bd)}
+#app .ak-user{padding:14px 0;border-bottom:1px solid var(--bd)}
+#app .ak-who{display:flex;gap:12px;align-items:center;margin-bottom:10px;min-width:0}#app .ak-who>div{min-width:0}
+#app .ak-who i{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#111114;color:#fff;font:600 12px Poppins,sans-serif}
+#app .ak-who b,#app .ak-who span{display:block;overflow-wrap:anywhere}#app .ak-who span{font-size:12px;color:var(--mu)}
+#app .ak-act{display:flex;gap:6px;flex-wrap:wrap}#app .ak-act>button{flex:1}#app .ak-act input{flex:1 0 100%}
+#app .ak-new{margin-top:14px}#app .ak-new summary{cursor:pointer;font-weight:600;color:var(--r);padding:8px 0}
+#app .ak-new label{display:grid;gap:4px;margin:8px 0;font-size:12px;color:var(--mu)}#app .ak-new button{width:100%;margin-top:6px}
+</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -618,18 +638,17 @@ async function api(body){const{data,error}=await sb.functions.invoke('akun',{bod
 let m='Fungsi akun belum bisa dihubungi';try{m=(await error.context.json()).error||m}catch(e){}toast(m);return null}
 async function kelola(){view='kelola';
 const{data}=await sb.from('stores').select('id,name').order('sort');if(data)stores=data;
-shell('Akun',`<div class="account-page">
-<section class="cd account-section"><div class="account-section-head"><div><b>Daftar toko</b><p>Perbarui nama toko atau tambahkan toko baru.</p></div><span class="account-count">${stores.length} toko</span></div>
-<div class="account-store-list">${stores.map((s,i)=>`<div class="account-store-row"><span class="account-store-index">${i+1}</span><div class="account-store-field"><label for="n-${s.id}">Nama toko</label><input id="n-${s.id}" aria-label="Nama toko" value="${esc(s.name)}"></div><button class="b2 account-save" onclick="renStore('${s.id}')">Simpan</button></div>`).join('')}</div>
-<div class="account-add-store"><input id=ns aria-label="Nama toko baru" placeholder="Masukkan nama toko baru"><button class="b2 pri" onclick="addStore()">＋ Tambah toko</button></div></section>
-<section class="cd account-section"><div class="account-section-head"><div><b>Akun toko</b><p>Kelola akun yang digunakan masing-masing toko.</p></div><span class="account-count" id="account-total">Memuat…</span></div><div class="account-list" id=ac><div class="account-loading"><span class="account-spinner"></span>Memuat daftar akun…</div></div></section>
-<section class="cd account-section account-create"><div class="account-section-head"><div><b>Buat akun toko</b><p>Daftarkan akses login untuk toko yang dipilih.</p></div></div>
-<div class="account-form-grid"><label>Toko<select id=as>${stores.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label><label>Email<input id=ae type=email autocomplete=off placeholder="nama@contoh.com"></label><label class="account-password-field">Password <small>Minimal 8 karakter</small><input id=ap type=password autocomplete=new-password placeholder="Buat password akun"></label></div><button class="b1 account-create-btn" id=ab onclick="addAcc()">Buat akun toko</button><p class="account-form-note">Pastikan email dan password disampaikan kepada penanggung jawab toko dengan aman.</p></section>
-</div>`);
+if(view!=='kelola')return;
+shell('Akun',`<div class="ak">
+<section class="ak-stage"><div><b>${stores.length}</b><span>Toko terdaftar</span></div><div><b id="account-total">…</b><span>Akun aktif</span></div></section>
+<section class="ak-card"><h3>Toko</h3><p>Ubah nama langsung di kolom, lalu simpan.</p>
+${stores.map(s=>`<div class="ak-store"><input id="n-${s.id}" aria-label="Nama toko" value="${esc(s.name)}"><button class="b2" onclick="renStore('${s.id}')">Simpan</button><button class="b2 ak-del" aria-label="Hapus ${esc(s.name)}" onclick="hapusToko(stores.find(x=>String(x.id)==='${s.id}'),this)">Hapus</button></div>`).join('')||'<p>Belum ada toko.</p>'}
+<div class="ak-add"><input id="ns" aria-label="Nama toko baru" placeholder="Nama toko baru"><button class="b1" onclick="addStore()">Tambah toko</button></div></section>
+<section class="ak-card"><h3>Akun toko</h3><p>Akses login tiap toko.</p><div id="ac"><p>Memuat daftar akun…</p></div>
+<details class="ak-new"><summary>Buat akun baru</summary><label>Toko<select id="as">${stores.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label><label>Email<input id="ae" type="email" autocomplete="off" placeholder="nama@contoh.com"></label><label>Password<input id="ap" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter"></label><button class="b1" id="ab" onclick="addAcc()">Buat akun toko</button></details></section></div>`);
 const r=await api({action:'list'});if(view!=='kelola')return;
-$('#account-total').textContent=`${r?.accounts?.length||0} akun`;
-$('#ac').innerHTML=!r?'<div class="account-empty">Daftar akun gagal dimuat. Silakan muat ulang halaman.</div>':r.accounts.map((a,i)=>`<div class="account-user-row"><span class="account-user-avatar">${String(stName(a.store_id)||'T').trim().charAt(0).toUpperCase()}</span><div class="account-user-info"><b>${esc(stName(a.store_id))}</b><span>${esc(a.email)}</span></div><span class="account-user-status">Aktif</span><div class="account-user-actions"><button class="b2 pri" onclick="masuk('${a.store_id}')">Lihat toko</button><button class="b2" onclick="askReset(this,'${a.user_id}')">Password</button><button class="b2 account-delete" onclick="delAcc(this,'${a.user_id}')">Hapus</button></div></div>`).join('')||'<div class="account-empty"><b>Belum ada akun toko</b><span>Buat akun pertama melalui formulir di bawah.</span></div>'}
-
+const list=r?.accounts||[];$('#account-total').textContent=r?list.length:'–';
+$('#ac').innerHTML=!r?'<p>Daftar akun gagal dimuat.</p><button class="b2" onclick="kelola()">Coba lagi</button>':list.map(a=>`<div class="ak-user"><div class="ak-who"><i>${esc(String(stName(a.store_id)||'T').trim().slice(-3))}</i><div><b>${esc(stName(a.store_id))}</b><span>${esc(a.email)}</span></div></div><div class="ak-act"><button class="b2" onclick="masuk('${a.store_id}')">Lihat toko</button><button class="b2" onclick="askReset(this,'${a.user_id}')">Password</button><button class="b2 ak-del" onclick="delAcc(this,'${a.user_id}')">Hapus</button></div></div>`).join('')||'<p>Belum ada akun toko.</p>'}
 async function addStore(){const name=$('#ns').value.trim();if(!name)return toast('Isi nama toko');
 const{error}=await sb.from('stores').insert({name,sort:stores.length+1});if(error)return toast('Gagal: '+error.message);toast('Toko ditambahkan');kelola()}
 async function renStore(id){const name=$('#n-'+id).value.trim();if(!name)return toast('Nama toko kosong');
@@ -831,7 +850,7 @@ document.querySelectorAll('[data-s]').forEach(e=>{const t=auto.find(x=>String(x.
 const isiRekap0=isiRekap;isiRekap=function(){isiRekap0();const y=+today().slice(0,4),sum=t=>RK.filter(x=>(!rkT||String(x.store_id)===rkT)&&x.day.startsWith(String(t))).reduce((a,x)=>a+(+x.omzet||0),0),lalu_=sum(y-1),kini=sum(y),T=Math.round(lalu_*NAIK_TAHUN);
 $('#rk').insertAdjacentHTML('afterbegin',kartuX('Target tahunan '+y,T?bar('Pencapaian',Math.round(kini/T*100)+'%',rp(T),kini/T)+brs('Omzet '+y,rp(kini))+`<small class=mu>Total ${y-1} + 15%</small>`:`<p class=mu>Belum ada data ${y-1}.</p>`))};
 /* kelola toko */
-const kelola0=kelola;kelola=async function(){await kelola0();if(view!=='kelola')return;for(const s of stores){const i=document.getElementById('n-'+s.id);if(!i)continue;const b=i.parentElement.querySelector('button');b.textContent='Ubah';const h=document.createElement('button');h.className='b2 hps';h.textContent='Hapus';h.onclick=()=>hapusToko(s,h);b.after(h)}};
+
 async function hapusToko(s,b){if(b.disabled)return;b.disabled=true;
 const cek=await Promise.all(['daily_sales','targets','profiles'].map(t=>sb.from(t).select('store_id',{count:'exact',head:true}).eq('store_id',s.id)));
 if(cek.some(c=>c.error)){b.disabled=false;return toast('Tidak bisa memeriksa data toko')}
