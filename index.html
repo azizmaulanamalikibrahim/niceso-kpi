@@ -496,6 +496,27 @@ body[data-role=admin] .account-store-index,body[data-role=admin] .account-user-a
 #app .lx-form .b1:focus-visible{outline:2px solid #111114;outline-offset:2px}
 #app .lx-form .login-note{margin-top:18px;text-align:center;font-size:11px;color:#8b8b93}
 </style>
+<style id="shr-style">
+#app .shr{display:grid;gap:14px;max-width:760px;margin:0 auto;width:100%}.shr p,.shr small,.shd p{font-size:11px;color:var(--mu)}.shr h3,.shd h3{font-size:15px}
+.sh-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.sh-head h2{font-size:21px}#app .sh-head button{width:auto;margin:0;padding:0 16px;white-space:nowrap}
+.sh-filter{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sh-filter .wide{grid-column:1/-1}.sh-filter label,.shd label{font-size:11px;color:var(--mu)}
+.sh-card{background:var(--c);border:1px solid var(--bd);border-radius:16px;padding:16px;min-width:0}
+.sh-hero{color:#fff;border-radius:18px;padding:22px;background:radial-gradient(130% 120% at 100% 0,#7a1218,transparent 55%),#111114}.sh-hero small{display:block;letter-spacing:.14em;font-size:10px;color:#bbb}.sh-hero strong{display:inline-block;font-size:40px;margin-right:10px}.sh-hero div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;border-top:1px solid #fff3;padding-top:12px;font-size:11px}.sh-hero b{display:block;font-size:15px}
+.shr em{font-style:normal;font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;background:#8883;display:inline-block}.shr em.ok{background:#177245;color:#fff}.shr em.no{background:#c0161f;color:#fff}
+.sh-cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;font-size:10px;color:var(--mu)}.sh-cmp b{display:block;font-size:15px;color:var(--tx)}.sh-cmp small{overflow-wrap:anywhere}.sh-cmp b.no{color:#d81f2a}.sh-cmp b.ok{color:#1c8c55}
+.sh-chart{display:grid;grid-template-columns:repeat(6,1fr);gap:12px 6px;margin-top:12px;text-align:center;font-size:9px}.sh-chart u{display:block;position:relative;height:90px;background:var(--bg);border-radius:6px;text-decoration:none}.sh-chart u:after{content:'';position:absolute;left:0;right:0;bottom:var(--l);border-top:1px dashed var(--mu)}.sh-chart i{position:absolute;bottom:0;left:25%;width:50%;background:#55555c;border-radius:4px 4px 0 0}.sh-chart i.bad{background:#d81f2a}
+.sh-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--bd);font-size:12px}.sh-row>i{font-style:normal;font-weight:700;width:20px}.sh-row>div{flex:1;min-width:0;overflow-wrap:anywhere}.sh-row>div small{display:block}.sh-row>span{text-align:right;display:grid;justify-items:end;gap:4px;font-weight:600}.sh-row.me{box-shadow:inset 3px 0 #d81f2a;padding-left:8px}.sh-row button{border:0;background:none;color:#d81f2a;font-size:11px;padding:6px}
+.sh-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.shd{margin:auto;width:min(92vw,400px);border:1px solid var(--bd);border-radius:18px;padding:20px;background:var(--c);color:var(--tx)}.shd::backdrop{background:#000a}.shd label{display:block;margin-top:10px}
+@media(min-width:760px){.sh-chart{grid-template-columns:repeat(12,1fr)}}
+#app .lx-form label{margin-top:18px}
+#app .lx-field{height:58px;padding:6px;gap:12px;background:#fff;border:1px solid #d9d9de;border-radius:16px}
+#app .lx-field:focus-within{border-color:#c0161f;box-shadow:0 0 0 4px #c0161f1a}
+#app .lx-field>svg{box-sizing:border-box;width:44px;height:44px;padding:13px;border-radius:11px;background:#111114;stroke:#fff}
+#app .lx-field input,#app .lx-field input:focus{border:0;box-shadow:none;border-radius:0;font-size:16px}
+#app .lx-field input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset;-webkit-text-fill-color:#111114}
+#app .lx-field .pwview{flex:none;width:44px;height:44px;margin:0 2px 0 0;border-radius:11px;background:#f1f1f3}
+</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -505,7 +526,7 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4)
 let me,stores=[],view,ym=today().slice(0,7);
 const cl=p=>p==null?'':p>=1?'ok':p>=.9?'wn':'er',stName=id=>(stores.find(s=>s.id===id)||{}).name||'';
 let tt;function toast(m){const t=$('#t');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),Math.max(2200,m.length*65))}
-const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{if(v==='kpi')v='dash';dr(0);document.activeElement.blur();mark(v);document.body.classList.add('muat');Promise.resolve(({dash,rekap,datakpi:()=>datakpi(),in:inp,tgt,kelola,prof,imp,spv,monitor:()=>ops('monitor'),kunjungan:()=>ops('kunjungan')})[v]()).finally(()=>document.body.classList.remove('muat'))};
+const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{if(v==='kpi')v='dash';dr(0);document.activeElement.blur();mark(v);document.body.classList.add('muat');Promise.resolve(({dash,rekap,datakpi:()=>datakpi(),in:inp,tgt,kelola,prof,imp,spv,shr,monitor:()=>ops('monitor'),kunjungan:()=>ops('kunjungan')})[v]()).finally(()=>document.body.classList.remove('muat'))};
 addEventListener('unhandledrejection',()=>toast('Terjadi gangguan. Periksa koneksi lalu coba lagi.'));
 addEventListener('offline',()=>toast('Anda sedang offline'));addEventListener('online',()=>toast('Kembali online'));
 const ext=()=>window.open(CFG.CATALOG_URL,'_blank');
@@ -959,4 +980,51 @@ function opsEdit(id){const v=opsRead().find(x=>x.id===id);if(!v)return;opsEditId
 function opsSave(){const val=id=>$(id).value.trim(),day=val('#opDate'),store=val('#opStore');if(!day||!store)return toast('Pilih toko dan tanggal');if(val('#opStatus')==='Selesai'&&day>today())return toast('Kunjungan selesai tidak boleh di masa depan');const a=opsRead(),id=opsEditId||('v'+Date.now()+'_'+Math.random().toString(36).slice(2,8));const v={id,day,store,status:val('#opStatus'),name:val('#opName'),aspect:val('#opAspect'),score:val('#opScore'),note:val('#opNote'),deadline:val('#opDeadline'),checks:[...document.querySelectorAll('.opCheck:checked')].map(c=>c.value)};if(opsWrite([...a.filter(x=>x.id!==id),v])){opsEditId='';toast('Kunjungan tersimpan lokal');opsVisits()}}
 function opsDelete(id){if(confirm('Hapus catatan kunjungan ini?')&&opsWrite(opsRead().filter(x=>x.id!==id))){opsEditId='';opsVisits();toast('Catatan dihapus')}}
 boot();
+
+/* shrinkage */
+const SHR_MAX=0.3;let shD=[],shS=[],shR=[],shT='',shA='',shB='';
+const shYm=(m,n)=>{const d=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7)-1+n,1));return d.toISOString().slice(0,7)};
+const shEnd=m=>new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).toISOString().slice(0,10);
+const shPct=(n,o)=>o>0?n/o*100:null,shFmt=p=>p==null?'—':p.toLocaleString('id-ID',{maximumFractionDigits:3})+'%';
+const shBadge=p=>p==null?'<em>Tanpa omzet</em>':p<SHR_MAX?'<em class=ok>Aman</em>':'<em class=no>Melebihi</em>';
+async function shAll(tb,cols,a,b,sid){const d=[];for(;;){let q=sb.from(tb).select(cols).gte('day',a).lte('day',b).order('day').order(tb==='shrinkage'?'id':'store_id');if(sid)q=q.eq('store_id',sid);const{data,error}=await q.range(d.length,d.length+999);if(error)throw error;if(!data.length)return d;d.push(...data)}}
+async function shr(){view='shr';const A=me.role==='admin';if(!shB){shB=today().slice(0,7);shA=shB.slice(0,4)+'-01'}if(!A)shT=String(me.store_id);
+shell('Shrinkage','<p class=mu>Memuat data shrinkage…</p>');
+const len=(+shB.slice(0,4)-+shA.slice(0,4))*12+ +shB.slice(5)- +shA.slice(5)+1,pa=shYm(shA,-len),tr=shYm(shB,-11),awal=(pa<tr?pa:tr)+'-01',sid=A?'':me.store_id;
+try{const[h,s,r]=await Promise.all([shAll('shrinkage','id,store_id,day,nilai,ket',awal,shEnd(shB),sid),shAll('daily_sales','store_id,day,omzet',awal,shEnd(shB),sid),sb.rpc('shr_ranking',{d1:shA+'-01',d2:shEnd(shB)})]);if(r.error)throw r.error;shD=h;shS=s;shR=r.data}
+catch(e){if(view==='shr')shell('Shrinkage',`<section class="cd"><b>Data belum bisa dimuat</b><p class=mu>Pastikan shrinkage.sql sudah dijalankan di Supabase. (${esc(e.message)})</p><button class=b2 onclick="shr()">Coba lagi</button></section>`);return}
+if(view==='shr')shDraw(len,pa)}
+function shSum(a,b){const f=x=>(!shT||String(x.store_id)===shT)&&x.day.slice(0,7)>=a&&x.day.slice(0,7)<=b;const n=shD.filter(f).reduce((t,x)=>t+ +x.nilai,0),o=shS.filter(f).reduce((t,x)=>t+ +x.omzet,0);return{n,o,p:shPct(n,o)}}
+const shRows=()=>shD.filter(x=>(!shT||String(x.store_id)===shT)&&x.day.slice(0,7)>=shA&&x.day.slice(0,7)<=shB).reverse();
+function shDraw(len,pa){const A=me.role==='admin',c=shSum(shA,shB),p=shSum(pa,shYm(shA,-1)),d=c.p!=null&&p.p!=null?c.p-p.p:null;
+const tren=Array.from({length:12},(_,i)=>{const m=shYm(shB,i-11);return{m,...shSum(m,m)}}),mx=Math.max(SHR_MAX*1.5,...tren.map(x=>x.p||0));
+const rank=[...shR].sort((a,b)=>(a.persen==null?1e9:+a.persen)-(b.persen==null?1e9:+b.persen)),rows=shRows();
+shell('Shrinkage',`<div class=shr>
+<div class=sh-head><div><h2>Shrinkage &lt;0,3%</h2><p>Persentase = nilai shrinkage ÷ omzet periode</p></div><button class=b1 onclick="shForm()">＋ Input</button></div>
+<div class=sh-filter>${A?`<label class=wide>Toko<select onchange="shT=this.value;shr()"><option value="">Semua toko</option>${stores.map(s=>`<option value="${s.id}" ${String(s.id)===shT?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`:''}<label>Dari<input type=month value="${shA}" onchange="if(this.value){shA=this.value;if(shB<shA)shB=shA;shr()}"></label><label>Sampai<input type=month value="${shB}" onchange="if(this.value){shB=this.value;if(shA>shB)shA=shB;shr()}"></label></div>
+<section class=sh-hero><small>PERSENTASE SHRINKAGE</small><strong>${shFmt(c.p)}</strong>${shBadge(c.p)}<div><span>Total nilai<b>${rp(c.n)}</b></span><span>Omzet<b>${rp(c.o)}</b></span></div></section>
+<section class=sh-card><h3>Perbandingan periode</h3><div class=sh-cmp><span>Periode ini<b>${shFmt(c.p)}</b><small>${rp(c.n)}</small></span><span>${len} bulan sebelumnya<b>${shFmt(p.p)}</b><small>${rp(p.n)}</small></span><span>Selisih<b class="${d>0?'no':d<0?'ok':''}">${d==null?'—':(d>0?'+':'')+shFmt(d)}</b><small>poin persen</small></span></div></section>
+<section class=sh-card><h3>Tren 12 bulan</h3><p>Garis putus-putus = batas 0,3%</p><div class=sh-chart>${tren.map(x=>`<div><span>${x.p==null?'—':x.p.toFixed(2)}</span><u style="--l:${SHR_MAX/mx*100}%"><i class="${x.p>=SHR_MAX?'bad':''}" style="height:${(x.p||0)/mx*100}%"></i></u><small>${RK_BULAN[+x.m.slice(5)-1]}</small></div>`).join('')}</div></section>
+<section class=sh-card><h3>${A?'Monitoring & ranking toko':'Ranking antartoko'}</h3><p>Persentase terendah di peringkat teratas</p>${rank.map((x,i)=>{const own=A||String(x.store_id)===String(me.store_id),v=x.persen==null?null:+x.persen;return `<div class="sh-row ${!A&&own?'me':''}"><i>${v==null?'–':i+1}</i><div><b>${esc(stName(x.store_id)||x.store_id)}</b><small>${own?rp(+x.nilai):'Toko lain'}</small></div><span>${shFmt(v)}${shBadge(v)}</span></div>`}).join('')}</section>
+<section class=sh-card><h3>Data shrinkage</h3><p>${rows.length} catatan pada periode ini</p><div class=sh-act><button class=b2 onclick="shImport()">Impor Excel</button><button class=b2 onclick="shXlsx()">Ekspor Excel</button></div><div id=sh-st class=mu></div>
+${rows.slice(0,100).map(x=>`<div class=sh-row><div><b>${x.day.split('-').reverse().join('/')} · ${esc(stName(x.store_id))}</b><small>${esc(x.ket||'Tanpa keterangan')}</small></div><span>${rp(+x.nilai)}<span><button onclick="shForm(${x.id})">Ubah</button><button onclick="shDel(${x.id})">Hapus</button></span></span></div>`).join('')||'<p>Belum ada data.</p>'}${rows.length>100?'<p>Menampilkan 100 terbaru. Ekspor untuk melihat semua.</p>':''}</section></div>`)}
+function shDialog(html){const d=document.createElement('dialog');d.className='shd';d.innerHTML=html;document.body.append(d);d.onclose=()=>d.remove();d.showModal();return d}
+function shForm(id){const x=shD.find(r=>r.id===id),A=me.role==='admin',sel=String(x?.store_id||shT||me.store_id||'');
+const d=shDialog(`<h3>${x?'Ubah':'Input'} shrinkage</h3>${A?`<label>Toko<select name=t>${stores.map(s=>`<option value="${s.id}" ${String(s.id)===sel?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`:''}<label>Tanggal<input name=d type=date max="${today()}" value="${x?.day||today()}"></label><label>Nilai shrinkage (Rp)<input name=n inputmode=numeric oninput="formatOmzet(this)" value="${x?nf(+x.nilai):''}"></label><label>Keterangan<input name=k maxlength=200></label><div class=sh-act><button class=b2 data-x>Batal</button><button class=b1 data-ok>Simpan</button></div>`),q=n=>d.querySelector(`[name=${n}]`),ok=d.querySelector('[data-ok]');
+q('k').value=x?.ket||'';d.querySelector('[data-x]').onclick=()=>d.close();
+ok.onclick=async()=>{if(!q('d').value||!q('n').value)return toast('Isi tanggal dan nilai');ok.disabled=true;const row={store_id:A?q('t').value:me.store_id,day:q('d').value,nilai:angkaOmzet(q('n').value),ket:q('k').value.trim()};const{error}=x?await sb.from('shrinkage').update(row).eq('id',id):await sb.from('shrinkage').insert(row);if(error){ok.disabled=false;return toast('Gagal: '+error.message)}d.close();toast('Data tersimpan');shr()}}
+async function shDel(id){if(!confirm('Hapus data shrinkage ini?'))return;const{error}=await sb.from('shrinkage').delete().eq('id',id);if(error)return toast('Gagal: '+error.message);toast('Data dihapus');shr()}
+async function shXlsx(){try{await xl()}catch(e){return toast('Modul Excel gagal dimuat')}const w=XLSX.utils.book_new(),add=(n,a)=>XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet(a),n);
+add('Data',[['Tanggal','Toko','Nilai Shrinkage','Keterangan'],...shRows().map(x=>[x.day,stName(x.store_id),+x.nilai,x.ket])]);
+add('Ringkasan',[['Toko','Omzet','Nilai Shrinkage','Persentase (%)'],...shR.filter(x=>x.nilai!=null&&(!shT||x.store_id===shT)).map(x=>[stName(x.store_id),+x.omzet,+x.nilai,x.persen==null?'':+(+x.persen).toFixed(3)])]);
+simpan(w,`shrinkage_${shA}_${shB}.xlsx`,'#sh-st')}
+function shImport(){const d=shDialog(`<h3>Impor Excel</h3><p>Kolom: Tanggal (2026-12-31), Toko, Nilai Shrinkage, Keterangan. File hasil ekspor bisa dipakai sebagai template.</p><button class=b2 data-t>Unduh template</button><div id=sh-tp class=mu></div><input type=file accept=".xlsx,.xls,.csv"><div class=sh-act><button class=b2 data-x>Tutup</button></div>`);
+d.querySelector('[data-x]').onclick=()=>d.close();
+d.querySelector('[data-t]').onclick=async()=>{try{await xl()}catch(e){return toast('Modul Excel gagal dimuat')}const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet([['Tanggal','Toko','Nilai Shrinkage','Keterangan'],[today(),stName(me.role==='admin'?stores[0]?.id:me.store_id),0,'Contoh, ganti baris ini']]),'Data');simpan(w,'template_shrinkage.xlsx','#sh-tp')};
+d.querySelector('input').onchange=async e=>{try{await xl();const wb=XLSX.read(await e.target.files[0].arrayBuffer()),raw=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}),rows=[];
+for(const[i,r]of raw.entries()){let day=r.Tanggal;if(typeof day==='number')day=new Date(Date.UTC(1899,11,30)+day*864e5).toISOString().slice(0,10);day=String(day).trim();const st=stores.find(s=>s.name.toLowerCase()===String(r.Toko).trim().toLowerCase()),n=typeof r['Nilai Shrinkage']==='number'?r['Nilai Shrinkage']:/\d/.test(r['Nilai Shrinkage'])?angkaOmzet(r['Nilai Shrinkage']):NaN;
+if(!/^\d{4}-\d\d-\d\d$/.test(day)||isNaN(Date.parse(day))||!st||!(n>=0)||(me.role!=='admin'&&String(st.id)!==String(me.store_id)))throw Error(`Baris ${i+2} tidak valid (tanggal, toko, atau nilai)`);rows.push({store_id:st.id,day,nilai:n,ket:String(r.Keterangan).trim()})}
+if(!rows.length)throw Error('File kosong');const days=rows.map(r=>r.day).sort(),key=r=>[r.store_id,r.day,+r.nilai,r.ket].join('|'),ada=new Set((await shAll('shrinkage','id,store_id,day,nilai,ket',days[0],days.at(-1),me.role==='admin'?'':me.store_id)).map(key)),baru=rows.filter(r=>!ada.has(key(r)));
+if(!confirm(`Simpan ${baru.length} baris? ${rows.length-baru.length} baris yang sudah ada dilewati.`))return;if(baru.length){const{error}=await sb.from('shrinkage').insert(baru);if(error)throw error}d.close();toast(baru.length+' baris diimpor');shr()}catch(x){toast('Gagal impor: '+x.message)}finally{e.target.value=''}}}
+const shell2=shell;shell=function(t,b){shell2(t,b);const side=$('#sd'),a=document.createElement('a');a.className=view==='shr'?'on':'';a.setAttribute('onclick',"go('shr')");a.innerHTML=ik('turun')+'Shrinkage &lt;0,3%';const s=side.querySelector('p.sec');s?s.before(a):side.append(a)};
 </script></body></html>
