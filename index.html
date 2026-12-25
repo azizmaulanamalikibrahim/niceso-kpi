@@ -173,6 +173,7 @@ body.kb main,body.kb.adm main{padding-bottom:24px!important}
 #t{max-width:min(90vw,460px);overflow-wrap:anywhere}
 .lgn{width:min(100% - 28px,390px)}
 .lgn input{height:52px}
+.pwbox{display:flex;align-items:center;position:relative}.pwbox input{padding-right:76px}.pwview{position:absolute;right:8px;min-width:58px;height:36px;padding:0 10px;border:0;border-radius:10px;background:var(--bg);color:var(--mu);font-size:12px;font-weight:600}.pwview:focus-visible{outline:2px solid var(--r);outline-offset:2px}
 @media(min-width:640px){
   main{padding:22px;gap:16px}
   .area-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -429,7 +430,8 @@ window.visualViewport&&(vh=visualViewport.height);
 async function prof(){view='prof';const{data:{session}}=await sb.auth.getSession();
 if(view!=='prof')return;
 shell('Profil',`<section class="cd pf"><div class=av>${ini()}</div><b>${esc(me.name||'-')}</b><div class=ls><div><small>Toko</small>${esc(stName(me.store_id))}</div><div><small>${adm?'Email admin':'Email'}</small>${esc(session?.user.email)}</div></div><button class=b1 onclick="${adm?'balik()':'sb.auth.signOut().then(showLogin)'}">${adm?'Kembali ke Admin':'Keluar'}</button></section>`)}
-function showLogin(){delete document.body.dataset.page;adm=null;fm='';document.body.classList.remove('tk','op','kb');shown=undefined;$('#app').innerHTML=`<div class=lgn><h1>NICESO <span>KPI</span></h1><label>Email<input id=em type=email autocomplete=username></label><label>Password<input id=pw type=password autocomplete=current-password onkeydown="if(event.key==='Enter')login()"></label><p class=er id=le></p><button class=b1 onclick="login()">Masuk</button></div>`}
+function showLogin(){delete document.body.dataset.page;adm=null;fm='';document.body.classList.remove('tk','op','kb');shown=undefined;$('#app').innerHTML=`<div class=lgn><h1>NICESO <span>KPI</span></h1><label>Email<input id=em type=email autocomplete=username></label><label>Password<div class=pwbox><input id=pw type=password autocomplete=current-password onkeydown="if(event.key==='Enter')login()"><button class=pwview type=button onclick="toggleLoginPassword()" aria-label="Lihat password" aria-pressed="false">Lihat</button></div></label><p class=er id=le></p><button class=b1 onclick="login()">Masuk</button></div>`}
+function toggleLoginPassword(){const p=$('#pw'),b=$('.pwview');if(!p||!b)return;const visible=p.type==='password';p.type=visible?'text':'password';b.textContent=visible?'Sembunyi':'Lihat';b.setAttribute('aria-label',visible?'Sembunyikan password':'Lihat password');b.setAttribute('aria-pressed',String(visible))}
 async function login(){const b=$('.lgn .b1');if(b.disabled)return;b.disabled=true;b.textContent='Memeriksa…';const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error){b.disabled=false;b.textContent='Masuk';$('#le').textContent=error.status===400?'Email atau password salah':'Tidak bisa terhubung. Periksa internet.';return}boot()}
 async function boot(){const{data:{session}}=await sb.auth.getSession();if(!session)return showLogin();
 const[p,s]=await Promise.all([sb.from('profiles').select('role,store_id,name').eq('user_id',session.user.id).maybeSingle(),sb.from('stores').select('id,name').order('sort')]);
