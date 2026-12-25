@@ -402,9 +402,9 @@ body[data-page="rekap"] tr:last-child td,body[data-page="rekap"] tr:last-child t
 .login-form .field,.login-form .pwbox{position:relative;display:block}.login-form .field-icon{top:50%;transform:translateY(-50%)}
 .login-form input{box-sizing:border-box;width:100%;height:52px;border:1px solid #424247;border-radius:14px;background:#27272b;color:#fff;font-size:16px;font-weight:400;padding:0 16px 0 48px;outline:none}.login-form input::placeholder{color:#aaaab3;opacity:1}.login-form input:focus{border-color:#ff5360;box-shadow:0 0 0 3px rgba(255,83,96,.18)}
 .login-form .pwbox input{padding-right:52px}.login-form .pwview{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:42px;min-width:0;height:42px;padding:0;display:grid;place-items:center;background:transparent;color:#bcbcc3;border:0;border-radius:10px}.login-form .pwview svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.login-form .b1{width:100%;min-height:52px;border:0;border-radius:14px;background:#d51f35;color:#fff;font-size:16px;font-weight:700;margin-top:6px;box-shadow:none;transition:background .15s}.login-form .b1:hover{background:#b9182b}.login-form .b1:disabled{opacity:.7}.login-form #le:empty{display:none}.login-form #le{margin:0;color:#ffd6db;background:#42232a;padding:10px 14px;border-radius:12px;font-size:13px}.login-form .login-note{text-align:center;font-size:13px;color:#bcbcc3;margin:0}.login-form button:focus-visible{outline:2px solid #ff7783;outline-offset:3px}
+.lx-form .b1{width:100%;min-height:52px;border:0;border-radius:14px;background:#d51f35;color:#fff;font-size:16px;font-weight:700;margin-top:6px;box-shadow:none;transition:background .15s}.lx-form .b1:hover{background:#b9182b}.lx-form .b1:disabled{opacity:.7}.login-form #le:empty{display:none}.login-form #le{margin:0;color:#ffd6db;background:#42232a;padding:10px 14px;border-radius:12px;font-size:13px}.login-form .login-note{text-align:center;font-size:13px;color:#bcbcc3;margin:0}.login-form button:focus-visible{outline:2px solid #ff7783;outline-offset:3px}
 @media(max-height:520px){.login-shell{gap:18px;padding:22px}.login-screen{padding:16px}}
-@media(prefers-reduced-motion:reduce){.login-form .b1{transition:none}}
+@media(prefers-reduced-motion:reduce){.lx-form .b1{transition:none}}
 </style><style id="login-finish">
 .login-screen{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#fff 0%,#f6f5f6 48%,#e9e7e9 100%)}
 .login-screen::before{content:"";position:absolute;z-index:-1;pointer-events:none;width:65%;height:48%;top:-16%;left:-12%;background:radial-gradient(ellipse,rgba(216,34,54,.15),rgba(216,34,54,0) 70%);filter:blur(32px)}
@@ -478,6 +478,24 @@ body[data-role=admin] .account-store-index,body[data-role=admin] .account-user-a
 #app .rk-card:has(.rk-cmp)>.rk-section-head{flex-direction:column}
 @media(min-width:760px){#app .rk-controls{grid-template-columns:repeat(4,minmax(0,1fr))}#app .rk-chart{grid-template-columns:repeat(12,minmax(0,1fr))}}
 </style>
+<style id="login-lux">
+#app .lx{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 32px) 20px 32px;background:radial-gradient(90% 55% at 50% 0,#6e0f16 0,transparent 70%),#0b0b0d;z-index:5}
+#app .lx-brand{margin:auto 0 28px;text-align:center;color:#fff}#app .lx-brand i{display:block;width:44px;height:3px;margin:0 auto 18px;background:#d81f2a}
+#app .lx-brand h1{font-size:34px;font-weight:300;letter-spacing:.42em;margin:0 -.42em 0 0;color:#fff}#app .lx-brand p{font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:#a6a6ad;margin-top:8px}
+#app .lx-form{width:100%;max-width:380px;margin-bottom:auto;padding:30px 24px 22px;background:#fff;color:#111114;border-radius:6px 28px;box-shadow:0 30px 70px #000a;border-top:3px solid #d81f2a}
+#app .lx-form h2{font-size:22px;font-weight:600;color:#111114}#app .lx-sub{font-size:12px;color:#77777f;margin:2px 0 22px}
+#app .lx-form label{display:block;margin:14px 0 6px;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#55555c}
+#app .lx-field{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;background:#f4f4f5;border:1px solid #e3e3e6;border-radius:10px}
+#app .lx-field:focus-within{border-color:#111114;background:#fff}
+#app .lx-field>svg{width:18px;height:18px;flex:none;fill:none;stroke:#8b8b93;stroke-width:1.6}
+#app .lx-field input{flex:1;min-width:0;width:100%;height:100%;padding:0;margin:0;border:0;outline:0;background:transparent;color:#111114;font-size:14px;box-shadow:none}
+#app .lx-field .pwview{display:grid;place-items:center;width:40px;height:40px;margin-right:-10px;padding:0;border:0;background:none;color:#55555c}
+#app .lx-field .pwview svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6}
+#app .lx-form .er{min-height:18px;margin:8px 0;font-size:12px;color:#c0161f}
+#app .lx-form .b1{width:100%;height:52px;border:0;border-radius:10px;background:linear-gradient(120deg,#e0252f,#8f0f17);color:#fff;font-size:13px;font-weight:600;letter-spacing:.28em;box-shadow:0 12px 24px #b3141d55}
+#app .lx-form .b1:focus-visible{outline:2px solid #111114;outline-offset:2px}
+#app .lx-form .login-note{margin-top:18px;text-align:center;font-size:11px;color:#8b8b93}
+</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -515,11 +533,11 @@ async function prof(){view='prof';const{data:{session}}=await sb.auth.getSession
 if(view!=='prof')return;
 shell('Profil',`<section class="cd pf"><div class=av>${ini()}</div><b>${esc(me.name||'-')}</b><div class=ls><div><small>Toko</small>${esc(stName(me.store_id))}</div><div><small>${adm?'Email admin':'Email'}</small>${esc(session?.user.email)}</div></div><button class=b1 onclick="${adm?'balik()':'sb.auth.signOut().then(showLogin)'}">${adm?'Kembali ke Admin':'Keluar'}</button></section>`)}
 const loginEye=(visible=false)=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${visible?'<path d="M3 3l18 18"/>':''}</svg>`;
-function showLogin(){delete document.body.dataset.page;adm=null;fm='';document.body.classList.remove('tk','op','kb');shown=undefined;$('#app').innerHTML=`<div class="login-screen"><div class="login-shell"><section class="login-brand"><div class="lb-mark">NICESO <span>KPI</span></div><p>Performance Dashboard</p></section><form class="login-form" onsubmit="event.preventDefault();login()"><label for="em">Email<div class="field"><svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><input id="em" type="email" autocomplete="username" placeholder="Masukkan email" required></div></label><label for="pw">Password<div class="pwbox"><svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="pw" type="password" autocomplete="current-password" placeholder="Masukkan password" required><button class="pwview" type="button" onclick="toggleLoginPassword()" aria-label="Lihat password" aria-pressed="false">${loginEye()}</button></div></label><p class="er" id="le" role="alert"></p><button class="b1" type="submit">Masuk</button><p class="login-note">Kendala akses? Hubungi admin.</p></form></div></div>`}
+function showLogin(){delete document.body.dataset.page;adm=null;fm='';document.body.classList.remove('tk','op','kb');shown=undefined;$('#app').innerHTML=`<div class="lx"><section class="lx-brand"><i></i><h1>NICESO</h1><p>Performance Dashboard</p></section><form class="lx-form" onsubmit="event.preventDefault();login()"><h2>Selamat datang</h2><p class="lx-sub">Masuk untuk melanjutkan</p><label for="em">Email</label><div class="lx-field"><input id="em" type="email" autocomplete="username" placeholder="Masukkan email" required></div><label for="pw">Password</label><div class="lx-field"><input id="pw" type="password" autocomplete="current-password" placeholder="Masukkan password" required><button class="pwview" type="button" onclick="toggleLoginPassword()" aria-label="Lihat password" aria-pressed="false">${loginEye()}</button></div><p class="er" id="le" role="alert"></p><button class="b1" type="submit">MASUK</button><p class="login-note">Kendala akses? Hubungi admin.</p></form></div>`}
 function toggleLoginPassword(){const p=$('#pw'),b=$('.pwview');if(!p||!b)return;const visible=p.type==='password';p.type=visible?'text':'password';b.innerHTML=loginEye(visible);b.setAttribute('aria-label',visible?'Sembunyikan password':'Lihat password');b.setAttribute('aria-pressed',String(visible))}
-async function login(){const b=$('.login-form .b1');if(b.disabled)return;b.disabled=true;b.textContent='Memeriksa…';const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error){b.disabled=false;b.textContent='Masuk';$('#le').textContent=error.status===400?'Email atau password salah':'Tidak bisa terhubung. Periksa internet.';return}boot()}
+async function login(){const b=$('.lx-form .b1');if(b.disabled)return;b.disabled=true;b.textContent='Memeriksa…';const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error){b.disabled=false;b.textContent='MASUK';$('#le').textContent=error.status===400?'Email atau password salah':'Tidak bisa terhubung. Periksa internet.';return}boot()}
 async function boot(){const{data:{session}}=await sb.auth.getSession();if(!session)return showLogin();
-const[p,s]=await Promise.all([sb.from('profiles').select('role,store_id,name').eq('user_id',session.user.id).maybeSingle(),sb.from('stores').select('id,name').order('sort')]);
+const[p,s]=await Promise.all([sb.from('profiles').select('role,store_id,name').eq('user_id',session.user.id).maybeSingle(),sb.from('stores').select('id,name').order('name')]);
 if(p.error||s.error){$('#app').innerHTML='<div class=lgn><h1>NICESO <span>KPI</span></h1><p>Gagal memuat data. Periksa koneksi internet.</p><button class=b1 onclick="boot()">Coba lagi</button></div>';return}
 if(!p.data){document.body.classList.remove('tk');$('#app').innerHTML='<div class=lgn><p>Akun belum didaftarkan. Hubungi admin.</p><button class=b1 onclick="sb.auth.signOut().then(showLogin)">Keluar</button></div>';return}
 me=p.data;stores=s.data||[];go(me.role==='admin'?'dash':'in')}
@@ -653,7 +671,7 @@ const{error}=await sb.from('targets').upsert(rows,{onConflict:'store_id,month'})
 async function api(body){const{data,error}=await sb.functions.invoke('akun',{body});if(!error)return data;
 let m='Fungsi akun belum bisa dihubungi';try{m=(await error.context.json()).error||m}catch(e){}toast(m);return null}
 async function kelola(){view='kelola';
-const{data}=await sb.from('stores').select('id,name').order('sort');if(data)stores=data;
+const{data}=await sb.from('stores').select('id,name').order('name');if(data)stores=data;
 if(view!=='kelola')return;
 shell('Akun',`<div class="ak">
 <section class="ak-stage"><div><b>${stores.length}</b><span>Toko terdaftar</span></div><div><b id="account-total">…</b><span>Akun aktif</span></div></section>
