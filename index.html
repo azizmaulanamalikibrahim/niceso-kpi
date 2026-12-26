@@ -631,6 +631,17 @@ body[data-page=lt] nav.tb{display:none!important}
 #app #lt-page#lt-page .lt-bar button{color:#8f8f96;min-height:48px}#app #lt-page#lt-page .lt-bar [aria-pressed=true]{color:#fff}
 #app #lt-page#lt-page .lt-bar .t-input svg{width:22px;height:22px;margin:0;padding:11px;border:0;border-radius:16px;background:#fff;color:#1f1f21;box-shadow:none}
 </style>
+<style id="lt-fix">
+#app #lt-page#lt-page .lt-top b{font-size:24px;font-weight:800;letter-spacing:-.03em;color:#0b0b0c}
+#app #lt-page#lt-page .lt-top button{display:flex;align-items:center;gap:4px;height:40px;padding:0 16px 0 10px;border:1.5px solid #1f1f21;border-radius:99px;background:transparent;box-shadow:none;color:#1f1f21;font-size:12px;font-weight:700;letter-spacing:.08em}
+.lt-top button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2}
+#app #lt-page#lt-page main{padding-top:0}#app #lt-page#lt-page .kr-filter{position:sticky;top:0;z-index:5;padding:10px 0;background:#f4f3f1;margin-bottom:12px}
+.ik-trash{width:22px;height:22px;fill:none;stroke:#e5484d;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app .kr-menu{display:grid;place-items:center;top:10px;left:10px;width:44px;height:44px;background:none;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 2px #fff)}.kr-menu .ik-trash{width:26px;height:26px}
+.yk{margin:auto;width:min(86vw,340px);padding:26px 22px 18px;border:0;border-radius:28px;background:var(--c);color:var(--tx);text-align:center;box-shadow:0 30px 60px #0005}.yk::backdrop{background:#0b0b0c99;backdrop-filter:blur(4px)}
+.yk>.ik-trash{width:34px;height:34px}.yk h3{font-size:17px;margin:10px 0 4px}.yk p{font-size:13px;color:var(--mu);overflow-wrap:anywhere}
+.yk div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.yk div button{height:46px;border:1px solid var(--bd);border-radius:14px;background:transparent;color:var(--tx);font-weight:600}.yk div button+button{background:#1f1f21;border-color:#1f1f21;color:#fff}.yk.merah div button+button{background:#d93a40;border-color:#d93a40}
+</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -828,7 +839,7 @@ const{error}=await sb.from('stores').update({name}).eq('id',id);if(error)return 
 async function addAcc(){const b=$('#ab');b.disabled=true;const r=await api({action:'add',store_id:$('#as').value,email:$('#ae').value.trim(),password:$('#ap').value});b.disabled=false;if(r){toast('Akun dibuat');kelola()}}
 function askReset(btn,id){const row=btn.parentElement;row.innerHTML=`<input type=password aria-label="Password baru" placeholder="Password baru" autocomplete=new-password><button class=b2>Simpan</button><button class=b2 onclick="kelola()">Batal</button>`;
 row.children[1].onclick=async()=>{if(await api({action:'reset',user_id:id,password:row.children[0].value})){toast('Password diganti');kelola()}}}
-async function delAcc(btn,id){if(!btn.dataset.ok){btn.dataset.ok=1;btn.textContent='Yakin?';return}
+async function delAcc(btn,id){if(!await yakin('Hapus akun login ini?'))return;
 if(await api({action:'del',user_id:id})){toast('Akun dihapus');kelola()}}
 let baris=[];
 const muat=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;const gagal=()=>{clearTimeout(t);e.remove();no()},t=setTimeout(gagal,12000);e.onload=()=>{clearTimeout(t);ok()};e.onerror=gagal;document.head.append(e)});
@@ -1027,7 +1038,7 @@ async function hapusToko(s,b){if(b.disabled)return;b.disabled=true;
 const cek=await Promise.all(['daily_sales','targets','profiles'].map(t=>sb.from(t).select('store_id',{count:'exact',head:true}).eq('store_id',s.id)));
 if(cek.some(c=>c.error)){b.disabled=false;return toast('Tidak bisa memeriksa data toko')}
 if(cek.some(c=>c.count>0)){b.disabled=false;return toast(`Tidak dihapus: ${s.name} masih punya ${cek[0].count} data penjualan, ${cek[1].count} target, ${cek[2].count} akun.`)}
-if(!confirm('Hapus toko "'+s.name+'"? Tidak bisa dibatalkan.')){b.disabled=false;return}
+if(!await yakin('Hapus toko "'+s.name+'"? Tidak bisa dibatalkan.')){b.disabled=false;return}
 const{data,error}=await sb.from('stores').delete().eq('id',s.id).select();b.disabled=false;
 if(error||!data?.length)return toast('Gagal menghapus. Periksa izin (RLS) tabel stores.');toast('Toko dihapus');simpanan.clear();kelola()}
 /* data KPI: admin mengubah data */
@@ -1050,10 +1061,10 @@ shell('Data KPI',`<div class="dk">
 <section class="dk-card dk-year"><h3>Total ${y}</h3>${sum(d,'Hari terisi')}</section></div>`)}
 async function simpanData(b){const e=b.closest('[data-t],[data-baru]'),baru=e.hasAttribute('data-baru'),day=baru?e.querySelector('.t').value:e.dataset.t,v=['.o','.s','.q'].map(k=>e.querySelector(k).value),[omzet,struk,qty]=v.map(Number);
 if(!day||!day.startsWith(dkB)||day>today())return toast('Pilih tanggal di bulan ini, tidak boleh tanggal depan');if(v.includes('')||omzet<0||struk<0||qty<0||!Number.isInteger(struk)||!Number.isInteger(qty))return toast('Isi semua angka dengan benar');
-if(baru&&dkR.some(x=>x.day===day)&&!confirm('Tanggal ini sudah ada datanya. Ganti?'))return;b.disabled=true;
+if(baru&&dkR.some(x=>x.day===day)&&!await yakin('Tanggal ini sudah ada datanya. Ganti?'))return;b.disabled=true;
 const{data,error}=await sb.from('daily_sales').upsert({store_id:stores.find(s=>String(s.id)===dkT).id,day,omzet,struk,qty,updated_at:new Date().toISOString()},{onConflict:'store_id,day'}).select();b.disabled=false;
 if(error||!data?.length)return toast('Gagal menyimpan'+(error?': '+error.message:''));toast('Data tersimpan');simpanan.clear();datakpi()}
-async function hapusData(b){const day=b.closest('[data-t]').dataset.t;if(!confirm('Hapus data tanggal '+day+'?'))return;b.disabled=true;
+async function hapusData(b){const day=b.closest('[data-t]').dataset.t;if(!await yakin('Hapus data tanggal '+day+'?'))return;b.disabled=true;
 const{data,error}=await sb.from('daily_sales').delete().eq('store_id',dkT).eq('day',day).select();b.disabled=false;
 if(error||!data?.length)return toast('Gagal menghapus. Periksa izin (RLS) tabel daily_sales.');toast('Data dihapus');simpanan.clear();datakpi()}
 /* SPV analytics */
@@ -1099,9 +1110,13 @@ function opsVisits(){const a=opsRead().sort((a,b)=>a.day.localeCompare(b.day));s
 let opsEditId='';
 function opsEdit(id){const v=opsRead().find(x=>x.id===id);if(!v)return;opsEditId=id;$('#opStore').value=v.store;$('#opDate').value=v.day;$('#opStatus').value=v.status;$('#opName').value=v.name;$('#opAspect').value=v.aspect;$('#opScore').value=v.score;$('#opNote').value=v.note;$('#opDeadline').value=v.deadline;document.querySelectorAll('.opCheck').forEach(c=>c.checked=v.checks.includes(c.value));$('#opStore').scrollIntoView({behavior:'smooth'});toast('Mode edit kunjungan')}
 function opsSave(){const val=id=>$(id).value.trim(),day=val('#opDate'),store=val('#opStore');if(!day||!store)return toast('Pilih toko dan tanggal');if(val('#opStatus')==='Selesai'&&day>today())return toast('Kunjungan selesai tidak boleh di masa depan');const a=opsRead(),id=opsEditId||('v'+Date.now()+'_'+Math.random().toString(36).slice(2,8));const v={id,day,store,status:val('#opStatus'),name:val('#opName'),aspect:val('#opAspect'),score:val('#opScore'),note:val('#opNote'),deadline:val('#opDeadline'),checks:[...document.querySelectorAll('.opCheck:checked')].map(c=>c.value)};if(opsWrite([...a.filter(x=>x.id!==id),v])){opsEditId='';toast('Kunjungan tersimpan lokal');opsVisits()}}
-function opsDelete(id){if(confirm('Hapus catatan kunjungan ini?')&&opsWrite(opsRead().filter(x=>x.id!==id))){opsEditId='';opsVisits();toast('Catatan dihapus')}}
+async function opsDelete(id){if(await yakin('Hapus catatan kunjungan ini?')&&opsWrite(opsRead().filter(x=>x.id!==id))){opsEditId='';opsVisits();toast('Catatan dihapus')}}
 boot();
 
+const TRASH='<svg class=ik-trash viewBox="0 0 24 24" aria-hidden=true><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+function yakin(pesan){const hapus=/^(Hapus|Tanggal)/.test(pesan)&&!pesan.startsWith('Tanggal');return new Promise(ok=>{const d=document.createElement('dialog');d.className='yk'+(hapus?' merah':'');
+d.innerHTML=`${hapus?TRASH:''}<h3>${hapus?'Konfirmasi hapus':'Konfirmasi'}</h3><p>${esc(pesan)}</p><div><button value=0>Batal</button><button value=1>${hapus?'Hapus':'Lanjutkan'}</button></div>`;
+document.body.append(d);d.querySelectorAll('button').forEach(b=>b.onclick=()=>d.close(b.value));d.onclose=()=>{ok(d.returnValue==='1');d.remove()};d.showModal()})}
 /* shrinkage */
 const SHR_MAX=0.3;let shD=[],shS=[],shR=[],shT='',shA='',shB='';
 const shYm=(m,n)=>{const d=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7)-1+n,1));return d.toISOString().slice(0,7)};
@@ -1134,7 +1149,7 @@ function shForm(id){const x=shD.find(r=>r.id===id),A=me.role==='admin',sel=Strin
 const d=shDialog(`<h3>${x?'Ubah':'Input'} shrinkage</h3>${A?`<label>Toko<select name=t>${stores.map(s=>`<option value="${s.id}" ${String(s.id)===sel?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`:''}<label>Tanggal<input name=d type=date max="${today()}" value="${x?.day||today()}"></label><label>Nilai shrinkage (Rp)<input name=n inputmode=numeric oninput="formatOmzet(this)" value="${x?nf(+x.nilai):''}"></label><label>Keterangan<input name=k maxlength=200></label><div class=sh-act><button class=b2 data-x>Batal</button><button class=b1 data-ok>Simpan</button></div>`),q=n=>d.querySelector(`[name=${n}]`),ok=d.querySelector('[data-ok]');
 q('k').value=x?.ket||'';d.querySelector('[data-x]').onclick=()=>d.close();
 ok.onclick=async()=>{if(!q('d').value||!q('n').value)return toast('Isi tanggal dan nilai');ok.disabled=true;const row={store_id:A?q('t').value:me.store_id,day:q('d').value,nilai:angkaOmzet(q('n').value),ket:q('k').value.trim()};const{error}=x?await sb.from('shrinkage').update(row).eq('id',id):await sb.from('shrinkage').insert(row);if(error){ok.disabled=false;return toast('Gagal: '+error.message)}d.close();toast('Data tersimpan');shr()}}
-async function shDel(id){if(!confirm('Hapus data shrinkage ini?'))return;const{error}=await sb.from('shrinkage').delete().eq('id',id);if(error)return toast('Gagal: '+error.message);toast('Data dihapus');shr()}
+async function shDel(id){if(!await yakin('Hapus data shrinkage ini?'))return;const{error}=await sb.from('shrinkage').delete().eq('id',id);if(error)return toast('Gagal: '+error.message);toast('Data dihapus');shr()}
 async function shXlsx(){try{await xl()}catch(e){return toast('Modul Excel gagal dimuat')}const w=XLSX.utils.book_new(),add=(n,a)=>XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet(a),n);
 add('Data',[['Tanggal','Toko','Nilai Shrinkage','Keterangan'],...shRows().map(x=>[x.day,stName(x.store_id),+x.nilai,x.ket])]);
 add('Ringkasan',[['Toko','Omzet','Nilai Shrinkage','Persentase (%)'],...shR.filter(x=>x.nilai!=null&&(!shT||x.store_id===shT)).map(x=>[stName(x.store_id),+x.omzet,+x.nilai,x.persen==null?'':+(+x.persen).toFixed(3)])]);
@@ -1146,7 +1161,7 @@ d.querySelector('input').onchange=async e=>{try{await xl();const wb=XLSX.read(aw
 for(const[i,r]of raw.entries()){let day=r.Tanggal;if(typeof day==='number')day=new Date(Date.UTC(1899,11,30)+day*864e5).toISOString().slice(0,10);day=String(day).trim();const st=stores.find(s=>s.name.toLowerCase()===String(r.Toko).trim().toLowerCase()),n=typeof r['Nilai Shrinkage']==='number'?r['Nilai Shrinkage']:/\d/.test(r['Nilai Shrinkage'])?angkaOmzet(r['Nilai Shrinkage']):NaN;
 if(!/^\d{4}-\d\d-\d\d$/.test(day)||isNaN(Date.parse(day))||!st||!(n>=0)||(me.role!=='admin'&&String(st.id)!==String(me.store_id)))throw Error(`Baris ${i+2} tidak valid (tanggal, toko, atau nilai)`);rows.push({store_id:st.id,day,nilai:n,ket:String(r.Keterangan).trim()})}
 if(!rows.length)throw Error('File kosong');const days=rows.map(r=>r.day).sort(),key=r=>[r.store_id,r.day,+r.nilai,r.ket].join('|'),ada=new Set((await shAll('shrinkage','id,store_id,day,nilai,ket',days[0],days.at(-1),me.role==='admin'?'':me.store_id)).map(key)),baru=rows.filter(r=>!ada.has(key(r)));
-if(!confirm(`Simpan ${baru.length} baris? ${rows.length-baru.length} baris yang sudah ada dilewati.`))return;if(baru.length){const{error}=await sb.from('shrinkage').insert(baru);if(error)throw error}d.close();toast(baru.length+' baris diimpor');shr()}catch(x){toast('Gagal impor: '+x.message)}finally{e.target.value=''}}}
+if(!await yakin(`Simpan ${baru.length} baris? ${rows.length-baru.length} baris yang sudah ada dilewati.`))return;if(baru.length){const{error}=await sb.from('shrinkage').insert(baru);if(error)throw error}d.close();toast(baru.length+' baris diimpor');shr()}catch(x){toast('Gagal impor: '+x.message)}finally{e.target.value=''}}}
 const shell2=shell;shell=function(t,b){shell2(t,b);const side=$('#sd'),a=document.createElement('a');a.className=view==='shr'?'on':'';a.setAttribute('onclick',"go('shr')");a.innerHTML=ik('turun')+'Shrinkage &lt;0,3%';const s=side.querySelector('p.sec');s?s.before(a):side.append(a)};
 
 /* laporan toko */
@@ -1168,7 +1183,7 @@ function ltKembali(){ltTutup();$('#lt-page')?.remove();go(ltBalik)}
 function ltDraw(isi){const tabs=[['home','Beranda','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['info','Info','M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7v.5'],['input','Input','M4 4h16v16H4zM12 8v8M8 12h8'],['rating','Rating','M12 3l3 6 6 1-4.500 4 1 6-5.500-3-5.500 3 1-6L3 10l6-1z'],['profil','Profil','M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-8 15-8 16 0']];
 let el=document.getElementById('lt-page');const lama=el?.dataset.tab,top=el?el.querySelector('main').scrollTop:0;
 if(!el){el=document.createElement('div');el.id='lt-page';$('#app').append(el)}el.dataset.tab=ltTab;
-el.innerHTML=`<header class=lt-top><div><b>Laporan Toko</b><small>${({home:'Beranda',info:'Tugas',input:'Unggah laporan',rating:'Peringkat',profil:'Profil toko'})[ltTab]}</small></div><button onclick="ltKembali()">← Kembali ke KPI</button></header><main>${ltTab==='home'&&isi==null?ltStori():''}<div class=lt>${isi??({home:ltHome,info:ltInfo,input:ltInput,rating:ltRating,profil:ltProfil})[ltTab]()}</div></main><div class=lt-bar>${tabs.map(t=>`<button class="t-${t[0]}" aria-pressed="${ltTab===t[0]}" onclick="ltTab='${t[0]}';ltDraw();lt()"><svg viewBox="0 0 24 24" aria-hidden=true><path d="${t[2]}"/></svg><span>${t[1]}</span></button>`).join('')}</div>`;
+el.innerHTML=`<header class=lt-top><div><b>Laporan Toko</b><small>${({home:'Beranda',info:'Tugas',input:'Unggah laporan',rating:'Peringkat',profil:'Profil toko'})[ltTab]}</small></div><button aria-label="Kembali ke KPI" onclick="ltKembali()"><svg viewBox="0 0 24 24" aria-hidden=true><path d="M15 5l-7 7 7 7"/></svg>KPI</button></header><main>${ltTab==='home'&&isi==null?ltStori():''}<div class=lt>${isi??({home:ltHome,info:ltInfo,input:ltInput,rating:ltRating,profil:ltProfil})[ltTab]()}</div></main><div class=lt-bar>${tabs.map(t=>`<button class="t-${t[0]}" aria-pressed="${ltTab===t[0]}" onclick="ltTab='${t[0]}';ltDraw();lt()"><svg viewBox="0 0 24 24" aria-hidden=true><path d="${t[2]}"/></svg><span>${t[1]}</span></button>`).join('')}</div>`;
 if(lama===ltTab)el.querySelector('main').scrollTop=top}
 let ltStori=()=>`<div class=lt-stori>${stores.map(s=>`<button onclick="ltS='${s.id}';ltTab='profil';ltDraw()">${ltAv(s.id)}<small>${ltNama(s.id)}</small></button>`).join('')}</div>`;
 function ltKartu(p){const A=me.role==='admin',own=A||p.store_id===String(me.store_id);return `<article class=lt-post><header>${ltAv(p.store_id)}<div><b>${ltNama(p.store_id)}</b><small>${ltJudul(p.tugas_id)}</small></div></header><img loading=lazy src="${ltU[p.foto]?.url||''}" alt="Foto ${ltJudul(p.tugas_id)}"><div class=lt-isi>${p.nilai?`<div class=lt-bintang>${'★'.repeat(p.nilai)}</div>`:''}<p><b>${ltNama(p.store_id)}</b> ${esc(p.caption)}</p><small>${ltJam(p.created_at)}</small>${A?`<div class=lt-nilai>Nilai: ${[1,2,3,4,5].map(n=>`<button aria-label="${n} bintang" onclick="ltNilai(${p.id},${n})">${n<=p.nilai?'★':'☆'}</button>`).join('')}</div>`:''}${own?`<button class=lt-hapus onclick="ltHapus(${p.id})">Hapus</button>`:''}</div></article>`}
@@ -1184,9 +1199,9 @@ function ltProfil(){const sid=String(ltS||(me.role==='admin'?stores[0]?.id:me.st
 function ltBuka(id){const d=ltDlg(ltKartu(ltP.find(p=>p.id===id))+'<button class=b2 data-x>Tutup</button>');d.querySelector('[data-x]').onclick=()=>d.close()}
 const ltTutup=()=>document.querySelectorAll('dialog.shd').forEach(d=>d.close());
 async function ltNilai(id,n){const{error}=await sb.from('lt_post').update({nilai:n}).eq('id',id);if(error)return toast('Gagal: '+error.message);ltTutup();lt()}
-async function ltHapus(id){const p=ltP.find(x=>x.id===id);if(!confirm('Hapus laporan ini?'))return;const{error}=await sb.from('lt_post').delete().eq('id',id);if(error)return toast('Gagal: '+error.message);await sb.storage.from('laporan').remove([p.foto]);ltTutup();lt()}
+async function ltHapus(id){const p=ltP.find(x=>x.id===id);if(!await yakin('Hapus laporan ini?'))return;const{error}=await sb.from('lt_post').delete().eq('id',id);if(error)return toast('Gagal: '+error.message);await sb.storage.from('laporan').remove([p.foto]);ltTutup();lt()}
 function ltTugasBaru(){const d=ltDlg('<h3>Tugas baru</h3><label>Judul<input name=j maxlength=80></label><label>Detail<textarea name=d rows=3 maxlength=500></textarea></label><label>Batas waktu<input name=b type=date></label><div class=sh-act><button class=b2 data-x>Batal</button><button class=b1 data-ok>Simpan</button></div>'),v=n=>d.querySelector(`[name=${n}]`).value.trim();d.querySelector('[data-x]').onclick=()=>d.close();d.querySelector('[data-ok]').onclick=async()=>{if(!v('j'))return toast('Isi judul');const{error}=await sb.from('lt_tugas').insert({judul:v('j'),detail:v('d'),batas:v('b')||null});if(error)return toast('Gagal: '+error.message);d.close();lt()}}
-async function ltTugasHapus(id){if(!confirm('Hapus tugas beserta semua laporannya?'))return;const foto=ltP.filter(p=>p.tugas_id===id).map(p=>p.foto);const{error}=await sb.from('lt_tugas').delete().eq('id',id);if(error)return toast('Gagal: '+error.message);if(foto.length)await sb.storage.from('laporan').remove(foto);lt()}
+async function ltTugasHapus(id){if(!await yakin('Hapus tugas beserta semua laporannya?'))return;const foto=ltP.filter(p=>p.tugas_id===id).map(p=>p.foto);const{error}=await sb.from('lt_tugas').delete().eq('id',id);if(error)return toast('Gagal: '+error.message);if(foto.length)await sb.storage.from('laporan').remove(foto);lt()}
 const shell3=shell;shell=function(t,b){document.getElementById('lt-page')?.remove();shell3(t,b);const side=$('#sd'),a=document.createElement('a');a.className=view==='lt'?'on':'';a.setAttribute('onclick',"go('lt')");a.innerHTML=ik('rekap')+'Laporan Toko';const s=side.querySelector('p.sec');s?s.before(a):side.append(a)};
 
 /* beranda sosial */
@@ -1234,8 +1249,8 @@ const ltLalu=t=>{const m=Math.max(0,(Date.now()-new Date(t))/6e4);return m<1?'ba
 ltStori=()=>`<div class=kr-filter>${[{id:'',name:'Semua'},...stores].map(s=>`<button aria-pressed="${String(s.id)===ltF}" onclick="ltF='${s.id}';ltDraw()">${esc(s.name)}</button>`).join('')}</div>`;
 ltHome=()=>ltP.filter(p=>!ltF||p.store_id===ltF).slice(0,30).map(ltKartu).join('')||'<div class=lt-kosong><p>Belum ada laporan.</p><button class=b1 onclick="ltTab=\'input\';ltDraw()">Unggah laporan</button></div>';
 ltKartu=function(p){const A=me.role==='admin',own=A||p.store_id===String(me.store_id),n=ltK.filter(x=>x.post_id===p.id).length;
-return `<article class=kr data-post=${p.id}><div class=kr-foto><img loading=lazy src="${ltU[p.foto]?.url||''}" alt="Foto ${ltJudul(p.tugas_id)}">${p.nilai?`<span class=kr-nilai>★ ${p.nilai.toFixed(1)}</span>`:''}${own?`<button class=kr-menu aria-label="Hapus laporan" onclick="ltHapus(${p.id})">⋯</button>`:''}</div>
-<footer>${ltAv(p.store_id)}<div><b>${ltNama(p.store_id)}${p.nilai?' <i title="Sudah dinilai">✓</i>':''}</b><small>${ltLalu(p.created_at)}</small></div><button onclick="ltKomentar(${p.id})">Komen${n?' '+n:''} →</button></footer>
+return `<article class=kr data-post=${p.id}><div class=kr-foto><img loading=lazy src="${ltU[p.foto]?.url||''}" alt="Foto ${ltJudul(p.tugas_id)}">${p.nilai?`<span class=kr-nilai>★ ${p.nilai.toFixed(1)}</span>`:''}${own?`<button class=kr-menu aria-label="Hapus laporan" onclick="ltHapus(${p.id})">${TRASH}</button>`:''}</div>
+<footer>${ltAv(p.store_id)}<div><b>${ltNama(p.store_id)}${p.nilai?' <i title="Sudah dinilai">✓</i>':''}</b><small>${ltLalu(p.created_at)}</small></div><button onclick="ltKomentar(${p.id})">Komentar${n?' '+n:''}</button></footer>
 <p><b>${ltJudul(p.tugas_id)}</b>${p.caption?' · '+esc(p.caption):''}</p>
 ${A?`<div class=kr-beri>Nilai ${[1,2,3,4,5].map(x=>`<button aria-label="${x} bintang" onclick="ltNilai(${p.id},${x})">${x<=p.nilai?'★':'☆'}</button>`).join('')}</div>`:''}</article>`};
 </script></body></html>
