@@ -711,6 +711,17 @@ body[data-page=lt] nav.tb{display:none!important}
 @media(min-width:600px){#app .lx{justify-content:center;align-items:center}#app .lx-brand{flex:0 0 auto;min-height:0;background:none;align-items:center}#app .lx-form{border-radius:32px}}
 </style>
 <style id="tab-toko">body.tk .nb button span{font-size:10px;white-space:nowrap;letter-spacing:-.01em}body.tk .nb button{min-width:0;padding-inline:0}</style>
+<style id="tab-v2">
+body.tk nav.nb{left:max(10px,calc(50% - 280px));right:calc(max(10px,calc(50% - 280px)) + 76px);max-width:none;margin:0;height:66px;padding:6px;gap:2px;box-sizing:border-box;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body.tk nav.nb .trk{display:none}
+body.tk nav.nb button,body.tk nav.nb button.on{flex:1 1 0;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;border-radius:15px}
+body.tk nav.nb button.on{background:#ffffff1a;color:#fff}
+body.tk nav.nb button .ik,body.tk nav.nb button.on .ik{opacity:1;transform:none;width:22px;height:22px}
+.fab-lt{position:fixed;z-index:15;right:max(10px,calc(50% - 280px));bottom:calc(12px + env(safe-area-inset-bottom,0px));box-sizing:border-box;width:66px;height:66px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#d81f2a;color:#fff;box-shadow:0 8px 22px #d81f2a66}
+.fab-lt .ik{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fab-lt:active{transform:scale(.94)}.fab-lt:focus-visible{outline:2px solid var(--tx);outline-offset:3px}
+body:not(:has(#app header)) .fab-lt,body:not(.tk) .fab-lt,body.kb .fab-lt,body[data-page=spv] .fab-lt{display:none!important}
+</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -1081,10 +1092,11 @@ return `<article class="sales-store"><div class="hd"><b>${esc(x.s.name)}</b><spa
 <div class="sales-store-month"><small>${label}</small><b>${rp(o)}</b><small>${tgl(ym+'-01')} – ${tgl(batas)}</small></div>
 ${p==null?'':`<div class="pg"><i style="width:${Math.min(100,Math.max(0,p*100))}%"></i></div>`}</article>`}).join('')||'<p class="mu">Belum ada toko.</p>'}</div></section>`}
 /* tab bar berlekuk */
-function ikTab(v){if(v==='shr')return ik('turun');if(v==='lt')return ik('rekap').replace(/(<svg[^>]*>)[\s\S]*(<\/svg>)/,'$1<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/>$2');return ik(v)}
-function barNav(){const A=me.role==='admin',it=A?NAV.map(n=>n[0]):['dash','rekap','in','shr','lt'],nama={shr:'Shrinkage',lt:'Laporan Toko',datakpi:'Data KPI',dash:'Dashboard',in:'Input',kpi:'KPI',tgt:'Target',kelola:'Akun',rekap:'Rekap KPI',imp:'Impor Ekspor'};
+function ikTab(v){if(v==='shr')return ik('turun').replace(/(<svg[^>]*>)[\s\S]*(<\/svg>)/,'$1<path d="M12 3l8 3v5.500c0 4.800-3.200 8.200-8 9.500-4.800-1.300-8-4.700-8-9.500V6z"/><path d="M9 15l6-6"/><circle cx="9.500" cy="9.500" r="1"/><circle cx="14.500" cy="14.500" r="1"/>$2');if(v==='lt')return ik('rekap').replace(/(<svg[^>]*>)[\s\S]*(<\/svg>)/,'$1<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/>$2');return ik(v)}
+function barNav(){const A=me.role==='admin',it=A?NAV.map(n=>n[0]):['dash','rekap','in','shr'],nama={shr:'Shrinkage',lt:'Laporan Toko',datakpi:'Data KPI',dash:'Dashboard',in:'Input',kpi:'KPI',tgt:'Target',kelola:'Akun',rekap:'Rekap KPI',imp:'Impor Ekspor'};
 let n=$('.nb');if(!n||n.dataset.k!==it.join()){n?.remove();n=document.createElement('nav');n.className='nb';n.dataset.k=it.join();n.setAttribute('aria-label','Menu utama');
 n.innerHTML=`<div class=trk><div class=mv><svg width="100" height="40" viewBox="0 0 100 40"><path d="M6.63 0A12 12 0 0 1 18.2 8.8A33 33 0 0 0 81.8 8.8A12 12 0 0 1 93.37 0Z"/></svg><i></i></div></div>`+it.map(v=>`<button data-v="${v}" onclick="go('${v}')">${ikTab(v)}<span>${nama[v]}</span></button>`).join('');document.body.append(n)}
+let fab=$('.fab-lt');if(A){fab?.remove()}else if(!fab){fab=document.createElement('button');fab.type='button';fab.className='fab-lt';fab.setAttribute('aria-label','Laporan Toko');fab.innerHTML=ikTab('lt');fab.onclick=()=>go('lt');document.body.append(fab)}
 const i=it.indexOf(view),mv=n.querySelector('.mv');n.style.setProperty('--n',it.length);mv.hidden=i<0;
 if(i>=0){mv.style.transform=`translateX(${i*100}%)`;const o=mv.querySelector('i');if(o.dataset.v!==view){o.dataset.v=view;o.innerHTML=ikTab(view)}}
 n.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===view;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
