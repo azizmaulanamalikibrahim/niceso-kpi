@@ -711,6 +711,18 @@ body[data-page=lt] nav.tb{display:none!important}
 @media(min-width:600px){#app .lx{justify-content:center;align-items:center}#app .lx-brand{flex:0 0 auto;min-height:0;background:none;align-items:center}#app .lx-form{border-radius:32px}}
 </style>
 <style id="tab-rata">body nav.nb{padding-left:10px!important;padding-right:10px!important;box-sizing:border-box}body nav.nb .trk{left:10px!important;right:10px!important}</style>
+<style id="dd-style">
+dialog.dd{position:fixed;inset:auto 0 0 0;margin:0 auto;box-sizing:border-box;width:100%;max-width:480px;max-height:70vh;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 16px);border:0;border-radius:28px 28px 0 0;background:#fff;color:#141416;box-shadow:0 -12px 40px #0004;overflow-y:auto;animation:dd-naik .25s ease-out}
+dialog.dd::backdrop{background:#0b0b0c99;backdrop-filter:blur(3px)}
+dialog.dd:before{content:'';display:block;width:42px;height:4px;margin:0 auto 14px;border-radius:9px;background:#d9d9de}
+dialog.dd h3{margin:0 6px 10px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#86868e}
+dialog.dd button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;margin:0 0 4px;padding:10px 16px;border:0;border-radius:14px;background:transparent;color:#141416;font:500 14px Poppins,sans-serif;text-align:left;overflow-wrap:anywhere}
+dialog.dd button[aria-selected=true]{background:#141416;color:#fff;font-weight:600}
+dialog.dd button[aria-selected=true]:after{content:'';flex:none;width:6px;height:11px;margin-right:4px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+dialog.dd button:disabled{opacity:.4}
+@keyframes dd-naik{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){dialog.dd{animation:none}}
+</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -1405,4 +1417,20 @@ const ltSegar0=ltSegar;ltSegar=id=>{ltSegar0(id);ltGrid()};
 /* layar unggah */
 function ltMuat(n){const d=document.createElement('dialog');d.className='up';d.innerHTML='<div class=up-ring><b></b></div><h3>Mengirim laporan</h3><p role=status></p><u><i></i></u><small>Jangan tutup aplikasi</small>';d.oncancel=e=>e.preventDefault();document.body.append(d);d.showModal();
 return{set(i){const pc=Math.round(i/n*100);d.querySelector('b').textContent=pc+'%';d.querySelector('p').textContent=i<n?`File ${i+1} dari ${n}`:'Menyimpan laporan…';d.querySelector('i').style.width=pc+'%'},tutup(){d.close();d.remove()}}}
+
+/* dropdown sendiri (pengganti dropdown sistem) */
+(()=>{let y0=0,x0=0;
+const sel=e=>{const s=e.target.closest?.('select');return s&&!s.disabled&&!s.multiple?s:null};
+function buka(s){if(document.querySelector('dialog.dd'))return;s.blur();const d=document.createElement('dialog');d.className='dd';
+const judul=(s.getAttribute('aria-label')||[...(s.labels?.[0]?.childNodes||[])].filter(n=>n.nodeType===3).map(n=>n.textContent).join('')||'Pilih').trim();
+const h=document.createElement('h3');h.textContent=judul;const list=document.createElement('div');list.setAttribute('role','listbox');
+[...s.options].forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',i===s.selectedIndex);b.disabled=o.disabled;b.textContent=o.textContent;
+b.onclick=()=>{d.close();if(i===s.selectedIndex)return;s.selectedIndex=i;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))};list.append(b)});
+d.append(h,list);d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();list.querySelector('[aria-selected=true]')?.scrollIntoView({block:'center'})}
+document.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;x0=e.touches[0].clientX},{capture:true,passive:true});
+document.addEventListener('touchend',e=>{const s=sel(e);if(!s)return;const t=e.changedTouches[0];if(Math.abs(t.clientY-y0)>10||Math.abs(t.clientX-x0)>10)return;e.preventDefault();buka(s)},{capture:true,passive:false});
+document.addEventListener('mousedown',e=>{const s=sel(e);if(s){e.preventDefault();buka(s)}},true);
+document.addEventListener('click',e=>{const s=sel(e);if(s){e.preventDefault();buka(s)}},true);
+document.addEventListener('keydown',e=>{const s=sel(e);if(s&&['Enter',' ','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();buka(s)}},true);
+})();
 </script></body></html>
