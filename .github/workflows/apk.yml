@@ -49,6 +49,7 @@ jobs:
           cat > $M/java/com/niceso/kpi/MainActivity.java <<EOF
           package com.niceso.kpi;
           import android.app.Activity;
+          import android.content.ClipData;
           import android.content.Intent;
           import android.net.Uri;
           import android.os.Bundle;
@@ -81,6 +82,7 @@ jobs:
                   Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                   i.addCategory(Intent.CATEGORY_OPENABLE);
                   i.setType("*/*");
+                  if (p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                   try { startActivityForResult(i, 1); } catch (Exception e) { pilih = null; return false; }
                   return true;
                 }
@@ -108,7 +110,15 @@ jobs:
               super.onActivityResult(kode, hasil, d);
               Uri u = hasil == RESULT_OK && d != null ? d.getData() : null;
               if (kode == 1 && pilih != null) {
-                pilih.onReceiveValue(u == null ? null : new Uri[]{u});
+                Uri[] daftar = null;
+                ClipData c = hasil == RESULT_OK && d != null ? d.getClipData() : null;
+                if (c != null) {
+                  daftar = new Uri[c.getItemCount()];
+                  for (int n = 0; n < daftar.length; n++) daftar[n] = c.getItemAt(n).getUri();
+                } else if (u != null) {
+                  daftar = new Uri[]{u};
+                }
+                pilih.onReceiveValue(daftar);
                 pilih = null;
               }
               if (kode == 2 && u != null && data != null) {
