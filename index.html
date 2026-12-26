@@ -723,6 +723,7 @@ dialog.dd button:disabled{opacity:.4}
 @keyframes dd-naik{from{transform:translateY(100%)}}
 @media(prefers-reduced-motion:reduce){dialog.dd{animation:none}}
 </style>
+<style id="dd-kunci">html:has(dialog.dd[open]),body:has(dialog.dd[open]){overflow:hidden}dialog.dd{overscroll-behavior:contain}dialog.dd:before{width:52px;height:5px}</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -1426,11 +1427,25 @@ const judul=(s.getAttribute('aria-label')||[...(s.labels?.[0]?.childNodes||[])].
 const h=document.createElement('h3');h.textContent=judul;const list=document.createElement('div');list.setAttribute('role','listbox');
 [...s.options].forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',i===s.selectedIndex);b.disabled=o.disabled;b.textContent=o.textContent;
 b.onclick=()=>{d.close();if(i===s.selectedIndex)return;s.selectedIndex=i;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))};list.append(b)});
-d.append(h,list);d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal();list.querySelector('[aria-selected=true]')?.scrollIntoView({block:'center'})}
+d.append(h,list);d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();let ty=0,dy=0,tarik=false;
+d.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;dy=0;tarik=d.scrollTop<=0},{passive:true});
+d.addEventListener('touchmove',e=>{if(!tarik)return;dy=e.touches[0].clientY-ty;if(dy>0){e.preventDefault();d.style.transform=`translateY(${dy}px)`}},{passive:false});
+d.addEventListener('touchend',e=>{if(dy>8)e.preventDefault();if(dy>80)d.close();else d.style.transform='';dy=0});
+document.body.append(d);d.showModal();list.querySelector('[aria-selected=true]')?.scrollIntoView({block:'center'})}
 document.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;x0=e.touches[0].clientX},{capture:true,passive:true});
 document.addEventListener('touchend',e=>{const s=sel(e);if(!s)return;const t=e.changedTouches[0];if(Math.abs(t.clientY-y0)>10||Math.abs(t.clientX-x0)>10)return;e.preventDefault();buka(s)},{capture:true,passive:false});
 document.addEventListener('mousedown',e=>{const s=sel(e);if(s){e.preventDefault();buka(s)}},true);
 document.addEventListener('click',e=>{const s=sel(e);if(s){e.preventDefault();buka(s)}},true);
 document.addEventListener('keydown',e=>{const s=sel(e);if(s&&['Enter',' ','ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();buka(s)}},true);
 })();
+
+/* kunci latar saat dropdown terbuka */
+document.addEventListener('touchmove',e=>{const d=document.querySelector('dialog.dd');if(!d)return;if(!d.contains(e.target)||e.touches[0].clientY<d.getBoundingClientRect().top||d.scrollHeight<=d.clientHeight)e.preventDefault()},{capture:true,passive:false});
+/* tombol back HP (dipanggil dari aplikasi Android) */
+window.tombolKembali=()=>{if(document.querySelector('dialog.up[open]'))return true;
+const buka=[...document.querySelectorAll('dialog[open]')],atas=document.querySelector('dialog.dd[open]')||buka.at(-1);if(atas){atas.close();return true}
+if(document.body.classList.contains('op')){dr(0);return true}
+if(document.getElementById('lt-page')){if(ltTab!=='home'){ltTab='home';ltDraw()}else ltKembali();return true}
+if(document.querySelector('#app header')&&view!=='dash'){go('dash');return true}
+yakin('Yakin ingin menutup aplikasi?');const d=[...document.querySelectorAll('dialog.yk')].at(-1),b=d.querySelectorAll('button')[1];d.querySelector('h3').textContent='Keluar aplikasi';b.textContent='Keluar';b.addEventListener('click',()=>window.Android?.keluar?.());return true};
 </script></body></html>
