@@ -566,6 +566,20 @@ body[data-page=lt] nav.tb{display:none!important}
 .lt-card,.lt-post{border-radius:20px;box-shadow:0 6px 20px #0000000d}.lt-rank:nth-of-type(1){color:#fff;background:radial-gradient(130% 160% at 100% 0,#7a1218,transparent 55%),#111114}.lt-rank:nth-of-type(1) small{color:#c5c5cb}
 .lt-rank strong{width:22px;font-size:20px;color:#d81f2a}
 </style>
+<style id="ig-style">
+#app #lt-page[data-tab=home]{background:var(--c)}#app #lt-page[data-tab=home] main{padding:0 0 20px}
+#app #lt-page[data-tab=home] .lt-top{background:var(--c);color:var(--tx);border-bottom:1px solid var(--bd)}#app #lt-page[data-tab=home] .lt-top small{display:none}#app #lt-page[data-tab=home] .lt-top b{font-size:22px;letter-spacing:-.03em}
+#app #lt-page[data-tab=home] .lt-top button{color:var(--tx);border-color:var(--bd);background:transparent}
+#app #lt-page[data-tab=home] .lt{gap:0}
+.lt-stori{margin:0 auto;padding:10px 12px;gap:12px}.lt-stori button{padding:0;width:74px}.lt-stori button>i{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;padding:3px;background:var(--bd)}.lt-stori button.baru>i{background:linear-gradient(45deg,#111114,#d81f2a 55%,#ff7a7a)}.lt-stori .lt-av{width:66px;height:66px;margin:0;box-shadow:0 0 0 3px var(--c) inset;border:3px solid var(--c)}.lt-stori small{max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ig{background:var(--c);min-width:0}.ig header{display:flex;align-items:center;gap:8px;padding:8px 10px}.ig header>div{flex:1;min-width:0;font-size:13px}.ig header small{display:block}.ig .lt-av{width:32px;height:32px;font-size:9px;margin:4px}.ig header>button{border:0;background:none;color:var(--tx);font-size:22px;width:40px;height:40px}
+.ig-foto{position:relative;user-select:none;touch-action:manipulation}.ig-foto img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--bg)}.ig-foto>svg{position:absolute;inset:0;margin:auto;width:96px;height:96px;fill:#fff;opacity:0;pointer-events:none}.ig-foto.pop>svg{animation:igpop .9s ease}@keyframes igpop{25%{opacity:.95;transform:scale(1.15)}70%{opacity:.95;transform:scale(1)}}
+.ig-aksi{display:flex;align-items:center;gap:4px;padding:4px 6px}.ig-aksi button{display:grid;place-items:center;width:42px;height:42px;border:0;background:none;color:var(--tx)}.ig-aksi svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.ig-aksi .suka{color:#e0252f}.ig-aksi .suka svg{fill:currentColor}.ig-aksi span{margin-left:auto;padding-right:8px;color:#d81f2a}
+.ig-teks{padding:0 14px 16px;font-size:13px;overflow-wrap:anywhere}.ig-teks p{margin:3px 0}.ig-teks>button{border:0;background:none;padding:4px 0;color:var(--mu);font-size:13px}.ig-teks>small{display:block}
+.ig-list{max-height:45vh;overflow-y:auto;margin:10px 0;font-size:13px;overflow-wrap:anywhere}.ig-list p{margin:10px 0;color:var(--tx);font-size:13px}.ig-list small{display:block}.ig-kirim{display:flex;gap:6px;margin-bottom:10px}.ig-kirim input{flex:1;min-width:0}.ig-kirim button{border:0;background:none;color:#d81f2a;font-weight:700}
+.shd .ig{margin-bottom:10px}
+@media(prefers-reduced-motion:reduce){.ig-foto.pop>svg{animation:none}}
+</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -1096,7 +1110,7 @@ let ltBalik='dash';
 async function lt(tab){if(view!=='lt')ltBalik=view||'dash';view='lt';if(tab)ltTab=tab;if(!ltT.length&&!ltP.length)ltDraw('<p class=lt-kosong>Memuat…</p>');
 const[t,p]=await Promise.all([sb.from('lt_tugas').select('*').order('created_at',{ascending:false}),sb.from('lt_post').select('*').order('created_at',{ascending:false}).limit(1000)]);
 if(view!=='lt')return;if(t.error||p.error)return ltDraw(`<div class=lt-card><b>Belum bisa dimuat</b><p>Pastikan laporan_toko.sql sudah dijalankan. ${esc((t.error||p.error).message)}</p><button class=b2 onclick="lt()">Coba lagi</button></div>`);
-ltT=t.data;ltP=p.data;const baru=ltP.map(x=>x.foto).filter(f=>!ltU[f]||ltU[f].exp<Date.now());
+ltT=t.data;ltP=p.data;await ltSosial();const baru=ltP.map(x=>x.foto).filter(f=>!ltU[f]||ltU[f].exp<Date.now());
 for(let i=0;i<baru.length;i+=100){const{data}=await sb.storage.from('laporan').createSignedUrls(baru.slice(i,i+100),3600);(data||[]).forEach(x=>{if(x.signedUrl)ltU[x.path]={url:x.signedUrl,exp:Date.now()+3e6}})}
 if(view==='lt'&&!(ltTab==='input'&&$('#lt-f')?.files?.length))ltDraw()}
 function ltKembali(){ltTutup();$('#lt-page')?.remove();go(ltBalik)}
@@ -1105,7 +1119,7 @@ let el=document.getElementById('lt-page');const lama=el?.dataset.tab,top=el?el.q
 if(!el){el=document.createElement('div');el.id='lt-page';$('#app').append(el)}el.dataset.tab=ltTab;
 el.innerHTML=`<header class=lt-top><div><b>Laporan Toko</b><small>${({home:'Beranda',info:'Tugas',input:'Unggah laporan',rating:'Peringkat',profil:'Profil toko'})[ltTab]}</small></div><button onclick="ltKembali()">← Kembali ke KPI</button></header><main>${ltTab==='home'&&isi==null?ltStori():''}<div class=lt>${isi??({home:ltHome,info:ltInfo,input:ltInput,rating:ltRating,profil:ltProfil})[ltTab]()}</div></main><div class=lt-bar>${tabs.map(t=>`<button class="t-${t[0]}" aria-pressed="${ltTab===t[0]}" onclick="ltTab='${t[0]}';ltDraw();lt()"><svg viewBox="0 0 24 24" aria-hidden=true><path d="${t[2]}"/></svg><span>${t[1]}</span></button>`).join('')}</div>`;
 if(lama===ltTab)el.querySelector('main').scrollTop=top}
-const ltStori=()=>`<div class=lt-stori>${stores.map(s=>`<button onclick="ltS='${s.id}';ltTab='profil';ltDraw()">${ltAv(s.id)}<small>${ltNama(s.id)}</small></button>`).join('')}</div>`;
+let ltStori=()=>`<div class=lt-stori>${stores.map(s=>`<button onclick="ltS='${s.id}';ltTab='profil';ltDraw()">${ltAv(s.id)}<small>${ltNama(s.id)}</small></button>`).join('')}</div>`;
 function ltKartu(p){const A=me.role==='admin',own=A||p.store_id===String(me.store_id);return `<article class=lt-post><header>${ltAv(p.store_id)}<div><b>${ltNama(p.store_id)}</b><small>${ltJudul(p.tugas_id)}</small></div></header><img loading=lazy src="${ltU[p.foto]?.url||''}" alt="Foto ${ltJudul(p.tugas_id)}"><div class=lt-isi>${p.nilai?`<div class=lt-bintang>${'★'.repeat(p.nilai)}</div>`:''}<p><b>${ltNama(p.store_id)}</b> ${esc(p.caption)}</p><small>${ltJam(p.created_at)}</small>${A?`<div class=lt-nilai>Nilai: ${[1,2,3,4,5].map(n=>`<button aria-label="${n} bintang" onclick="ltNilai(${p.id},${n})">${n<=p.nilai?'★':'☆'}</button>`).join('')}</div>`:''}${own?`<button class=lt-hapus onclick="ltHapus(${p.id})">Hapus</button>`:''}</div></article>`}
 const ltHome=()=>ltP.slice(0,30).map(ltKartu).join('')||'<p class=lt-kosong>Belum ada laporan.</p>';
 function ltInfo(){const A=me.role==='admin';return `${A?'<button class=b1 onclick="ltTugasBaru()">＋ Buat tugas</button>':''}${ltT.map(t=>{const ok=!A&&ltSudah(t.id,me.store_id),n=stores.filter(s=>ltSudah(t.id,s.id)).length;return `<div class=lt-card><b>${esc(t.judul)}</b><p>${esc(t.detail)}</p><small>${t.batas?'Batas '+t.batas.split('-').reverse().join('/'):'Tanpa batas'} · ${n}/${stores.length} toko selesai</small>${A?`<button class=lt-hapus onclick="ltTugasHapus(${t.id})">Hapus tugas</button>`:ok?'<em class=ok>✓ Sudah dikerjakan</em>':`<button class=b2 onclick="ltPilih=${t.id};ltTab='input';ltDraw()">Kerjakan</button>`}</div>`}).join('')||'<p class=lt-kosong>Belum ada tugas.</p>'}`}
@@ -1123,4 +1137,26 @@ async function ltHapus(id){const p=ltP.find(x=>x.id===id);if(!confirm('Hapus lap
 function ltTugasBaru(){const d=ltDlg('<h3>Tugas baru</h3><label>Judul<input name=j maxlength=80></label><label>Detail<textarea name=d rows=3 maxlength=500></textarea></label><label>Batas waktu<input name=b type=date></label><div class=sh-act><button class=b2 data-x>Batal</button><button class=b1 data-ok>Simpan</button></div>'),v=n=>d.querySelector(`[name=${n}]`).value.trim();d.querySelector('[data-x]').onclick=()=>d.close();d.querySelector('[data-ok]').onclick=async()=>{if(!v('j'))return toast('Isi judul');const{error}=await sb.from('lt_tugas').insert({judul:v('j'),detail:v('d'),batas:v('b')||null});if(error)return toast('Gagal: '+error.message);d.close();lt()}}
 async function ltTugasHapus(id){if(!confirm('Hapus tugas beserta semua laporannya?'))return;const foto=ltP.filter(p=>p.tugas_id===id).map(p=>p.foto);const{error}=await sb.from('lt_tugas').delete().eq('id',id);if(error)return toast('Gagal: '+error.message);if(foto.length)await sb.storage.from('laporan').remove(foto);lt()}
 const shell3=shell;shell=function(t,b){document.getElementById('lt-page')?.remove();shell3(t,b);const side=$('#sd'),a=document.createElement('a');a.className=view==='lt'?'on':'';a.setAttribute('onclick',"go('lt')");a.innerHTML=ik('rekap')+'Laporan Toko';const s=side.querySelector('p.sec');s?s.before(a):side.append(a)};
+
+/* beranda sosial */
+let ltL=[],ltK=[],ltUid='';
+async function ltSosial(){const[u,a,b]=await Promise.all([sb.auth.getSession(),sb.from('lt_suka').select('*').order('post_id',{ascending:false}).limit(1000),sb.from('lt_komentar').select('*').order('created_at',{ascending:false}).limit(1000)]);ltUid=u.data.session?.user.id||'';ltL=a.data||[];ltK=(b.data||[]).reverse()}
+const ltIk=d=>`<svg viewBox="0 0 24 24" aria-hidden=true><path d="${d}"/></svg>`;
+const ltHati='M12 20.500S3 15 3 8.800C3 6 5 4 7.700 4c1.800 0 3.400 1 4.300 2.600C12.900 5 14.500 4 16.300 4 19 4 21 6 21 8.800c0 6.200-9 11.700-9 11.700z';
+ltKartu=function(p){const A=me.role==='admin',own=A||p.store_id===String(me.store_id),likes=ltL.filter(x=>x.post_id===p.id),aku=likes.some(x=>x.user_id===ltUid),kom=ltK.filter(x=>x.post_id===p.id),akhir=kom.at(-1);
+return `<article class=ig data-post=${p.id}><header>${ltAv(p.store_id)}<div><b>${ltNama(p.store_id)}</b><small>${ltJudul(p.tugas_id)}</small></div>${own?`<button aria-label="Hapus laporan" onclick="ltHapus(${p.id})">⋯</button>`:''}</header>
+<div class=ig-foto ondblclick="ltSuka(${p.id},true)"><img loading=lazy src="${ltU[p.foto]?.url||''}" alt="Foto ${ltJudul(p.tugas_id)}">${ltIk(ltHati)}</div>
+<div class=ig-aksi><button class="${aku?'suka':''}" aria-label="Suka" aria-pressed="${aku}" onclick="ltSuka(${p.id})">${ltIk(ltHati)}</button><button aria-label="Komentar" onclick="ltKomentar(${p.id})">${ltIk('M21 11.500a8.500 8.500 0 01-12.600 7.400L3 21l2.100-5.400A8.500 8.500 0 1121 11.500z')}</button>${p.nilai?`<span>${'★'.repeat(p.nilai)}</span>`:''}</div>
+<div class=ig-teks><b>${likes.length} suka</b><p><b>${ltNama(p.store_id)}</b> ${esc(p.caption)}</p>${kom.length?`<button onclick="ltKomentar(${p.id})">Lihat ${kom.length} komentar</button><p><b>${akhir.store_id==='admin'?'Admin':ltNama(akhir.store_id)}</b> ${esc(akhir.teks)}</p>`:''}<small>${ltJam(p.created_at)}</small>${A?`<div class=lt-nilai>Nilai: ${[1,2,3,4,5].map(n=>`<button aria-label="${n} bintang" onclick="ltNilai(${p.id},${n})">${n<=p.nilai?'★':'☆'}</button>`).join('')}</div>`:''}</div></article>`};
+const ltSegar=id=>{const p=ltP.find(x=>x.id===id);document.querySelectorAll(`[data-post="${id}"]`).forEach(e=>e.outerHTML=ltKartu(p))};
+const ltSibuk=new Set;
+async function ltSuka(id,hanyaSuka){const ada=ltL.some(x=>x.post_id===id&&x.user_id===ltUid);if(ltSibuk.has(id)||(hanyaSuka&&ada))return;ltSibuk.add(id);
+const{error}=ada?await sb.from('lt_suka').delete().eq('post_id',id).eq('user_id',ltUid):await sb.from('lt_suka').insert({post_id:id});ltSibuk.delete(id);if(error)return toast('Gagal: '+error.message);
+ltL=ada?ltL.filter(x=>!(x.post_id===id&&x.user_id===ltUid)):[...ltL,{post_id:id,user_id:ltUid}];ltSegar(id);
+if(hanyaSuka)document.querySelectorAll(`[data-post="${id}"] .ig-foto`).forEach(e=>e.classList.add('pop'))}
+function ltKomentar(id){const d=ltDlg('<h3>Komentar</h3><div class=ig-list></div><div class=ig-kirim><input maxlength=300 placeholder="Tambahkan komentar…" aria-label="Komentar"><button data-ok>Kirim</button></div><button class=b2 data-x>Tutup</button>'),inp=d.querySelector('input'),ok=d.querySelector('[data-ok]');
+const isi=()=>{d.querySelector('.ig-list').innerHTML=ltK.filter(x=>x.post_id===id).map(x=>`<p><b>${x.store_id==='admin'?'Admin':ltNama(x.store_id)}</b> ${esc(x.teks)}<small>${ltJam(x.created_at)}</small></p>`).join('')||'<p>Belum ada komentar.</p>'};isi();
+d.querySelector('[data-x]').onclick=()=>d.close();
+ok.onclick=async()=>{const teks=inp.value.trim();if(!teks)return;ok.disabled=true;const{data,error}=await sb.from('lt_komentar').insert({post_id:id,teks,store_id:me.role==='admin'?'admin':String(me.store_id)}).select().single();ok.disabled=false;if(error)return toast('Gagal: '+error.message);ltK.push(data);inp.value='';isi();ltSegar(id)}}
+ltStori=()=>{const hari=new Date().toDateString();return `<div class=lt-stori>${stores.map(s=>{const baru=ltP.some(p=>p.store_id===String(s.id)&&new Date(p.created_at).toDateString()===hari);return `<button class="${baru?'baru':''}" onclick="ltS='${s.id}';ltTab='profil';ltDraw()"><i>${ltAv(s.id)}</i><small>${ltNama(s.id)}</small></button>`}).join('')}</div>`};
 </script></body></html>
