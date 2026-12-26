@@ -517,6 +517,26 @@ body[data-role=admin] .account-store-index,body[data-role=admin] .account-user-a
 #app .lx-field input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset;-webkit-text-fill-color:#111114}
 #app .lx-field .pwview{flex:none;width:44px;height:44px;margin:0 2px 0 0;border-radius:11px;background:#f1f1f3}
 </style>
+<style id="dk-ak-v3">
+#app .dk{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:720px;margin:0 auto;width:100%}
+#app .dk-pills,#app .ak-tabs{display:flex;gap:4px;padding:4px;background:var(--c);border:1px solid var(--bd);border-radius:14px;overflow-x:auto}
+#app .dk-pills button,#app .ak .ak-tabs button{flex:1;min-height:40px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--mu);font-size:12px;font-weight:600;white-space:nowrap}
+#app .dk-pills button[aria-pressed=true],#app .ak .ak-tabs button[aria-pressed=true]{background:#111114;color:#fff;box-shadow:inset 0 -3px #d81f2a}
+#app .dk-hero{padding:20px;border-radius:20px;color:#fff;background:radial-gradient(130% 120% at 100% 0,#7a1218,transparent 55%),#111114}
+#app .dk-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:600}#app .dk-top input{width:160px;height:38px;background:#fff;color:#111;color-scheme:light;font-size:12px}
+#app .dk-hero strong{display:block;font-size:clamp(28px,8vw,40px);margin-top:14px}#app .dk-hero small{font-size:11px;color:#c5c5cb}
+#app .dk-hero u{display:block;height:4px;margin:12px 0;background:#fff2;border-radius:9px}#app .dk-hero u i{display:block;height:100%;background:#e0252f;border-radius:9px}
+#app .dk-met{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:11px;color:#b9b9c0}#app .dk-met b{display:block;font-size:16px;color:#fff}
+#app .dk-months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#app .dk-months button{height:40px;border:1px solid var(--bd);border-radius:10px;background:var(--c);color:var(--mu);font-size:12px}#app .dk-months .isi{color:var(--tx);font-weight:700;border-bottom:3px solid #d81f2a}#app .dk-months [aria-pressed=true]{background:#d81f2a;color:#fff}
+#app .dk-card{background:var(--c);border:1px solid var(--bd);border-radius:18px;padding:16px;min-width:0}#app .dk h3{font-size:15px;margin-bottom:6px}
+#app .dk-new>summary{cursor:pointer;font-weight:700;color:#d81f2a;list-style:none}#app .dk-new label{display:block;font-size:11px;color:var(--mu);margin-top:8px}#app .dk .b1{width:100%;margin-top:10px}
+#app .dk-day{border-bottom:1px solid var(--bd)}#app .dk-day summary{display:flex;align-items:center;gap:12px;padding:11px 0;cursor:pointer;list-style:none}
+#app .dk-day i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--bg);font-style:normal;font-weight:700}#app .dk-day span{flex:1;min-width:0}#app .dk-day small{display:block;font-size:11px;color:var(--mu)}#app .dk-day em{font-style:normal;font-size:11px;color:#d81f2a;font-weight:600}
+#app .ak[data-tab=toko] .ak-p-akun,#app .ak[data-tab=akun] .ak-p-toko{display:none}
+#app .ak-store{grid-template-columns:1fr auto;padding:12px;margin:8px 0;border:1px solid var(--bd);border-radius:14px}#app .ak-store input{grid-column:1/-1}#app .ak-store .b2:not(.ak-del){justify-self:stretch;background:#111114;color:#fff;border-color:#111114}
+#app .ak-user{border:1px solid var(--bd);border-radius:14px;padding:14px;margin:8px 0}#app .ak-who i{border-radius:12px;box-shadow:inset 0 -3px #d81f2a}
+</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -691,15 +711,18 @@ const b=$('#app main>.b1');if(b.disabled)return;b.disabled=true;
 const{error}=await sb.from('targets').upsert(rows,{onConflict:'store_id,month'});b.disabled=false;if(!error)simpanan.clear();toast(error?'Gagal: '+error.message:'Target tersimpan')}
 async function api(body){const{data,error}=await sb.functions.invoke('akun',{body});if(!error)return data;
 let m='Fungsi akun belum bisa dihubungi';try{m=(await error.context.json()).error||m}catch(e){}toast(m);return null}
+let akTab='toko';
+function akPilih(t){akTab=t;$('.ak').dataset.tab=t;document.querySelectorAll('.ak-tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))}
 async function kelola(){view='kelola';
 const{data}=await sb.from('stores').select('id,name').order('name');if(data)stores=data;
 if(view!=='kelola')return;
-shell('Akun',`<div class="ak">
+shell('Akun',`<div class="ak" data-tab="${akTab}">
 <section class="ak-stage"><div><b>${stores.length}</b><span>Toko terdaftar</span></div><div><b id="account-total">…</b><span>Akun aktif</span></div></section>
-<section class="ak-card"><h3>Toko</h3><p>Ubah nama langsung di kolom, lalu simpan.</p>
+<div class="ak-tabs">${[['toko','Toko'],['akun','Akun login']].map(t=>`<button data-t="${t[0]}" aria-pressed="${akTab===t[0]}" onclick="akPilih('${t[0]}')">${t[1]}</button>`).join('')}</div>
+<section class="ak-card ak-p-toko"><h3>Toko</h3><p>Ubah nama langsung di kolom, lalu simpan.</p>
 ${stores.map(s=>`<div class="ak-store"><input id="n-${s.id}" aria-label="Nama toko" value="${esc(s.name)}"><button class="b2" onclick="renStore('${s.id}')">Simpan</button><button class="b2 ak-del" aria-label="Hapus ${esc(s.name)}" onclick="hapusToko(stores.find(x=>String(x.id)==='${s.id}'),this)">Hapus</button></div>`).join('')||'<p>Belum ada toko.</p>'}
 <div class="ak-add"><input id="ns" aria-label="Nama toko baru" placeholder="Nama toko baru"><button class="b1" onclick="addStore()">Tambah toko</button></div></section>
-<section class="ak-card"><h3>Akun toko</h3><p>Akses login tiap toko.</p><div id="ac"><p>Memuat daftar akun…</p></div>
+<section class="ak-card ak-p-akun"><h3>Akun toko</h3><p>Akses login tiap toko.</p><div id="ac"><p>Memuat daftar akun…</p></div>
 <details class="ak-new"><summary>Buat akun baru</summary><label>Toko<select id="as">${stores.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label><label>Email<input id="ae" type="email" autocomplete="off" placeholder="nama@contoh.com"></label><label>Password<input id="ap" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter"></label><button class="b1" id="ab" onclick="addAcc()">Buat akun toko</button></details></section></div>`);
 const r=await api({action:'list'});if(view!=='kelola')return;
 const list=r?.accounts||[];$('#account-total').textContent=r?list.length:'–';
@@ -922,11 +945,15 @@ const y=dkB.slice(0,4),T=dkT,B=dkB,d=[];
 for(;;){const{data,error}=await sb.from('daily_sales').select('day,omzet,struk,qty').eq('store_id',T).gte('day',y+'-01-01').lte('day',y+'-12-31').order('day').range(d.length,d.length+999);if(view!=='datakpi'||T!==dkT||B!==dkB)return;if(error)return gagal('Data KPI','dash');if(!data.length)break;d.push(...data)}
 dkR=d;const R=d.filter(x=>x.day.startsWith(dkB)),sum=(a,l)=>brs('Omzet',rp(jml(a,'omzet')))+brs('Total Transaksi',nf(jml(a,'struk')))+brs('Total Item Terjual',nf(jml(a,'qty')))+brs(l,a.length);
 const isian=(x)=>`<div class=dk3><label>Omzet<input type=number min=0 inputmode=numeric class=o value="${x.omzet??''}"></label><label>Transaksi<input type=number min=0 inputmode=numeric class=s value="${x.struk??''}"></label><label>Item<input type=number min=0 inputmode=numeric class=q value="${x.qty??''}"></label></div>`;
-shell('Data KPI',`<div class="ad-bar"><label>Toko<select onchange="datakpi(this.value)">${stores.map(s=>`<option value="${s.id}" ${String(s.id)===dkT?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label><label>Periode<input type=month value="${dkB}" onchange="if(this.value){dkB=this.value;datakpi()}"></label></div>
-<section class="cd ad-sum"><div class="ad-head"><div><b>Ringkasan ${y}</b><p>${esc(stName(dkT))}</p></div></div><div class="ad-kpi">${[['Omzet',rp(jml(d,'omzet'))],['Transaksi',nf(jml(d,'struk'))],['Item terjual',nf(jml(d,'qty'))],['Hari terisi',d.length]].map(m=>`<div><small>${m[0]}</small><b>${m[1]}</b></div>`).join('')}</div></section>
-<section class="cd ad-months"><div class="ad-head"><div><b>Omzet per bulan</b><p>Pilih bulan untuk melihat rinciannya.</p></div></div>${BLN.map((n,i)=>{const k=y+'-'+String(i+1).padStart(2,'0'),a=d.filter(x=>x.day.startsWith(k));return`<button class="bl ${k===dkB?'on':''}" onclick="dkB='${k}';datakpi()"><span>${n}</span><b>${a.length?rp(jml(a,'omzet')):'–'}</b></button>`}).join('')}</section>
-<section class=cd data-baru><b>Tambah data harian</b><label>Tanggal<input type=date class=t min="${dkB}-01" max="${dkB===today().slice(0,7)?today():dkB+'-'+dim(dkB)}"></label>${isian({})}<button class=b1 onclick="simpanData(this)">Simpan data</button></section>
-<section class=cd><b>Harian ${BLN[+dkB.slice(5)-1]} ${y}</b>${R.map(x=>`<details class=tr><summary><span class=nm>${x.day.split('-').reverse().join('/')}</span><b>${rp(x.omzet)}</b></summary><div data-t="${x.day}">${isian(x)}<div class=rw><button class=b2 onclick="simpanData(this)">Simpan</button><button class="b2 hps" onclick="hapusData(this)">Hapus</button></div></div></details>`).join('')||'<p class=mu>Belum ada data bulan ini.</p>'}</section>`)}
+const o=jml(R,'omzet'),tx=jml(R,'struk'),it=jml(R,'qty'),nm=BLN[+dkB.slice(5)-1];
+shell('Data KPI',`<div class="dk">
+<div class="dk-pills" role="group" aria-label="Pilih toko">${stores.map(s=>`<button aria-pressed="${String(s.id)===dkT}" onclick="datakpi('${s.id}')">${esc(s.name)}</button>`).join('')}</div>
+<section class="dk-hero"><div class="dk-top"><span>${nm} ${y}</span><input type="month" aria-label="Periode" value="${dkB}" onchange="if(this.value){dkB=this.value;datakpi()}"></div><strong>${rp(o)}</strong><small>Omzet bulan ini · ${R.length} dari ${dim(dkB)} hari terisi</small><u><i style="width:${R.length/dim(dkB)*100}%"></i></u>
+<div class="dk-met">${[['Transaksi',nf(tx)],['Item',nf(it)],['ATV',tx?rp(Math.round(o/tx)):'—'],['UPT',tx?(it/tx).toLocaleString('id-ID',{maximumFractionDigits:2}):'—']].map(m=>`<span>${m[0]}<b>${m[1]}</b></span>`).join('')}</div></section>
+<div class="dk-months">${BLN.map((n,i)=>{const k=y+'-'+String(i+1).padStart(2,'0');return `<button aria-pressed="${k===dkB}" class="${d.some(x=>x.day.startsWith(k))?'isi':''}" onclick="dkB='${k}';datakpi()">${n.slice(0,3)}</button>`}).join('')}</div>
+<details class="dk-card dk-new"><summary>＋ Tambah data harian</summary><div data-baru><label>Tanggal<input type=date class=t min="${dkB}-01" max="${dkB===today().slice(0,7)?today():dkB+'-'+dim(dkB)}"></label>${isian({})}<button class=b1 onclick="simpanData(this)">Simpan data</button></div></details>
+<section class="dk-card"><h3>Catatan harian</h3>${[...R].reverse().map(x=>`<details class="dk-day"><summary><i>${x.day.slice(8)}</i><span><b>${rp(x.omzet)}</b><small>${nf(x.struk)} transaksi · ${nf(x.qty)} item</small></span><em>Ubah</em></summary><div data-t="${x.day}">${isian(x)}<div class=rw><button class=b2 onclick="simpanData(this)">Simpan</button><button class="b2 hps" onclick="hapusData(this)">Hapus</button></div></div></details>`).join('')||'<p>Belum ada data bulan ini.</p>'}</section>
+<section class="dk-card dk-year"><h3>Total ${y}</h3>${sum(d,'Hari terisi')}</section></div>`)}
 async function simpanData(b){const e=b.closest('[data-t],[data-baru]'),baru=e.hasAttribute('data-baru'),day=baru?e.querySelector('.t').value:e.dataset.t,v=['.o','.s','.q'].map(k=>e.querySelector(k).value),[omzet,struk,qty]=v.map(Number);
 if(!day||!day.startsWith(dkB)||day>today())return toast('Pilih tanggal di bulan ini, tidak boleh tanggal depan');if(v.includes('')||omzet<0||struk<0||qty<0||!Number.isInteger(struk)||!Number.isInteger(qty))return toast('Isi semua angka dengan benar');
 if(baru&&dkR.some(x=>x.day===day)&&!confirm('Tanggal ini sudah ada datanya. Ganti?'))return;b.disabled=true;
