@@ -478,24 +478,6 @@ body[data-role=admin] .account-store-index,body[data-role=admin] .account-user-a
 #app .rk-card:has(.rk-cmp)>.rk-section-head{flex-direction:column}
 @media(min-width:760px){#app .rk-controls{grid-template-columns:repeat(4,minmax(0,1fr))}#app .rk-chart{grid-template-columns:repeat(12,minmax(0,1fr))}}
 </style>
-<style id="login-lux">
-#app .lx{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 32px) 20px 32px;background:radial-gradient(90% 55% at 50% 0,#6e0f16 0,transparent 70%),#0b0b0d;z-index:5}
-#app .lx-brand{margin:auto 0 28px;text-align:center;color:#fff}#app .lx-brand i{display:block;width:44px;height:3px;margin:0 auto 18px;background:#d81f2a}
-#app .lx-brand h1{font-size:34px;font-weight:300;letter-spacing:.42em;margin:0 -.42em 0 0;color:#fff}#app .lx-brand p{font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:#a6a6ad;margin-top:8px}
-#app .lx-form{width:100%;max-width:380px;margin-bottom:auto;padding:30px 24px 22px;background:#fff;color:#111114;border-radius:6px 28px;box-shadow:0 30px 70px #000a;border-top:3px solid #d81f2a}
-#app .lx-form h2{font-size:22px;font-weight:600;color:#111114}#app .lx-sub{font-size:12px;color:#77777f;margin:2px 0 22px}
-#app .lx-form label{display:block;margin:14px 0 6px;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#55555c}
-#app .lx-field{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;background:#f4f4f5;border:1px solid #e3e3e6;border-radius:10px}
-#app .lx-field:focus-within{border-color:#111114;background:#fff}
-#app .lx-field>svg{width:18px;height:18px;flex:none;fill:none;stroke:#8b8b93;stroke-width:1.6}
-#app .lx-field input{flex:1;min-width:0;width:100%;height:100%;padding:0;margin:0;border:0;outline:0;background:transparent;color:#111114;font-size:14px;box-shadow:none}
-#app .lx-field .pwview{display:grid;place-items:center;width:40px;height:40px;margin-right:-10px;padding:0;border:0;background:none;color:#55555c}
-#app .lx-field .pwview svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6}
-#app .lx-form .er{min-height:18px;margin:8px 0;font-size:12px;color:#c0161f}
-#app .lx-form .b1{width:100%;height:52px;border:0;border-radius:10px;background:linear-gradient(120deg,#e0252f,#8f0f17);color:#fff;font-size:13px;font-weight:600;letter-spacing:.28em;box-shadow:0 12px 24px #b3141d55}
-#app .lx-form .b1:focus-visible{outline:2px solid #111114;outline-offset:2px}
-#app .lx-form .login-note{margin-top:18px;text-align:center;font-size:11px;color:#8b8b93}
-</style>
 <style id="shr-style">
 #app .shr{display:grid;gap:14px;max-width:760px;margin:0 auto;width:100%}.shr p,.shr small,.shd p{font-size:11px;color:var(--mu)}.shr h3,.shd h3{font-size:15px}
 .sh-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.sh-head h2{font-size:21px}#app .sh-head button{width:auto;margin:0;padding:0 16px;white-space:nowrap}
@@ -509,13 +491,6 @@ body[data-role=admin] .account-store-index,body[data-role=admin] .account-user-a
 .sh-act{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .shd{margin:auto;width:min(92vw,400px);border:1px solid var(--bd);border-radius:18px;padding:20px;background:var(--c);color:var(--tx)}.shd::backdrop{background:#000a}.shd label{display:block;margin-top:10px}
 @media(min-width:760px){.sh-chart{grid-template-columns:repeat(12,1fr)}}
-#app .lx-form label{margin-top:18px}
-#app .lx-field{height:58px;padding:6px;gap:12px;background:#fff;border:1px solid #d9d9de;border-radius:16px}
-#app .lx-field:focus-within{border-color:#c0161f;box-shadow:0 0 0 4px #c0161f1a}
-#app .lx-field>svg{box-sizing:border-box;width:44px;height:44px;padding:13px;border-radius:11px;background:#111114;stroke:#fff}
-#app .lx-field input,#app .lx-field input:focus{border:0;box-shadow:none;border-radius:0;font-size:16px}
-#app .lx-field input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset;-webkit-text-fill-color:#111114}
-#app .lx-field .pwview{flex:none;width:44px;height:44px;margin:0 2px 0 0;border-radius:11px;background:#f1f1f3}
 </style>
 <style id="dk-ak-v3">
 #app .dk{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:720px;margin:0 auto;width:100%}
@@ -712,6 +687,28 @@ body[data-page=lt] nav.tb{display:none!important}
 .up{margin:auto;width:min(80vw,300px);padding:30px 24px;border:0;border-radius:30px;background:#fff;color:#1f1f21;text-align:center}.up::backdrop{background:#0b0b0ccc;backdrop-filter:blur(6px)}
 .up-ring{position:relative;display:grid;place-items:center;width:96px;height:96px;margin:0 auto 16px}.up-ring:before{content:'';position:absolute;inset:0;border-radius:50%;border:5px solid #ecebe8;border-top-color:#1f1f21;animation:putar .9s linear infinite}.up-ring b{font-size:20px}@keyframes putar{to{transform:rotate(360deg)}}
 .up h3{font-size:16px}.up p{font-size:12px;color:#77777e}.up u{display:block;height:6px;margin:14px 0 10px;border-radius:9px;background:#ecebe8;overflow:hidden}.up i{display:block;width:0;height:100%;background:#1f1f21;transition:width .3s}.up small{font-size:11px;color:#96969c}
+</style>
+<style id="login-v3">
+#app .lx{position:fixed;inset:0;z-index:5;overflow-y:auto;display:flex;flex-direction:column;background:#0d0d0f}
+#app .lx-brand{flex:1 0 auto;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(env(safe-area-inset-top,0px) + 32px) 30px 34px;color:#fff;background:radial-gradient(90% 90% at 100% 0,#8f1219 0,transparent 65%),#0d0d0f}
+#app .lx-brand i{display:block;width:34px;height:3px;margin-bottom:16px;border-radius:3px;background:#e0252f}
+#app .lx-brand h1{margin:0;font-size:38px;font-weight:700;letter-spacing:.08em;color:#fff}#app .lx-brand p{margin-top:4px;font-size:12px;letter-spacing:.14em;color:#a9a9b0}
+#app .lx-form{box-sizing:border-box;width:100%;max-width:480px;margin:0 auto;padding:32px 28px calc(env(safe-area-inset-bottom,0px) + 26px);border:0;border-radius:32px 32px 0 0;background:#fff;color:#141416;box-shadow:none}
+#app .lx-form h2{margin:0;font-size:23px;font-weight:600;color:#141416}#app .lx-sub{margin:4px 0 24px;font-size:13px;color:#86868e}
+#app .lx-form label{display:block;margin:16px 0 7px;font-size:12px;font-weight:600;color:#44444b}
+#app .lx-field{box-sizing:border-box;display:flex;align-items:center;gap:12px;height:56px;padding:0 8px 0 18px;border:1.5px solid transparent;border-radius:16px;background:#f3f3f5;transition:border-color .2s,background .2s}
+#app .lx-field:focus-within{border-color:#141416;background:#fff}
+#app .lx-field>svg{flex:none;width:20px;height:20px;fill:none;stroke:#86868e;stroke-width:1.6}
+#app .lx-field input,#app .lx-field input:focus{flex:1;min-width:0;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;outline:0;background:transparent;box-shadow:none;color:#141416;font-size:16px}
+#app .lx-field input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #f3f3f5 inset;-webkit-text-fill-color:#141416}
+#app .lx-field .pwview{position:static;transform:none;flex:none;display:grid;place-items:center;width:40px;min-width:40px;height:40px;margin:0;padding:0;border:0;border-radius:12px;background:transparent;color:#66666e}
+#app .lx-field .pwview:active{background:#e6e6e9}#app .lx-field .pwview:focus-visible{outline:2px solid #141416}
+#app .lx-field .pwview svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#app .lx-form .er{min-height:18px;margin:10px 0;font-size:12px;color:#c0161f}
+#app .lx-form .b1{width:100%;height:56px;margin:0;border:0;border-radius:16px;background:#141416;color:#fff;font-size:13px;font-weight:600;letter-spacing:.2em;box-shadow:0 12px 24px #14141633}
+#app .lx-form .b1:focus-visible{outline:2px solid #e0252f;outline-offset:2px}
+#app .lx-form .login-note{margin-top:20px;text-align:center;font-size:11px;color:#96969e}
+@media(min-width:600px){#app .lx{justify-content:center;align-items:center}#app .lx-brand{flex:0 0 auto;min-height:0;background:none;align-items:center}#app .lx-form{border-radius:32px}}
 </style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
