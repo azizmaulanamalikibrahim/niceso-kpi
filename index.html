@@ -610,6 +610,27 @@ body[data-page=lt] nav.tb{display:none!important}
 #app #lt-page#lt-page .lt-bar button{min-height:48px;align-content:center;color:#9a9aa2;background:none}#app #lt-page#lt-page .lt-bar [aria-pressed=true]{color:#e0252f;font-weight:700}
 #app #lt-page#lt-page .lt-bar .t-input{position:relative}#app #lt-page#lt-page .lt-bar .t-input svg{width:26px;height:26px;padding:15px;margin-top:-36px;border-radius:50%;background:#e0252f;color:#fff;border:6px solid #fbfaf9;box-sizing:content-box;box-shadow:0 8px 20px #e0252f55}#app #lt-page#lt-page .lt-bar .t-input span{display:none}
 </style>
+<style id="lt-min">
+#app #lt-page#lt-page,.lt-dlg{--bg:#f4f3f1;--c:#fff;--tx:#1c1c1e;--mu:#96969c;--bd:#e9e7e4}
+#app #lt-page#lt-page,#app #lt-page#lt-page .lt-top{background:#f4f3f1}#app #lt-page#lt-page .lt-top small{display:none}#app #lt-page#lt-page .lt-top b{font-size:17px;font-weight:600;letter-spacing:-.02em}
+#app #lt-page#lt-page .lt-top button{background:#fff;box-shadow:0 4px 14px #0000000d}
+#app #lt-page#lt-page main{padding:6px 20px 30px}#app #lt-page#lt-page .lt{gap:22px;max-width:420px}
+.kr-filter{display:flex;gap:8px;overflow-x:auto;max-width:420px;margin:0 auto 18px;padding:2px 0}#app .kr-filter button{flex:none;height:36px;padding:0 16px;border:0;border-radius:99px;background:#fff;color:#77777e;font-size:12px;font-weight:500}#app .kr-filter [aria-pressed=true]{background:#1f1f21;color:#fff}
+.kr{background:#fff;color:#1c1c1e;padding:10px;border-radius:36px;box-shadow:0 22px 44px #3a2a201f;min-width:0}
+.kr-foto{position:relative;border-radius:28px;overflow:hidden;background:#ecebe8;aspect-ratio:6/7}.kr-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.kr-nilai{position:absolute;top:16px;right:16px;padding:6px 13px;border-radius:99px;background:#0000004d;color:#fff;font-size:13px}
+#app .kr-menu{position:absolute;top:14px;left:14px;width:36px;height:36px;border:0;border-radius:50%;background:#0000004d;color:#fff;font-size:18px}
+.kr footer{display:flex;align-items:center;gap:8px;padding:14px 6px 6px}.kr footer .lt-av{width:38px;height:38px;margin:0;font-size:10px;box-shadow:none}.kr footer>div{flex:1;min-width:0}.kr footer b{display:block;font-size:14px;font-weight:600}.kr footer small{display:block;color:#96969c;font-size:11px}.kr i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#9bd36a;color:#fff;font:700 9px sans-serif;vertical-align:middle}
+#app .kr footer>button{flex:none;height:44px;padding:0 18px;border:0;border-radius:14px;background:#1f1f21;color:#fff;font-size:13px;font-weight:600}
+.kr>p{padding:4px 8px 6px;font-size:12px;line-height:1.6;color:#66666d;overflow-wrap:anywhere}.kr>p b{color:#1c1c1e}
+.kr-beri{display:flex;align-items:center;padding:4px 8px;border-top:1px solid #eee;font-size:11px;color:#96969c}#app .kr-beri button{border:0;background:none;color:#1f1f21;font-size:20px;width:36px;height:36px}
+#app #lt-page#lt-page .b1,.lt-dlg .b1,#app #lt-page#lt-page .pf-toko [aria-pressed=true]{background:#1f1f21;color:#fff;border-radius:14px}
+#app #lt-page#lt-page .lt-card{border-radius:28px}#app #lt-page#lt-page .lt-av{background:#1f1f21;box-shadow:none}#app #lt-page#lt-page .lt-rank:nth-of-type(1){background:#1f1f21;color:#fff}#app #lt-page#lt-page .lt-rank strong{color:#b8936a}
+#app #lt-page#lt-page .pf-cover{margin:0;border-radius:28px;background:#1f1f21}
+#app #lt-page#lt-page .lt-bar{margin:0 20px calc(12px + env(safe-area-inset-bottom,0px));padding:6px;border-radius:24px;background:#1f1f21;box-shadow:0 14px 30px #0003;align-items:center}
+#app #lt-page#lt-page .lt-bar button{color:#8f8f96;min-height:48px}#app #lt-page#lt-page .lt-bar [aria-pressed=true]{color:#fff}
+#app #lt-page#lt-page .lt-bar .t-input svg{width:22px;height:22px;margin:0;padding:11px;border:0;border-radius:16px;background:#fff;color:#1f1f21;box-shadow:none}
+</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -1151,7 +1172,7 @@ el.innerHTML=`<header class=lt-top><div><b>Laporan Toko</b><small>${({home:'Bera
 if(lama===ltTab)el.querySelector('main').scrollTop=top}
 let ltStori=()=>`<div class=lt-stori>${stores.map(s=>`<button onclick="ltS='${s.id}';ltTab='profil';ltDraw()">${ltAv(s.id)}<small>${ltNama(s.id)}</small></button>`).join('')}</div>`;
 function ltKartu(p){const A=me.role==='admin',own=A||p.store_id===String(me.store_id);return `<article class=lt-post><header>${ltAv(p.store_id)}<div><b>${ltNama(p.store_id)}</b><small>${ltJudul(p.tugas_id)}</small></div></header><img loading=lazy src="${ltU[p.foto]?.url||''}" alt="Foto ${ltJudul(p.tugas_id)}"><div class=lt-isi>${p.nilai?`<div class=lt-bintang>${'★'.repeat(p.nilai)}</div>`:''}<p><b>${ltNama(p.store_id)}</b> ${esc(p.caption)}</p><small>${ltJam(p.created_at)}</small>${A?`<div class=lt-nilai>Nilai: ${[1,2,3,4,5].map(n=>`<button aria-label="${n} bintang" onclick="ltNilai(${p.id},${n})">${n<=p.nilai?'★':'☆'}</button>`).join('')}</div>`:''}${own?`<button class=lt-hapus onclick="ltHapus(${p.id})">Hapus</button>`:''}</div></article>`}
-const ltHome=()=>ltP.slice(0,30).map(ltKartu).join('')||'<div class=lt-kosong><p>Belum ada laporan.</p><button class=b1 onclick="ltTab=\'input\';ltDraw()">Unggah laporan pertama</button></div>';
+let ltHome=()=>ltP.slice(0,30).map(ltKartu).join('')||'<div class=lt-kosong><p>Belum ada laporan.</p><button class=b1 onclick="ltTab=\'input\';ltDraw()">Unggah laporan pertama</button></div>';
 function ltInfo(){const A=me.role==='admin';return `${A?'<button class=b1 onclick="ltTugasBaru()">＋ Buat tugas</button>':''}${ltT.map(t=>{const ok=!A&&ltSudah(t.id,me.store_id),n=stores.filter(s=>ltSudah(t.id,s.id)).length;return `<div class=lt-card><b>${esc(t.judul)}</b><p>${esc(t.detail)}</p><small>${t.batas?'Batas '+t.batas.split('-').reverse().join('/'):'Tanpa batas'} · ${n}/${stores.length} toko selesai</small>${A?`<button class=lt-hapus onclick="ltTugasHapus(${t.id})">Hapus tugas</button>`:ok?'<em class=ok>✓ Sudah dikerjakan</em>':`<button class=b2 onclick="ltPilih=${t.id};ltTab='input';ltDraw()">Kerjakan</button>`}</div>`}).join('')||'<p class=lt-kosong>Belum ada tugas.</p>'}`}
 function ltInput(){const A=me.role==='admin';if(!ltT.length)return '<p class=lt-kosong>Belum ada tugas dari admin.</p>';return `<div class=lt-card><b>Laporan baru</b>${A?`<label>Toko<select id=lt-s>${stores.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>`:''}<label>Tugas<select id=lt-t>${ltT.map(t=>`<option value=${t.id} ${t.id===ltPilih?'selected':''}>${esc(t.judul)}</option>`).join('')}</select></label><label class=lt-foto><img id=lt-pv alt="" hidden><span>＋ Pilih foto</span><input id=lt-f type=file accept="image/*" hidden onchange="const f=this.files[0];if(f){const i=$('#lt-pv');i.src=URL.createObjectURL(f);i.hidden=false}"></label><label>Caption<textarea id=lt-c rows=3 maxlength=500 placeholder="Tulis keterangan…"></textarea></label><button class=b1 onclick="ltKirim(this)">Bagikan</button></div>`}
 const ltKecil=f=>new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(Error('Foto gagal diproses')),'image/jpeg',.8)};i.onerror=()=>no(Error('Format foto tidak didukung'));i.src=u});
@@ -1202,8 +1223,19 @@ ${A?`<div class=lt-nilai>Beri nilai ${[1,2,3,4,5].map(n=>`<button aria-label="${
 ltProfil=function(){const sid=String(ltS||(me.role==='admin'?stores[0]?.id:me.store_id)),mine=ltP.filter(p=>p.store_id===sid),ids=new Set(mine.map(p=>p.id)),sampul=ltU[mine[0]?.foto]?.url,done=ltT.filter(t=>ltSudah(t.id,sid)).length,bisa=me.role==='admin'||sid===String(me.store_id);
 return `<div class=pf><div class=pf-cover>${sampul?`<img src="${sampul}" alt="">`:''}</div>${ltAv(sid)}<h2>${ltNama(sid)}</h2>
 <div class=pf-toko>${stores.map(s=>`<button aria-pressed="${String(s.id)===sid}" onclick="ltS='${s.id}';ltDraw()">${esc(s.name)}</button>`).join('')}</div>
-<div class=pf-stat>${[['Unggahan',mine.length],['Tugas selesai',done+'/'+ltT.length],['Suka',ltL.filter(x=>ids.has(x.post_id)).length]].map(x=>`<span><b>${x[1]}</b>${x[0]}</span>`).join('')}</div>
+<div class=pf-stat>${[['Unggahan',mine.length],['Tugas selesai',done+'/'+ltT.length],['Komentar',ltK.filter(x=>ids.has(x.post_id)).length]].map(x=>`<span><b>${x[1]}</b>${x[0]}</span>`).join('')}</div>
 ${bisa?`<button class=b1 onclick="ltTab='input';ltDraw()">Unggah laporan</button>`:''}
 <div class=pf-tab>${[['foto','Unggahan'],['tugas','Tugas']].map(t=>`<button aria-pressed="${ltPf===t[0]}" onclick="ltPf='${t[0]}';ltDraw()">${t[1]}</button>`).join('')}</div>
-${ltPf==='foto'?`<div class=lt-grid>${mine.map(p=>`<button aria-label="${ltJudul(p.tugas_id)}" onclick="ltBuka(${p.id})"><img loading=lazy src="${ltU[p.foto]?.url||''}" alt=""><span>♥ ${ltL.filter(x=>x.post_id===p.id).length}</span></button>`).join('')}</div>${mine.length?'':'<p class=lt-kosong>Belum ada unggahan.</p>'}`:ltT.map(t=>`<div class=lt-card><b>${esc(t.judul)}</b><small>${ltSudah(t.id,sid)?'✓ Sudah dikerjakan':'Belum dikerjakan'}</small></div>`).join('')||'<p class=lt-kosong>Belum ada tugas.</p>'}</div>`};
+${ltPf==='foto'?`<div class=lt-grid>${mine.map(p=>`<button aria-label="${ltJudul(p.tugas_id)}" onclick="ltBuka(${p.id})"><img loading=lazy src="${ltU[p.foto]?.url||''}" alt="">${p.nilai?`<span>★ ${p.nilai}</span>`:''}</button>`).join('')}</div>${mine.length?'':'<p class=lt-kosong>Belum ada unggahan.</p>'}`:ltT.map(t=>`<div class=lt-card><b>${esc(t.judul)}</b><small>${ltSudah(t.id,sid)?'✓ Sudah dikerjakan':'Belum dikerjakan'}</small></div>`).join('')||'<p class=lt-kosong>Belum ada tugas.</p>'}</div>`};
+
+/* kartu minimalis */
+let ltF='';
+const ltLalu=t=>{const m=Math.max(0,(Date.now()-new Date(t))/6e4);return m<1?'baru saja':m<60?Math.floor(m)+' menit lalu':m<1440?Math.floor(m/60)+' jam lalu':m<10080?Math.floor(m/1440)+' hari lalu':ltJam(t)};
+ltStori=()=>`<div class=kr-filter>${[{id:'',name:'Semua'},...stores].map(s=>`<button aria-pressed="${String(s.id)===ltF}" onclick="ltF='${s.id}';ltDraw()">${esc(s.name)}</button>`).join('')}</div>`;
+ltHome=()=>ltP.filter(p=>!ltF||p.store_id===ltF).slice(0,30).map(ltKartu).join('')||'<div class=lt-kosong><p>Belum ada laporan.</p><button class=b1 onclick="ltTab=\'input\';ltDraw()">Unggah laporan</button></div>';
+ltKartu=function(p){const A=me.role==='admin',own=A||p.store_id===String(me.store_id),n=ltK.filter(x=>x.post_id===p.id).length;
+return `<article class=kr data-post=${p.id}><div class=kr-foto><img loading=lazy src="${ltU[p.foto]?.url||''}" alt="Foto ${ltJudul(p.tugas_id)}">${p.nilai?`<span class=kr-nilai>★ ${p.nilai.toFixed(1)}</span>`:''}${own?`<button class=kr-menu aria-label="Hapus laporan" onclick="ltHapus(${p.id})">⋯</button>`:''}</div>
+<footer>${ltAv(p.store_id)}<div><b>${ltNama(p.store_id)}${p.nilai?' <i title="Sudah dinilai">✓</i>':''}</b><small>${ltLalu(p.created_at)}</small></div><button onclick="ltKomentar(${p.id})">Komen${n?' '+n:''} →</button></footer>
+<p><b>${ltJudul(p.tugas_id)}</b>${p.caption?' · '+esc(p.caption):''}</p>
+${A?`<div class=kr-beri>Nilai ${[1,2,3,4,5].map(x=>`<button aria-label="${x} bintang" onclick="ltNilai(${p.id},${x})">${x<=p.nilai?'★':'☆'}</button>`).join('')}</div>`:''}</article>`};
 </script></body></html>
