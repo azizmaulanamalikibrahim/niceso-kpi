@@ -695,6 +695,15 @@ body[data-page=lt] nav.tb{display:none!important}
 #app .mm figure>button{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:#000a;color:#fff}
 #lt-page .mm-plus{display:grid;place-items:center;text-align:center;aspect-ratio:1;margin:0;border:1.5px dashed #96969c;border-radius:14px;cursor:pointer;font-size:12px;color:#66666d}
 </style>
+<style id="gr-style">
+#app #lt-page#lt-page .lt-pop .kr-foto.gr{height:auto;aspect-ratio:auto;border-radius:22px;background:none}
+.gr-geser{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.gr-geser::-webkit-scrollbar{display:none}
+.gr-hal{flex:0 0 100%;display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),auto);align-content:start;gap:3px;scroll-snap-align:start}
+#app #lt-page#lt-page .gr-hal button{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;padding:0;border:0;overflow:hidden;background:#ecebe8}#app #lt-page#lt-page .gr-hal img,#app #lt-page#lt-page .gr-hal video{width:100%;height:100%;object-fit:cover}.gr-hal video{pointer-events:none}.gr-hal em{position:absolute;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#000a;color:#fff}.gr-hal .fl-ik{width:70%;height:75%}
+.gr-n{position:absolute;right:10px;bottom:10px;padding:4px 11px;border-radius:99px;background:#000a;color:#fff;font-size:11px;pointer-events:none}
+.zm-isi{display:grid;place-items:center;height:68vh;border-radius:20px;overflow:hidden;background:#000}.zm-isi img,.zm-isi video{width:100%;height:100%;object-fit:contain}.zm-isi .fl-doc{background:#fff}
+.zm-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:#fff;font-size:12px}#app #lt-page#lt-page .zm-nav button{width:48px;height:44px;border:0;border-radius:14px;background:#fff;color:#1f1f21}
+</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -1267,7 +1276,7 @@ return `<article class=ig data-post=${p.id}><header>${ltAv(p.store_id)}<div><b>$
 <div class=ig-foto ondblclick="ltSuka(${p.id},true)">${ltMedia(p)}${ltIk(ltHati)}</div>
 <div class=ig-aksi><button class="${aku?'suka':''}" aria-label="Suka" aria-pressed="${aku}" onclick="ltSuka(${p.id})">${ltIk(ltHati)}<span>Suka${likes.length?' · '+likes.length:''}</span></button><button aria-label="Komentar" onclick="ltKomentar(${p.id})">${ltIk('M21 11.500a8.500 8.500 0 01-12.600 7.400L3 21l2.100-5.400A8.500 8.500 0 1121 11.500z')}<span>Komentar${kom.length?' · '+kom.length:''}</span></button>${p.nilai?`<span>${'★'.repeat(p.nilai)}</span>`:''}</div>
 <div class=ig-teks><p><b>${ltNama(p.store_id)}</b> ${esc(p.caption)}</p>${kom.length?`<button onclick="ltKomentar(${p.id})">Lihat ${kom.length} komentar</button><p><b>${akhir.store_id==='admin'?'Admin':ltNama(akhir.store_id)}</b> ${esc(akhir.teks)}</p>`:''}<small>${ltJam(p.created_at)}</small>${A?`<div class=lt-nilai>Nilai: ${[1,2,3,4,5].map(n=>`<button aria-label="${n} bintang" onclick="ltNilai(${p.id},${n})">${n<=p.nilai?'★':'☆'}</button>`).join('')}</div>`:''}</div></article>`};
-const ltSegar=id=>{const p=ltP.find(x=>x.id===id);document.querySelectorAll(`[data-post="${id}"]`).forEach(e=>e.outerHTML=ltKartu(p))};
+let ltSegar=id=>{const p=ltP.find(x=>x.id===id);document.querySelectorAll(`[data-post="${id}"]`).forEach(e=>e.outerHTML=ltKartu(p))};
 const ltSibuk=new Set;
 async function ltSuka(id,hanyaSuka){const ada=ltL.some(x=>x.post_id===id&&x.user_id===ltUid);if(ltSibuk.has(id)||(hanyaSuka&&ada))return;ltSibuk.add(id);
 const{error}=ada?await sb.from('lt_suka').delete().eq('post_id',id).eq('user_id',ltUid):await sb.from('lt_suka').insert({post_id:id});ltSibuk.delete(id);if(error)return toast('Gagal: '+error.message);
@@ -1372,4 +1381,17 @@ ltKirim=async function(b){const files=[...ltFiles];if(!files.length)return toast
 try{for(const[i,f]of files.entries()){b.textContent=`Mengunggah ${i+1}/${files.length}…`;const foto=f.type.startsWith('image/'),nama=foto?'foto.jpg':f.name.replace(/[^\w.-]+/g,'_').slice(-60),path=`${sid}/${Date.now()}${i}-${nama}`,up=await st.upload(path,foto?await ltKecil(f):f,{contentType:foto?'image/jpeg':f.type||'application/octet-stream'});if(up.error)throw up.error;paths.push(path)}
 const{error}=await sb.from('lt_post').insert({store_id:sid,tugas_id,caption,foto:paths.join('|')});if(error)throw error;toast('Laporan terkirim');ltFiles=[];ltFile=null;ltCap=ltPilih='';lt('home')}
 catch(e){if(paths.length)await st.remove(paths);toast('Gagal: '+e.message);b.disabled=false;b.textContent='Kirim laporan'}};
+
+/* grid di pop-up profil */
+function ltUkuran(n){if(n>=25)return[5,5];if(n<3)return[n,1];let c=Math.floor(Math.sqrt(n));if(Math.ceil(n/c)>Math.min(5,c+1))c++;return[c,Math.ceil(n/c)]}
+function ltGrid(){document.querySelectorAll('.lt-pop [data-post]').forEach(el=>{const p=ltP.find(x=>x.id===+el.dataset.post),a=p?.foto.split('|');if(!a||a.length<2)return;
+const[c,r]=ltUkuran(a.length),hal=Math.ceil(a.length/25),f=el.querySelector('.kr-foto');f.classList.add('gr');
+const sel=(x,i)=>`<button aria-label="Buka file ${i+1}" onclick="ltZoom(${p.id},${i})">${ltDoc(x)?ltIkon(x):ltVid(x)?`<video muted playsinline preload=metadata src="${ltUrl(x)}#t=0.1"></video><em>${ltSvg('M8 5l11 7-11 7z','isi')}</em>`:`<img loading=lazy src="${ltUrl(x)}" alt="">`}</button>`;
+f.innerHTML=`<div class=gr-geser onscroll="this.nextElementSibling&&(this.nextElementSibling.textContent=Math.round(this.scrollLeft/this.clientWidth)+1+'/${hal}')">${Array.from({length:hal},(_,h)=>`<div class=gr-hal style="--c:${c};--r:${r}">${a.slice(h*25,h*25+25).map((x,i)=>sel(x,h*25+i)).join('')}</div>`).join('')}</div>${hal>1?`<span class=gr-n>1/${hal}</span>`:''}`})}
+function ltZoom(id,i){const p=ltP.find(x=>x.id===id),a=p.foto.split('|'),d=document.createElement('dialog');d.className='lt-pop zm';
+const isi=()=>{d.innerHTML=`<button class=pop-x aria-label="Tutup">${ltSvg('M6 6l12 12M18 6L6 18')}</button><div class=zm-isi>${ltSatu(a[i],p)}</div><div class=zm-nav><button aria-label="Sebelumnya">${ltSvg('M15 5l-7 7 7 7')}</button><span>${i+1}/${a.length}</span><button aria-label="Berikutnya">${ltSvg('M9 5l7 7-7 7')}</button></div>`;
+d.querySelector('.pop-x').onclick=()=>d.close();const[s,n]=d.querySelectorAll('.zm-nav button');s.onclick=()=>{i=(i+a.length-1)%a.length;isi()};n.onclick=()=>{i=(i+1)%a.length;isi()}};
+isi();d.onclose=()=>d.remove();document.getElementById('lt-page').append(d);d.showModal()}
+const ltBuka0=ltBuka;ltBuka=id=>{ltBuka0(id);ltGrid()};
+const ltSegar0=ltSegar;ltSegar=id=>{ltSegar0(id);ltGrid()};
 </script></body></html>
