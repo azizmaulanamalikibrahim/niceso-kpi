@@ -580,28 +580,35 @@ body[data-page=lt] nav.tb{display:none!important}
 .shd .ig{margin-bottom:10px}
 @media(prefers-reduced-motion:reduce){.ig-foto.pop>svg{animation:none}}
 </style>
-<style id="lt-cine">
-#app #lt-page#lt-page,.lt-dlg{--bg:#09090b;--c:#141417;--tx:#f4f4f5;--mu:#9d9da6;--bd:#ffffff17;--soft:#d81f2a33;color:var(--tx);color-scheme:dark}
-#app #lt-page#lt-page{background:radial-gradient(120% 45% at 50% 0,#3d0a0f,transparent),#09090b}
-#app #lt-page#lt-page .lt-top{background:#09090bcc;color:#fff;border-bottom:1px solid var(--bd);padding-inline:18px}
-#app #lt-page#lt-page .lt-top b{font-size:19px;font-weight:500;letter-spacing:.02em}#app #lt-page#lt-page .lt-top small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#e5666d}
-#app #lt-page#lt-page .lt-top button{color:#fff;border-color:var(--bd);background:#ffffff0d}
-#app #lt-page#lt-page main{padding:16px 14px 28px}#app #lt-page#lt-page .lt{gap:16px}
-.lt-hari{max-width:480px;margin:0 auto 8px;padding:2px 4px}.lt-hari small{display:block;font-size:10px;letter-spacing:.2em;color:var(--mu)}.lt-hari b{font-size:26px;font-weight:300}.lt-hari u{display:block;height:2px;background:var(--bd);margin-top:8px}.lt-hari i{display:block;height:100%;background:#e0252f}
-#lt-page .lt-stori{border:0;margin-bottom:10px;padding:10px 2px}
-#lt-page .lt-card,#lt-page .ig,.lt-dlg .ig{background:var(--c);border:1px solid var(--bd);border-radius:24px;overflow:hidden;box-shadow:0 18px 40px #0008}
-#lt-page .lt-card{padding:20px;gap:12px}#lt-page .lt-card>b{font-size:16px;font-weight:600}
-.ig header{padding:12px}.ig-foto img{object-fit:contain;background:#000}.ig header b{font-size:14px}
-.ig-aksi{gap:8px;padding:12px 14px 6px}.ig-aksi button{display:flex;gap:7px;width:auto;height:42px;padding:0 14px;border-radius:99px;background:#ffffff0d;font-size:12px;font-weight:600}.ig-aksi svg{width:20px;height:20px}
-.ig-teks{padding:4px 16px 18px;line-height:1.6}
-#app #lt-page input,#app #lt-page select,#app #lt-page textarea,.lt-dlg input,.lt-dlg textarea{width:100%;min-height:48px;margin-top:6px;padding:12px 14px;border-radius:14px;border:1px solid var(--bd);background:#0c0c0e;color:#fff;font-size:15px}
-#app #lt-page .b1,.lt-dlg .b1{min-height:50px;border:0;border-radius:14px;background:linear-gradient(120deg,#e0252f,#8f0f17);color:#fff;font-weight:600;letter-spacing:.04em}
-#app #lt-page .b2,.lt-dlg .b2{min-height:44px;border-radius:14px;border:1px solid var(--bd);background:transparent;color:#fff}
-.lt-foto{aspect-ratio:4/5;border-color:#ffffff40;background:#0c0c0e;font-size:14px}#lt-page .lt-foto img{object-fit:contain;background:#000}
-.lt-grid{gap:6px}.lt-grid button{border-radius:12px;overflow:hidden}
-#app #lt-page .lt-bar{margin:0 12px calc(10px + env(safe-area-inset-bottom,0px));padding:8px 4px;border:1px solid var(--bd);border-radius:24px;background:#17171b;align-items:center}
-#app #lt-page .lt-bar button{min-height:50px;align-content:center;color:#8d8d96}#app #lt-page .lt-bar [aria-pressed=true]{color:#fff;background:#ffffff12;border-radius:16px}
-#app #lt-page .lt-bar .t-input svg{margin:0;width:20px;height:20px;padding:5px;border-radius:10px;box-shadow:none}
+<style id="lt-tp">
+#app #lt-page#lt-page,.lt-dlg{--bg:#f7f6f5;--c:#fff;--tx:#141416;--mu:#8a8a93;--bd:#ececee;color:var(--tx);color-scheme:light}
+#app #lt-page#lt-page{background:#fbfaf9}
+#app #lt-page#lt-page .lt-top{background:#fbfaf9;color:#141416;border:0;padding-inline:20px}#app #lt-page#lt-page .lt-top b{font-size:13px;font-weight:600}#app #lt-page#lt-page .lt-top small{display:block;font-size:11px;letter-spacing:0;text-transform:none;color:#8a8a93}
+#app #lt-page#lt-page .lt-top button{color:#141416;background:#f1f0ef;border:0}
+#app #lt-page#lt-page main{padding:4px 18px 30px}#app #lt-page#lt-page .lt{gap:18px}
+.lt-judul{max-width:480px;margin:0 auto 16px}.lt-judul h2{font-size:30px;font-weight:500;letter-spacing:-.02em}.lt-judul p{font-size:12px;color:var(--mu)}
+#lt-page .ig,.lt-dlg .ig{position:relative;border:0;border-radius:28px;overflow:hidden;background:#141416;color:#fff;box-shadow:0 16px 34px #0002}
+#lt-page .ig-foto img,.lt-dlg .ig-foto img{aspect-ratio:4/5;object-fit:cover;width:100%}.lt-dlg .ig-foto img{object-fit:contain}
+.ig-foto:after{content:'';position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#000d);pointer-events:none}.ig-foto>svg{z-index:2}
+#app .ig-tag,.ig-tag{position:absolute;top:16px;left:16px;max-width:70%;padding:7px 12px;border-radius:99px;background:#0007;font-size:11px;font-weight:600;color:#fff}
+.ig-menu{position:absolute;top:10px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:#0007;color:#fff;font-size:20px}
+.ig .ig-aksi{position:absolute;right:8px;bottom:92px;display:grid;gap:6px;padding:0}.ig .ig-aksi button{display:grid;justify-items:center;gap:2px;width:48px;height:auto;padding:6px 0;background:none;color:#fff;border-radius:14px}.ig .ig-aksi svg{width:25px;height:25px}.ig .ig-aksi b{font-size:11px;font-weight:600}.ig .ig-aksi .suka{color:#ff3b47}
+.ig-info{position:absolute;left:18px;right:64px;bottom:16px;color:#fff;overflow-wrap:anywhere}.ig-siapa{display:flex;gap:10px;align-items:center}.ig-siapa b{display:block;font-size:15px}#lt-page .ig-info small,.lt-dlg .ig-info small{display:block;color:#fffa}.ig-info p{font-size:12px;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.lt-dlg .ig-info p{display:block;max-height:80px;overflow:auto}
+.ig:has(.lt-nilai) .ig-aksi{bottom:136px}.ig:has(.lt-nilai) .ig-info{bottom:60px}.ig>.lt-nilai{position:relative;background:#fff;color:#141416;padding:6px 16px;font-size:12px}
+#app #lt-page .lt-card,.lt-dlg .lt-card{background:#fff;border:0;border-radius:24px;padding:20px;box-shadow:0 8px 26px #0000000f}
+#app #lt-page input,#app #lt-page select,#app #lt-page textarea,.lt-dlg input,.lt-dlg textarea{width:100%;min-height:48px;margin-top:6px;padding:12px 16px;border:0;border-radius:16px;background:#f3f2f1;color:#141416;font-size:15px}
+#app #lt-page .b1,.lt-dlg .b1{min-height:48px;border:0;border-radius:99px;background:#e0252f;color:#fff;font-weight:600}
+#app #lt-page .b2,.lt-dlg .b2{min-height:44px;border:0;border-radius:99px;background:#f1f0ef;color:#141416}
+.lt-foto{aspect-ratio:4/5;border-radius:24px;background:#f3f2f1;border-color:#d5d3d1}
+.pf{text-align:center;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.pf-cover{height:170px;margin:-4px -18px 0;background:linear-gradient(130deg,#141416,#8f0f17);overflow:hidden}.pf-cover img{width:100%;height:100%;object-fit:cover}
+.pf>.lt-av{width:88px;height:88px;font-size:18px;margin:-58px auto 0;position:relative;border:4px solid #fbfaf9;box-shadow:none}.pf h2{font-size:22px;font-weight:600}
+.pf-toko{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.pf-toko button{min-height:34px;padding:0 12px;border:0;border-radius:99px;background:#f1f0ef;color:#55555c;font-size:11px}.pf-toko [aria-pressed=true]{background:#141416;color:#fff}
+.pf-stat{display:grid;grid-template-columns:repeat(3,1fr);font-size:11px;color:var(--mu)}.pf-stat span+span{border-left:1px solid var(--bd)}.pf-stat b{display:block;font-size:18px;font-weight:600;color:var(--tx)}
+.pf-tab{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--bd)}.pf-tab button{height:44px;border:0;background:none;color:var(--mu);font-size:13px}.pf-tab [aria-pressed=true]{color:var(--tx);font-weight:600;box-shadow:inset 0 -2px var(--tx)}
+.pf .lt-grid{grid-template-columns:1fr 1fr;gap:10px}.pf .lt-grid button{position:relative;aspect-ratio:4/5;border-radius:20px}.pf .lt-grid span{position:absolute;left:12px;bottom:10px;color:#fff;font-size:12px;font-weight:600;text-shadow:0 1px 4px #000}
+#app #lt-page#lt-page .lt-bar{margin:0;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));border:0;border-radius:28px 28px 0 0;background:#fff;box-shadow:0 -8px 30px #00000012;align-items:end}
+#app #lt-page#lt-page .lt-bar button{min-height:48px;align-content:center;color:#9a9aa2;background:none}#app #lt-page#lt-page .lt-bar [aria-pressed=true]{color:#e0252f;font-weight:700}
+#app #lt-page#lt-page .lt-bar .t-input{position:relative}#app #lt-page#lt-page .lt-bar .t-input svg{width:26px;height:26px;padding:15px;margin-top:-36px;border-radius:50%;background:#e0252f;color:#fff;border:6px solid #fbfaf9;box-sizing:content-box;box-shadow:0 8px 20px #e0252f55}#app #lt-page#lt-page .lt-bar .t-input span{display:none}
 </style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
@@ -1182,4 +1189,21 @@ const isi=()=>{d.querySelector('.ig-list').innerHTML=ltK.filter(x=>x.post_id===i
 d.querySelector('[data-x]').onclick=()=>d.close();
 ok.onclick=async()=>{const teks=inp.value.trim();if(!teks)return;ok.disabled=true;const{data,error}=await sb.from('lt_komentar').insert({post_id:id,teks,store_id:me.role==='admin'?'admin':String(me.store_id)}).select().single();ok.disabled=false;if(error)return toast('Gagal: '+error.message);ltK.push(data);inp.value='';isi();ltSegar(id)}}
 ltStori=()=>{const hari=new Date().toDateString();const n=stores.filter(s=>ltP.some(p=>p.store_id===String(s.id)&&new Date(p.created_at).toDateString()===hari)).length;return `<div class=lt-hari><small>LAPORAN HARI INI</small><b>${n} dari ${stores.length} toko</b><u><i style="width:${stores.length?n/stores.length*100:0}%"></i></u></div><div class=lt-stori>${stores.map(s=>{const baru=ltP.some(p=>p.store_id===String(s.id)&&new Date(p.created_at).toDateString()===hari);return `<button class="${baru?'baru':''}" onclick="ltS='${s.id}';ltTab='profil';ltDraw()"><i>${ltAv(s.id)}</i><small>${ltNama(s.id)}</small></button>`}).join('')}</div>`};
+
+/* template baru */
+let ltPf='foto';
+ltStori=()=>{const h=new Date().toDateString(),n=stores.filter(s=>ltP.some(p=>p.store_id===String(s.id)&&new Date(p.created_at).toDateString()===h)).length;return `<div class=lt-judul><h2>Temukan</h2><p>${n} dari ${stores.length} toko sudah lapor hari ini</p></div>`};
+ltKartu=function(p){const A=me.role==='admin',own=A||p.store_id===String(me.store_id),likes=ltL.filter(x=>x.post_id===p.id),aku=likes.some(x=>x.user_id===ltUid),kom=ltK.filter(x=>x.post_id===p.id);
+return `<article class=ig data-post=${p.id}><div class=ig-foto ondblclick="ltSuka(${p.id},true)"><img loading=lazy src="${ltU[p.foto]?.url||''}" alt="Foto ${ltJudul(p.tugas_id)}">${ltIk(ltHati)}</div>
+${own?`<button class=ig-menu aria-label="Hapus laporan" onclick="ltHapus(${p.id})">⋯</button>`:''}<span class=ig-tag>${ltJudul(p.tugas_id)}${p.nilai?' · ★ '+p.nilai:''}</span>
+<div class=ig-aksi><button class="${aku?'suka':''}" aria-label="Suka" aria-pressed="${aku}" onclick="ltSuka(${p.id})">${ltIk(ltHati)}<b>${likes.length}</b></button><button aria-label="Komentar" onclick="ltKomentar(${p.id})">${ltIk('M21 11.500a8.500 8.500 0 01-12.600 7.400L3 21l2.100-5.400A8.500 8.500 0 1121 11.500z')}<b>${kom.length}</b></button></div>
+<div class=ig-info><div class=ig-siapa>${ltAv(p.store_id)}<div><b>${ltNama(p.store_id)}</b><small>${ltJam(p.created_at)}</small></div></div><p>${esc(p.caption)}</p></div>
+${A?`<div class=lt-nilai>Beri nilai ${[1,2,3,4,5].map(n=>`<button aria-label="${n} bintang" onclick="ltNilai(${p.id},${n})">${n<=p.nilai?'★':'☆'}</button>`).join('')}</div>`:''}</article>`};
+ltProfil=function(){const sid=String(ltS||(me.role==='admin'?stores[0]?.id:me.store_id)),mine=ltP.filter(p=>p.store_id===sid),ids=new Set(mine.map(p=>p.id)),sampul=ltU[mine[0]?.foto]?.url,done=ltT.filter(t=>ltSudah(t.id,sid)).length,bisa=me.role==='admin'||sid===String(me.store_id);
+return `<div class=pf><div class=pf-cover>${sampul?`<img src="${sampul}" alt="">`:''}</div>${ltAv(sid)}<h2>${ltNama(sid)}</h2>
+<div class=pf-toko>${stores.map(s=>`<button aria-pressed="${String(s.id)===sid}" onclick="ltS='${s.id}';ltDraw()">${esc(s.name)}</button>`).join('')}</div>
+<div class=pf-stat>${[['Unggahan',mine.length],['Tugas selesai',done+'/'+ltT.length],['Suka',ltL.filter(x=>ids.has(x.post_id)).length]].map(x=>`<span><b>${x[1]}</b>${x[0]}</span>`).join('')}</div>
+${bisa?`<button class=b1 onclick="ltTab='input';ltDraw()">Unggah laporan</button>`:''}
+<div class=pf-tab>${[['foto','Unggahan'],['tugas','Tugas']].map(t=>`<button aria-pressed="${ltPf===t[0]}" onclick="ltPf='${t[0]}';ltDraw()">${t[1]}</button>`).join('')}</div>
+${ltPf==='foto'?`<div class=lt-grid>${mine.map(p=>`<button aria-label="${ltJudul(p.tugas_id)}" onclick="ltBuka(${p.id})"><img loading=lazy src="${ltU[p.foto]?.url||''}" alt=""><span>♥ ${ltL.filter(x=>x.post_id===p.id).length}</span></button>`).join('')}</div>${mine.length?'':'<p class=lt-kosong>Belum ada unggahan.</p>'}`:ltT.map(t=>`<div class=lt-card><b>${esc(t.judul)}</b><small>${ltSudah(t.id,sid)?'✓ Sudah dikerjakan':'Belum dikerjakan'}</small></div>`).join('')||'<p class=lt-kosong>Belum ada tugas.</p>'}</div>`};
 </script></body></html>
