@@ -61,10 +61,11 @@ jobs:
           public class MainActivity extends Activity {
             private ValueCallback<Uri[]> pilih;
             private byte[] data;
+            private WebView w;
 
             @Override protected void onCreate(Bundle b) {
               super.onCreate(b);
-              WebView w = new WebView(this);
+              w = new WebView(this);
               w.getSettings().setJavaScriptEnabled(true);
               w.getSettings().setDomStorageEnabled(true);
               w.addJavascriptInterface(new Jembatan(), "Android");
@@ -94,6 +95,8 @@ jobs:
             private void pesan(String t) { Toast.makeText(this, t, Toast.LENGTH_LONG).show(); }
 
             class Jembatan {
+              @JavascriptInterface public void keluar() { runOnUiThread(() -> finish()); }
+
               @JavascriptInterface public void saveFile(final String nama, final String isi) {
                 runOnUiThread(() -> {
                   data = Base64.decode(isi, Base64.DEFAULT);
@@ -104,6 +107,15 @@ jobs:
                   try { startActivityForResult(i, 2); } catch (Exception e) { pesan("Tidak bisa menyimpan file"); }
                 });
               }
+            }
+
+            @Override public void onBackPressed() {
+              w.evaluateJavascript("window.tombolKembali ? window.tombolKembali() : false", v -> {
+                if (!"true".equals(v)) new android.app.AlertDialog.Builder(this)
+                  .setMessage("Yakin ingin menutup aplikasi?")
+                  .setNegativeButton("Batal", null)
+                  .setPositiveButton("Keluar", (x, y) -> finish()).show();
+              });
             }
 
             @Override protected void onActivityResult(int kode, int hasil, Intent d) {
