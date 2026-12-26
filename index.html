@@ -677,6 +677,15 @@ body[data-page=lt] nav.tb{display:none!important}
 .pk{display:flex;align-items:center;gap:12px;padding:18px;border-radius:24px;background:#fff;color:#1f1f21}.pk strong{width:22px;font-size:24px;font-weight:700}.pk>div{flex:1;min-width:0}.pk b{display:block;font-size:14px}.pk small{display:block;font-size:11px;opacity:.7}.pk>span{font-weight:700;white-space:nowrap}
 .pk1{background:linear-gradient(135deg,#f8e7a1,#d4af37 55%,#f3d873);color:#3b2d00;box-shadow:0 14px 30px #d4af3755}.pk2{background:linear-gradient(135deg,#f4f5f7,#b9bec7 55%,#e3e6ea);color:#23272e;box-shadow:0 12px 26px #9aa0aa44}.pk3{background:linear-gradient(135deg,#efc7a3,#b87333 60%,#d99a66);color:#2f1704;box-shadow:0 12px 26px #b8733344}
 </style>
+<style id="lt-pop2">
+#app #lt-page#lt-page dialog.lt-pop{position:fixed;inset:0;margin:auto;height:fit-content;max-height:92vh;animation:pantul .55s cubic-bezier(.34,1.4,.64,1)}
+#app #lt-page#lt-page .lt-pop .kr-foto{aspect-ratio:auto;height:min(52vh,430px)}
+@keyframes pantul{0%{opacity:0;transform:scale(.6)}55%{opacity:1;transform:scale(1.05)}75%{transform:scale(.97)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#app #lt-page#lt-page dialog.lt-pop{animation:none}}
+#app #lt-page#lt-page .pk.pk1{background:linear-gradient(135deg,#34343a,#0b0b0d 60%,#232328);color:#fff;border:1px solid #d4af37;box-shadow:0 16px 32px #0005}#app #lt-page#lt-page .pk1 strong,#app #lt-page#lt-page .pk1>span{color:#f0d27a}#app #lt-page#lt-page .pk1 small{color:#c9c9d0;opacity:1}#app #lt-page#lt-page .pk1 .lt-av{background:#f0d27a;color:#141416}
+#app #lt-page#lt-page .pk.pk2{background:linear-gradient(135deg,#f9e9a8,#d4af37 60%,#ecca5c);color:#2b1f00;box-shadow:0 14px 30px #d4af3755}#app #lt-page#lt-page .pk2 small{color:#4a3800;opacity:1}#app #lt-page#lt-page .pk2 .lt-av{background:#2b1f00;color:#f9e9a8}
+#app #lt-page#lt-page .pk.pk3{background:linear-gradient(135deg,#f6f7f9,#bcc1c9 60%,#dfe2e7);color:#1d2430;box-shadow:0 12px 26px #9aa0aa55}#app #lt-page#lt-page .pk3 small{color:#3d4757;opacity:1}#app #lt-page#lt-page .pk3 .lt-av{background:#1d2430;color:#fff}
+</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -1322,7 +1331,8 @@ try{const nama=doc?f.name.replace(/[^\w.-]+/g,'_').slice(-60):'foto.jpg',path=`$
 /* profil, pop-up, peringkat */
 const ltSvg=(d,c='')=>`<svg class="mi ${c}" viewBox="0 0 24 24" aria-hidden=true><path d="${d}"/></svg>`;
 const ICK=ltSvg('M5 12.500l4.500 4.500L19 7.500'),ltSt=on=>ltSvg('M12 4l2.400 5 5.500.700-4 3.800 1 5.500-4.900-2.700L7.100 19l1-5.500-4-3.800 5.500-.700z',on?'isi':'');
-ltBuka=function(id){const d=ltDlg(`<button class=pop-x aria-label="Tutup">${ltSvg('M6 6l12 12M18 6L6 18')}</button>${ltKartu(ltP.find(p=>p.id===id))}`);d.className='lt-pop';document.getElementById('lt-page').append(d);d.querySelector('.pop-x').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}};
+ltBuka=function(id){const d=document.createElement('dialog');d.className='lt-pop';d.innerHTML=`<button class=pop-x aria-label="Tutup">${ltSvg('M6 6l12 12M18 6L6 18')}</button>${ltKartu(ltP.find(p=>p.id===id))}`;
+document.getElementById('lt-page').append(d);d.querySelector('.pop-x').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();d.showModal()};
 ltProfil=function(){const sid=String(ltS||(me.role==='admin'?stores[0]?.id:me.store_id)),mine=ltP.filter(p=>p.store_id===sid),ids=new Set(mine.map(p=>p.id)),done=ltT.filter(t=>ltSudah(t.id,sid)).length,bisa=me.role==='admin'||sid===String(me.store_id);
 const tugas=ltT.map(t=>{const x=mine.find(p=>p.tugas_id===t.id);return `<${x?`button onclick="ltBuka(${x.id})"`:'div'} class="pt ${x?'ya':''}"><i>${x?ICK:''}</i><span><b>${esc(t.judul)}</b><small>${x?'Dikirim '+ltJam(x.created_at):t.batas?'Batas '+t.batas.split('-').reverse().join('/'):'Belum dikerjakan'}</small></span>${x?ltSvg('M9 5l7 7-7 7'):'<em>Belum</em>'}</${x?'button':'div'}>`}).join('');
 return `<div class=pf>${ltAv(sid)}<h2>${ltNama(sid)}</h2>
