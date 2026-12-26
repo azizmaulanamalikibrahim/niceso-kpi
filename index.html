@@ -710,6 +710,7 @@ body[data-page=lt] nav.tb{display:none!important}
 #app .lx-form .login-note{margin-top:20px;text-align:center;font-size:11px;color:#96969e}
 @media(min-width:600px){#app .lx{justify-content:center;align-items:center}#app .lx-brand{flex:0 0 auto;min-height:0;background:none;align-items:center}#app .lx-form{border-radius:32px}}
 </style>
+<style id="tab-toko">body.tk .nb button span{font-size:10px;white-space:nowrap;letter-spacing:-.01em}body.tk .nb button{min-width:0;padding-inline:0}</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -1080,11 +1081,12 @@ return `<article class="sales-store"><div class="hd"><b>${esc(x.s.name)}</b><spa
 <div class="sales-store-month"><small>${label}</small><b>${rp(o)}</b><small>${tgl(ym+'-01')} – ${tgl(batas)}</small></div>
 ${p==null?'':`<div class="pg"><i style="width:${Math.min(100,Math.max(0,p*100))}%"></i></div>`}</article>`}).join('')||'<p class="mu">Belum ada toko.</p>'}</div></section>`}
 /* tab bar berlekuk */
-function barNav(){const A=me.role==='admin',it=A?NAV.map(n=>n[0]):['dash','in','rekap'],nama={datakpi:'Data KPI',dash:'Dashboard',in:'Input',kpi:'KPI',tgt:'Target',kelola:'Akun',rekap:'Rekap KPI',imp:'Impor Ekspor'};
+function ikTab(v){if(v==='shr')return ik('turun');if(v==='lt')return ik('rekap').replace(/(<svg[^>]*>)[\s\S]*(<\/svg>)/,'$1<path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="3.5"/>$2');return ik(v)}
+function barNav(){const A=me.role==='admin',it=A?NAV.map(n=>n[0]):['dash','rekap','in','shr','lt'],nama={shr:'Shrinkage',lt:'Laporan Toko',datakpi:'Data KPI',dash:'Dashboard',in:'Input',kpi:'KPI',tgt:'Target',kelola:'Akun',rekap:'Rekap KPI',imp:'Impor Ekspor'};
 let n=$('.nb');if(!n||n.dataset.k!==it.join()){n?.remove();n=document.createElement('nav');n.className='nb';n.dataset.k=it.join();n.setAttribute('aria-label','Menu utama');
-n.innerHTML=`<div class=trk><div class=mv><svg width="100" height="40" viewBox="0 0 100 40"><path d="M6.63 0A12 12 0 0 1 18.2 8.8A33 33 0 0 0 81.8 8.8A12 12 0 0 1 93.37 0Z"/></svg><i></i></div></div>`+it.map(v=>`<button data-v="${v}" onclick="go('${v}')">${ik(v==='in'?'in':v)}<span>${nama[v]}</span></button>`).join('');document.body.append(n)}
+n.innerHTML=`<div class=trk><div class=mv><svg width="100" height="40" viewBox="0 0 100 40"><path d="M6.63 0A12 12 0 0 1 18.2 8.8A33 33 0 0 0 81.8 8.8A12 12 0 0 1 93.37 0Z"/></svg><i></i></div></div>`+it.map(v=>`<button data-v="${v}" onclick="go('${v}')">${ikTab(v)}<span>${nama[v]}</span></button>`).join('');document.body.append(n)}
 const i=it.indexOf(view),mv=n.querySelector('.mv');n.style.setProperty('--n',it.length);mv.hidden=i<0;
-if(i>=0){mv.style.transform=`translateX(${i*100}%)`;const o=mv.querySelector('i');if(o.dataset.v!==view){o.dataset.v=view;o.innerHTML=ik(view)}}
+if(i>=0){mv.style.transform=`translateX(${i*100}%)`;const o=mv.querySelector('i');if(o.dataset.v!==view){o.dataset.v=view;o.innerHTML=ikTab(view)}}
 n.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===view;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
 const shell1=shell;shell=function(t,b){shell1(t,b);barNav();document.body.dataset.page=view;document.body.dataset.role=me.role;
 const main=$('#app main'),info={kelola:['','Manajemen akun','Kelola data toko dan akses login pengguna.'],imp:['','Impor & ekspor','Pindahkan data penjualan dari dan ke Excel.'],in:['Laporan toko','Input harian','Masukkan omzet, transaksi, dan item terjual. ATV dan UPT dihitung otomatis.'],datakpi:['Administrasi','Data KPI','Pilih toko dan bulan untuk melihat atau memperbarui laporan harian.'],tgt:['Perencanaan','Target bulanan','Atur target omzet, ATV, dan UPT per toko untuk periode terpilih.'],rekap:['Laporan performa','Rekap KPI','Pantau ringkasan omzet, transaksi, item, dan tren penjualan bulanan maupun tahunan.']}[view];
@@ -1230,7 +1232,7 @@ for(const[i,r]of raw.entries()){let day=r.Tanggal;if(typeof day==='number')day=n
 if(!/^\d{4}-\d\d-\d\d$/.test(day)||isNaN(Date.parse(day))||!st||!(n>=0)||(me.role!=='admin'&&String(st.id)!==String(me.store_id)))throw Error(`Baris ${i+2} tidak valid (tanggal, toko, atau nilai)`);rows.push({store_id:st.id,day,nilai:n,ket:String(r.Keterangan).trim()})}
 if(!rows.length)throw Error('File kosong');const days=rows.map(r=>r.day).sort(),key=r=>[r.store_id,r.day,+r.nilai,r.ket].join('|'),ada=new Set((await shAll('shrinkage','id,store_id,day,nilai,ket',days[0],days.at(-1),me.role==='admin'?'':me.store_id)).map(key)),baru=rows.filter(r=>!ada.has(key(r)));
 if(!await yakin(`Simpan ${baru.length} baris? ${rows.length-baru.length} baris yang sudah ada dilewati.`))return;if(baru.length){const{error}=await sb.from('shrinkage').insert(baru);if(error)throw error}d.close();toast(baru.length+' baris diimpor');shr()}catch(x){toast('Gagal impor: '+x.message)}finally{e.target.value=''}}}
-const shell2=shell;shell=function(t,b){shell2(t,b);const side=$('#sd'),a=document.createElement('a');a.className=view==='shr'?'on':'';a.setAttribute('onclick',"go('shr')");a.innerHTML=ik('turun')+'Shrinkage &lt;0,3%';const s=side.querySelector('p.sec');s?s.before(a):side.append(a)};
+const shell2=shell;shell=function(t,b){shell2(t,b);if(me.role!=='admin')return;const side=$('#sd'),a=document.createElement('a');a.className=view==='shr'?'on':'';a.setAttribute('onclick',"go('shr')");a.innerHTML=ik('turun')+'Shrinkage &lt;0,3%';const s=side.querySelector('p.sec');s?s.before(a):side.append(a)};
 
 /* laporan toko */
 let ltTab='home',ltT=[],ltP=[],ltU={},ltS='',ltPilih='';
@@ -1270,7 +1272,7 @@ async function ltNilai(id,n){const{error}=await sb.from('lt_post').update({nilai
 async function ltHapus(id){const p=ltP.find(x=>x.id===id);if(!await yakin('Hapus laporan ini?'))return;const{error}=await sb.from('lt_post').delete().eq('id',id);if(error)return toast('Gagal: '+error.message);await sb.storage.from('laporan').remove(p.foto.split('|'));ltTutup();lt()}
 function ltTugasBaru(){const d=ltDlg('<h3>Tugas baru</h3><label>Judul<input name=j maxlength=80></label><label>Detail<textarea name=d rows=3 maxlength=500></textarea></label><label>Batas waktu<input name=b type=date></label><div class=sh-act><button class=b2 data-x>Batal</button><button class=b1 data-ok>Simpan</button></div>'),v=n=>d.querySelector(`[name=${n}]`).value.trim();d.querySelector('[data-x]').onclick=()=>d.close();d.querySelector('[data-ok]').onclick=async()=>{if(!v('j'))return toast('Isi judul');const{error}=await sb.from('lt_tugas').insert({judul:v('j'),detail:v('d'),batas:v('b')||null});if(error)return toast('Gagal: '+error.message);d.close();lt()}}
 async function ltTugasHapus(id){if(!await yakin('Hapus tugas beserta semua laporannya?'))return;const foto=ltP.filter(p=>p.tugas_id===id).flatMap(p=>p.foto.split('|'));const{error}=await sb.from('lt_tugas').delete().eq('id',id);if(error)return toast('Gagal: '+error.message);if(foto.length)await sb.storage.from('laporan').remove(foto);lt()}
-const shell3=shell;shell=function(t,b){document.getElementById('lt-page')?.remove();shell3(t,b);const side=$('#sd'),a=document.createElement('a');a.className=view==='lt'?'on':'';a.setAttribute('onclick',"go('lt')");a.innerHTML=ik('rekap')+'Laporan Toko';const s=side.querySelector('p.sec');s?s.before(a):side.append(a)};
+const shell3=shell;shell=function(t,b){document.getElementById('lt-page')?.remove();shell3(t,b);if(me.role!=='admin')return;const side=$('#sd'),a=document.createElement('a');a.className=view==='lt'?'on':'';a.setAttribute('onclick',"go('lt')");a.innerHTML=ik('rekap')+'Laporan Toko';const s=side.querySelector('p.sec');s?s.before(a):side.append(a)};
 
 /* beranda sosial */
 let ltL=[],ltK=[],ltUid='';
