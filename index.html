@@ -704,6 +704,15 @@ body[data-page=lt] nav.tb{display:none!important}
 .zm-isi{display:grid;place-items:center;height:68vh;border-radius:20px;overflow:hidden;background:#000}.zm-isi img,.zm-isi video{width:100%;height:100%;object-fit:contain}.zm-isi .fl-doc{background:#fff}
 .zm-nav{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:#fff;font-size:12px}#app #lt-page#lt-page .zm-nav button{width:48px;height:44px;border:0;border-radius:14px;background:#fff;color:#1f1f21}
 </style>
+<style id="lt-v13">
+.mm{max-height:none;overflow:visible}
+#app #lt-page#lt-page .mm figure>button{box-sizing:border-box;width:28px;height:28px;min-width:28px;min-height:28px;max-height:28px;padding:0;top:6px;right:6px;border-radius:50%;line-height:0;font-size:14px}
+#app #lt-page#lt-page .mm-plus{display:flex;justify-content:center;aspect-ratio:auto;height:50px}
+#app #lt-page#lt-page .kr-foto .sl-n{top:19px;right:14px;line-height:18px}#app #lt-page#lt-page .kr-foto .kr-nilai{right:auto;left:50%;transform:translateX(-50%);white-space:nowrap}
+.up{margin:auto;width:min(80vw,300px);padding:30px 24px;border:0;border-radius:30px;background:#fff;color:#1f1f21;text-align:center}.up::backdrop{background:#0b0b0ccc;backdrop-filter:blur(6px)}
+.up-ring{position:relative;display:grid;place-items:center;width:96px;height:96px;margin:0 auto 16px}.up-ring:before{content:'';position:absolute;inset:0;border-radius:50%;border:5px solid #ecebe8;border-top-color:#1f1f21;animation:putar .9s linear infinite}.up-ring b{font-size:20px}@keyframes putar{to{transform:rotate(360deg)}}
+.up h3{font-size:16px}.up p{font-size:12px;color:#77777e}.up u{display:block;height:6px;margin:14px 0 10px;border-radius:9px;background:#ecebe8;overflow:hidden}.up i{display:block;width:0;height:100%;background:#1f1f21;transition:width .3s}.up small{font-size:11px;color:#96969c}
+</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -1235,12 +1244,12 @@ const ltJam=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',h
 const ltJudul=id=>esc(ltT.find(t=>t.id===id)?.judul||'Tugas');
 const ltSudah=(t,s)=>ltP.some(p=>p.tugas_id===t&&p.store_id===String(s));
 let ltBalik='dash';
-async function lt(tab){if(view!=='lt')ltBalik=view||'dash';view='lt';if(tab)ltTab=tab;if(!ltT.length&&!ltP.length)ltDraw('<p class=lt-kosong>Memuat…</p>');
+async function lt(tab){const lama=JSON.stringify(ltT);if(view!=='lt')ltBalik=view||'dash';view='lt';if(tab)ltTab=tab;if(!ltT.length&&!ltP.length)ltDraw('<p class=lt-kosong>Memuat…</p>');
 const[t,p]=await Promise.all([sb.from('lt_tugas').select('*').order('created_at',{ascending:false}),sb.from('lt_post').select('*').order('created_at',{ascending:false}).limit(1000)]);
 if(view!=='lt')return;if(t.error||p.error)return ltDraw(`<div class=lt-card><b>Belum bisa dimuat</b><p>Pastikan laporan_toko.sql sudah dijalankan. ${esc((t.error||p.error).message)}</p><button class=b2 onclick="lt()">Coba lagi</button></div>`);
 ltT=t.data;ltP=p.data;await ltSosial();const baru=ltP.flatMap(x=>x.foto.split('|')).filter(f=>!ltU[f]||ltU[f].exp<Date.now());
 for(let i=0;i<baru.length;i+=100){const{data}=await sb.storage.from('laporan').createSignedUrls(baru.slice(i,i+100),3600);(data||[]).forEach(x=>{if(x.signedUrl)ltU[x.path]={url:x.signedUrl,exp:Date.now()+3e6}})}
-if(view==='lt'&&!(ltTab==='input'&&ltFile))ltDraw()}
+if(view==='lt'&&!(ltTab==='input'&&$('#fl-wadah')&&JSON.stringify(ltT)===lama))ltDraw()}
 function ltKembali(){ltTutup();$('#lt-page')?.remove();go(ltBalik)}
 function ltDraw(isi){const tabs=[['home','Beranda','M3 11l9-8 9 8v10h-6v-6H9v6H3z'],['info','Info','M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7v.5'],['input','Input','M4 4h16v16H4zM12 8v8M8 12h8'],['rating','Peringkat','M12 3l3 6 6 1-4.500 4 1 6-5.500-3-5.500 3 1-6L3 10l6-1z'],['profil','Profil','M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-8 15-8 16 0']];
 let el=document.getElementById('lt-page');const lama=el?.dataset.tab,top=el?el.querySelector('main').scrollTop:0;
@@ -1341,8 +1350,8 @@ function ltPilihFile(f){if(f&&!f.type.startsWith('image/')&&!ltDoc(f.name))retur
 ltFile=f||null;ltPrev='';if(f&&!ltDoc(f.name)){const r=new FileReader;r.onload=()=>{ltPrev=r.result;ltTampil()};r.readAsDataURL(f)}else ltTampil()}
 async function ltTampil(){const w=$('#fl-wadah');if(!w)return;w.innerHTML=ltPratinjau();const f=ltFile;if(!f||!/\.(xlsx|xls|csv)$/i.test(f.name))return;
 try{await xl();const b=XLSX.read(await f.arrayBuffer()),r=XLSX.utils.sheet_to_json(b.Sheets[b.SheetNames[0]],{header:1,raw:false,defval:''}).slice(0,6);const t=$('#fl-tabel');if(t&&f===ltFile)t.innerHTML=`<table>${r.map(x=>`<tr>${x.slice(0,5).map(c=>`<td>${esc(String(c))}</td>`).join('')}</tr>`).join('')}</table>`}catch(e){}}
-ltInput=function(){const A=me.role==='admin';if(!ltT.length)return '<p class=lt-kosong>Belum ada tugas dari admin.</p>';setTimeout(ltTampil);
-return `<div class=lt-card><b>Laporan baru</b>${A?`<label>Toko<select id=lt-s onchange="ltSid=this.value">${stores.map(s=>`<option value="${s.id}" ${String(s.id)===ltSid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`:''}<label>Tugas<select id=lt-t onchange="ltPilih=+this.value">${ltT.map(t=>`<option value=${t.id} ${t.id===ltPilih?'selected':''}>${esc(t.judul)}</option>`).join('')}</select></label><div id=fl-wadah></div><label>Caption<textarea id=lt-c rows=3 maxlength=500 placeholder="Tulis keterangan…" oninput="ltCap=this.value">${esc(ltCap)}</textarea></label><button class=b1 onclick="ltKirim(this)">Kirim laporan</button></div>`};
+ltInput=function(){const A=me.role==='admin';if(!ltT.length)return '<p class=lt-kosong>Belum ada tugas dari admin.</p>';if(ltFiles.some(f=>/\.(xlsx|xls|csv)$/i.test(f.name)))setTimeout(ltTampil);
+return `<div class=lt-card><b>Laporan baru</b>${A?`<label>Toko<select id=lt-s onchange="ltSid=this.value">${stores.map(s=>`<option value="${s.id}" ${String(s.id)===ltSid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`:''}<label>Tugas<select id=lt-t onchange="ltPilih=+this.value">${ltT.map(t=>`<option value=${t.id} ${t.id===ltPilih?'selected':''}>${esc(t.judul)}</option>`).join('')}</select></label><div id=fl-wadah>${ltPratinjau()}</div><label>Caption<textarea id=lt-c rows=3 maxlength=500 placeholder="Tulis keterangan…" oninput="ltCap=this.value">${esc(ltCap)}</textarea></label><button class=b1 onclick="ltKirim(this)">Kirim laporan</button></div>`};
 ltKirim=async function(b){const f=ltFile;if(!f)return toast('Pilih file dulu');const sid=String(me.role==='admin'?$('#lt-s').value:me.store_id),tugas_id=+$('#lt-t').value,caption=$('#lt-c').value.trim(),doc=ltDoc(f.name);b.disabled=true;b.textContent='Mengunggah…';
 try{const nama=doc?f.name.replace(/[^\w.-]+/g,'_').slice(-60):'foto.jpg',path=`${sid}/${Date.now()}-${nama}`,up=await sb.storage.from('laporan').upload(path,doc?f:await ltKecil(f),{contentType:doc?f.type||'application/octet-stream':'image/jpeg'});if(up.error)throw up.error;const{error}=await sb.from('lt_post').insert({store_id:sid,tugas_id,caption,foto:path});if(error){await sb.storage.from('laporan').remove([path]);throw error}toast('Laporan terkirim');ltFile=null;ltPrev=ltCap=ltPilih='';lt('home')}catch(e){toast('Gagal: '+e.message);b.disabled=false;b.textContent='Kirim laporan'}};
 
@@ -1371,16 +1380,16 @@ ltMedia=p=>{const a=p.foto.split('|');return a.length<2?ltSatu(a[0],p):`<div cla
 function ltGeser(el){const i=Math.round(el.scrollLeft/el.clientWidth);el.nextElementSibling.textContent=`${i+1}/${el.children.length}`;el.querySelectorAll('video').forEach(v=>{if(v.parentNode!==el.children[i])v.pause()})}
 ltMini=p=>{const a=p.foto.split('|'),f=a[0];return (ltDoc(f)?`<div class=fl-doc>${ltIkon(f)}<b>${esc(ltNamaFile(f))}</b></div>`:ltVid(f)?`<video muted playsinline preload=metadata src="${ltUrl(f)}#t=0.1"></video>`:`<img loading=lazy src="${ltUrl(f)}" alt="">`)+(a.length>1||ltVid(f)?`<em class=sl-tag>${a.length>1?'1/'+a.length:'Video'}</em>`:'')};
 const ltTambah=(label,cls)=>`<label class="${cls}"><span>${label}</span><input type=file hidden multiple accept="image/*,video/*,.pdf,.xlsx,.xls,.csv" onchange="ltPilihFile(this.files)"></label>`;
-ltPratinjau=()=>!ltFiles.length?ltTambah(`${ltSvg('M12 16V5M7.500 9L12 4.500 16.500 9M5 19h14')}<br>Pilih foto, video, PDF, atau Excel<br><small>Bisa pilih banyak sekaligus</small>`,'lt-foto'):`<div class=mm>${ltFiles.map((f,i)=>`<figure>${ltDoc(f.name)?`<div class=fl-doc>${ltIkon(f.name)}<b>${esc(f.name)}</b></div>`:ltVid(f.name)?`<video controls playsinline preload=metadata src="${ltLokal(f)}#t=0.1"></video>`:`<img src="${ltLokal(f)}" alt="Pratinjau ${i+1}">`}<button aria-label="Buang file ${i+1}" onclick="ltBuang(${i})">${ltSvg('M6 6l12 12M18 6L6 18')}</button></figure>`).join('')}${ltTambah(ltSvg('M12 5v14M5 12h14')+'<br>Tambah','mm-plus')}</div><div class=fl-ok><span>${ICK} ${ltFiles.length} file terpilih</span><button onclick="ltPilihFile(null)">${TRASH} Hapus semua</button></div><div id=fl-tabel></div>`;
+ltPratinjau=()=>!ltFiles.length?ltTambah(`${ltSvg('M12 16V5M7.500 9L12 4.500 16.500 9M5 19h14')}<br>Pilih foto, video, PDF, atau Excel<br><small>Bisa pilih banyak sekaligus</small>`,'lt-foto'):`<div class=mm>${ltFiles.map((f,i)=>`<figure>${ltDoc(f.name)?`<div class=fl-doc>${ltIkon(f.name)}<b>${esc(f.name)}</b></div>`:ltVid(f.name)?`<video controls playsinline preload=metadata src="${ltLokal(f)}#t=0.1"></video>`:`<img src="${ltLokal(f)}" alt="Pratinjau ${i+1}">`}<button aria-label="Buang file ${i+1}" onclick="ltBuang(${i})">${ltSvg('M6 6l12 12M18 6L6 18')}</button></figure>`).join('')}</div>${ltTambah(ltSvg('M12 5v14M5 12h14')+' Tambah foto atau file','mm-plus')}<div class=fl-ok><span>${ICK} ${ltFiles.length} file terpilih</span><button onclick="ltPilihFile(null)">${TRASH} Hapus semua</button></div><div id=fl-tabel></div>`;
 ltPilihFile=function(list){if(!list){ltFiles=[]}else for(let f of list){const t=f.type;if(t.startsWith('video/')&&!ltVid(f.name))f=new File([f],f.name+'.mp4',{type:t});
 if(!t.startsWith('image/')&&!ltVid(f.name)&&!ltDoc(f.name)){toast(f.name+': jenis file tidak didukung');continue}if(!t.startsWith('image/')&&f.size>52428800){toast(f.name+': lebih dari 50 MB');continue}ltFiles.push(f)}ltFile=ltFiles[0]||null;ltTampil()};
 const ltBuang=i=>{ltFiles.splice(i,1);ltFile=ltFiles[0]||null;ltTampil()};
 ltTampil=async function(){const w=$('#fl-wadah');if(!w)return;w.innerHTML=ltPratinjau();const f=ltFiles.find(x=>/\.(xlsx|xls|csv)$/i.test(x.name));if(!f)return;
 try{await xl();const b=XLSX.read(await f.arrayBuffer()),r=XLSX.utils.sheet_to_json(b.Sheets[b.SheetNames[0]],{header:1,raw:false,defval:''}).slice(0,6),t=$('#fl-tabel');if(t)t.innerHTML=`<table>${r.map(x=>`<tr>${x.slice(0,5).map(c=>`<td>${esc(String(c))}</td>`).join('')}</tr>`).join('')}</table>`}catch(e){}};
-ltKirim=async function(b){const files=[...ltFiles];if(!files.length)return toast('Pilih file dulu');const sid=String(me.role==='admin'?$('#lt-s').value:me.store_id),tugas_id=+$('#lt-t').value,caption=$('#lt-c').value.trim(),paths=[],st=sb.storage.from('laporan');b.disabled=true;
-try{for(const[i,f]of files.entries()){b.textContent=`Mengunggah ${i+1}/${files.length}…`;const foto=f.type.startsWith('image/'),nama=foto?'foto.jpg':f.name.replace(/[^\w.-]+/g,'_').slice(-60),path=`${sid}/${Date.now()}${i}-${nama}`,up=await st.upload(path,foto?await ltKecil(f):f,{contentType:foto?'image/jpeg':f.type||'application/octet-stream'});if(up.error)throw up.error;paths.push(path)}
-const{error}=await sb.from('lt_post').insert({store_id:sid,tugas_id,caption,foto:paths.join('|')});if(error)throw error;toast('Laporan terkirim');ltFiles=[];ltFile=null;ltCap=ltPilih='';lt('home')}
-catch(e){if(paths.length)await st.remove(paths);toast('Gagal: '+e.message);b.disabled=false;b.textContent='Kirim laporan'}};
+ltKirim=async function(b){const files=[...ltFiles];if(!files.length)return toast('Pilih file dulu');const sid=String(me.role==='admin'?$('#lt-s').value:me.store_id),tugas_id=+$('#lt-t').value,caption=$('#lt-c').value.trim(),paths=[],st=sb.storage.from('laporan');b.disabled=true;const muat=ltMuat(files.length);
+try{for(const[i,f]of files.entries()){muat.set(i);const foto=f.type.startsWith('image/'),nama=foto?'foto.jpg':f.name.replace(/[^\w.-]+/g,'_').slice(-60),path=`${sid}/${Date.now()}${i}-${nama}`,up=await st.upload(path,foto?await ltKecil(f):f,{contentType:foto?'image/jpeg':f.type||'application/octet-stream'});if(up.error)throw up.error;paths.push(path)}
+muat.set(files.length);const{error}=await sb.from('lt_post').insert({store_id:sid,tugas_id,caption,foto:paths.join('|')});if(error)throw error;muat.tutup();toast('Laporan terkirim');ltFiles=[];ltFile=null;ltCap=ltPilih='';lt('home')}
+catch(e){muat.tutup();if(paths.length)await st.remove(paths);toast('Gagal: '+e.message);b.disabled=false;b.textContent='Kirim laporan'}};
 
 /* grid di pop-up profil */
 function ltUkuran(n){if(n>=25)return[5,5];if(n<3)return[n,1];let c=Math.floor(Math.sqrt(n));if(Math.ceil(n/c)>Math.min(5,c+1))c++;return[c,Math.ceil(n/c)]}
@@ -1394,4 +1403,8 @@ d.querySelector('.pop-x').onclick=()=>d.close();const[s,n]=d.querySelectorAll('.
 isi();d.onclose=()=>d.remove();document.getElementById('lt-page').append(d);d.showModal()}
 const ltBuka0=ltBuka;ltBuka=id=>{ltBuka0(id);ltGrid()};
 const ltSegar0=ltSegar;ltSegar=id=>{ltSegar0(id);ltGrid()};
+
+/* layar unggah */
+function ltMuat(n){const d=document.createElement('dialog');d.className='up';d.innerHTML='<div class=up-ring><b></b></div><h3>Mengirim laporan</h3><p role=status></p><u><i></i></u><small>Jangan tutup aplikasi</small>';d.oncancel=e=>e.preventDefault();document.body.append(d);d.showModal();
+return{set(i){const pc=Math.round(i/n*100);d.querySelector('b').textContent=pc+'%';d.querySelector('p').textContent=i<n?`File ${i+1} dari ${n}`:'Menyimpan laporan…';d.querySelector('i').style.width=pc+'%'},tutup(){d.close();d.remove()}}}
 </script></body></html>
