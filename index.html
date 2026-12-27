@@ -746,6 +746,16 @@ dialog.dd h3+h3,dialog.dd button+h3{margin-top:14px}
 #app #lt-page#lt-page .ft-unduh,.ft-unduh{position:absolute;left:14px;bottom:14px;z-index:2;display:grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:#000a;color:#fff;font-size:18px}
 </style>
 <style id="nt-style">#sd a .nt{margin-left:auto;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:99px;background:#d81f2a;color:#fff;font-size:11px;line-height:22px;text-align:center}body.ada-tugas #app header button[aria-label="Buka menu"]{position:relative}body.ada-tugas #app header button[aria-label="Buka menu"]::after{content:'';position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#d81f2a;box-shadow:0 0 0 2px #fff}</style>
+<style id="an-style">
+body[data-page=datakpi] main,body[data-page=datakpi] main>*{animation:none!important}
+#app .dk-pills button,#app .dk-months button{transition:background-color .25s,color .25s,transform .15s}#app .dk-pills button:active,#app .dk-months button:active{transform:scale(.95)}
+.dk-met b,.dk-hero strong{font-variant-numeric:tabular-nums}
+#app .dk.sk .dk-hero *,#app .dk.sk .dk-card *,.dk.sk .dk-hero *,.dk.sk .dk-card *{color:transparent!important;border-color:transparent!important;pointer-events:none}
+.dk.sk .dk-hero input,.dk.sk .dk-hero u{visibility:hidden}
+.dk.sk :is(.dk-hero strong,.dk-hero small,.dk-top span,.dk-met b,.dk-card h3,.dk-card p,.dk-day summary,.dk-new summary,.dk-year>div){border-radius:8px;background:linear-gradient(100deg,#8882 30%,#8885 50%,#8882 70%) 0 0/200% 100%!important;animation:sk 1.1s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.dk.sk *{animation:none!important}}
+</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -1505,4 +1515,27 @@ catch(e){}finally{ntSibuk=false}}
 const shell4=shell;shell=function(t,b){shell4(t,b);ntPasang();setTimeout(ntCek,300)};
 const ltKirim0=ltKirim;ltKirim=async function(b){await ltKirim0(b);ntCek()};
 setInterval(ntCek,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ntCek()});
+
+/* animasi Data KPI */
+let anUrut=0,anPos=null;
+const anDiam=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const anRe=/^(Rp\s?)?(\d{1,3}(?:\.\d{3})*|\d+)(,\d+)?$/;
+const anAngka=()=>[...document.querySelectorAll('.dk-hero strong,.dk-met b,.dk-year *:not(h3)')].filter(e=>!e.children.length&&anRe.test(e.textContent.trim()));
+function anGulir(el,dari){const akhir=el.textContent,m=akhir.trim().match(anRe),des=m[3]?m[3].length-1:0,ke=+(m[2].replace(/\./g,'')+(m[3]||'').replace(',','.'));if(ke===dari||anDiam())return;let t0;
+const langkah=t=>{t0??=t;const k=Math.min(1,(t-t0)/700),v=dari+(ke-dari)*(1-Math.pow(1-k,3));if(!el.isConnected)return;el.textContent=k<1?(m[1]||'')+v.toLocaleString('id-ID',{minimumFractionDigits:des,maximumFractionDigits:des}):akhir;if(k<1)requestAnimationFrame(langkah)};requestAnimationFrame(langkah)}
+const anKerangka=`<div class="dk sk"><div class=dk-pills><button>&nbsp;</button><button>&nbsp;</button><button>&nbsp;</button></div><section class=dk-hero><span></span><strong>&nbsp;</strong><div class=dk-met><span><b>&nbsp;</b></span><span><b>&nbsp;</b></span></div></section><section class=dk-card><h3>&nbsp;</h3><p>&nbsp;</p><p>&nbsp;</p></section></div>`;
+const anDatakpi=datakpi;
+datakpi=async function(id){if(me.role!=='admin')return;const urut=++anUrut,tadi=view==='datakpi'&&!!document.querySelector('.dk');
+const toko=String(id||dkT||stores[0]?.id||''),bln=dkB||today().slice(0,7),pos=[stores.findIndex(s=>String(s.id)===toko),bln];
+const arah=!anPos?0:pos[1]!==anPos[1]?(pos[1]>anPos[1]?1:-1):Math.sign(pos[0]-anPos[0]);
+if(tadi){document.querySelectorAll('.dk-pills button').forEach(b=>b.setAttribute('aria-pressed',(b.getAttribute('onclick')||'').includes(`'${toko}'`)));document.querySelectorAll('.dk-months button').forEach(b=>b.setAttribute('aria-pressed',(b.getAttribute('onclick')||'').includes(`'${bln}'`)))}
+const tunda=setTimeout(()=>{if(urut!==anUrut||view!=='datakpi')return;const d=document.querySelector('.dk');if(d)d.classList.add('sk');else shell('Data KPI',anKerangka)},250);
+const lama=tadi?anAngka().map(e=>{const m=e.textContent.trim().match(anRe);return +(m[2].replace(/\./g,'')+(m[3]||'').replace(',','.'))}):[],lebar=document.querySelector('.dk-hero u i')?.style.width;
+let y=0;const simpan=()=>y=scrollY;simpan();
+try{await anDatakpi(id)}finally{clearTimeout(tunda)}
+if(urut!==anUrut||view!=='datakpi')return;anPos=pos;if(tadi)scrollTo(0,y);
+anAngka().forEach((e,i)=>anGulir(e,lama[i]??0));
+if(anDiam())return;
+document.querySelectorAll('.dk-hero,.dk-card').forEach((e,i)=>e.animate([{opacity:.25,transform:arah?`translateX(${arah*18}px)`:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:380,delay:i*45,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}));
+const bar=document.querySelector('.dk-hero u i');if(bar)bar.animate([{width:lebar||'0%'},{width:bar.style.width}],{duration:600,easing:'ease-out'})};
 </script></body></html>
