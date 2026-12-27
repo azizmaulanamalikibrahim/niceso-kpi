@@ -745,6 +745,7 @@ dialog.dd h3+h3,dialog.dd button+h3{margin-top:14px}
 .sl>div,.zm-isi{position:relative}
 #app #lt-page#lt-page .ft-unduh,.ft-unduh{position:absolute;left:14px;bottom:14px;z-index:2;display:grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:#000a;color:#fff;font-size:18px}
 </style>
+<style id="nt-style">#sd a .nt{margin-left:auto;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:99px;background:#d81f2a;color:#fff;font-size:11px;line-height:22px;text-align:center}body.ada-tugas #app header button[aria-label="Buka menu"]{position:relative}body.ada-tugas #app header button[aria-label="Buka menu"]::after{content:'';position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#d81f2a;box-shadow:0 0 0 2px #fff}</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -1488,4 +1489,20 @@ function ltSentuh(v){const w=v.closest('.vp');if(v.paused)return ltPutar(v);if(w
 ['input','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{const w=e.target.closest?.('.vp-bar')?.closest('.vp');if(w&&w.classList.contains('jalan'))ltMunculkan(w)},true));
 function ltTombolUnduh(f){return me.role==='admin'?`<button type=button class=ft-unduh aria-label="Unduh foto" data-f="${esc(f)}" onclick="event.stopPropagation();ltUnduhFoto(this.dataset.f)">${ltSvg('M12 4v11M7.500 11L12 15.500 16.500 11M5 20h14')}</button>`:''}
 function ltUnduhFoto(f){const u=ltUrl(f);if(!u)return toast('Tautan belum siap');const a=document.createElement('a');a.href=u+'&download='+encodeURIComponent(ltNamaFile(f));document.body.append(a);a.click();a.remove();toast('Membuka unduhan…')}
+
+/* notifikasi tugas untuk akun toko */
+let ntJml=0,ntSibuk=false;
+function ntPasang(){const masuk=!!(document.querySelector('#app header')||document.getElementById('lt-page')),n=masuk&&me?.role==='store'?ntJml:0;document.body.classList.toggle('ada-tugas',n>0);
+const a=[...document.querySelectorAll('#sd a')].find(x=>x.getAttribute('onclick')==="go('lt')");if(!a)return;a.querySelector('.nt')?.remove();if(n){const b=document.createElement('b');b.className='nt';b.textContent=n;b.setAttribute('aria-label',n+' tugas belum dikerjakan');a.append(b)}}
+async function ntCek(){if(ntSibuk||!(document.querySelector('#app header')||document.getElementById('lt-page')))return;if(me?.role!=='store')return ntPasang();ntSibuk=true;
+try{const sid=String(me.store_id),[t,p]=await Promise.all([sb.from('lt_tugas').select('id,judul'),sb.from('lt_post').select('tugas_id').eq('store_id',sid)]);if(t.error||p.error)return;
+const beres=new Set(p.data.map(x=>x.tugas_id)),belum=t.data.filter(x=>!beres.has(x.id));ntJml=belum.length;ntPasang();if(typeof adm!=='undefined'&&adm)return;
+const kunci='nt-'+sid;let lihat=[];try{lihat=JSON.parse(localStorage.getItem(kunci))||[]}catch(e){}
+const baru=belum.filter(x=>!lihat.includes(x.id));if(!baru.length)return;const isi=baru.length>1?baru.length+' tugas baru menunggu':baru[0].judul;
+toast('Tugas baru: '+isi);if(window.Android?.notif)window.Android.notif('Tugas baru dari admin',isi);else if(window.Notification?.permission==='granted')new Notification('Tugas baru dari admin',{body:isi});
+try{localStorage.setItem(kunci,JSON.stringify([...lihat,...baru.map(x=>x.id)].slice(-500)))}catch(e){}}
+catch(e){}finally{ntSibuk=false}}
+const shell4=shell;shell=function(t,b){shell4(t,b);ntPasang();setTimeout(ntCek,300)};
+const ltKirim0=ltKirim;ltKirim=async function(b){await ltKirim0(b);ntCek()};
+setInterval(ntCek,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ntCek()});
 </script></body></html>
