@@ -103,8 +103,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:40px;background:var
 .gr{display:flex;align-items:flex-end;gap:2px;height:120px}.gr i{flex:1;background:var(--r);border-radius:3px 3px 0 0}
 .ap b{display:flex;justify-content:space-between}.ap span{font-size:12px;color:var(--r)}.ap span.ok{color:#15803d}
 .tw{overflow-x:auto}.tw table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}.tw th,.tw td{padding:10px 6px;border-bottom:1px solid var(--bd);text-align:right;font-weight:400}.tw th:first-child{text-align:left;font-weight:600}
-.sk{border-radius:16px;background:var(--bd);animation:sk 1s ease-in-out infinite alternate}@keyframes sk{to{opacity:.45}}
-.br2{display:flex;justify-content:space-between;gap:12px;font-size:13px}.br2 b{text-align:right}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}.dot.h{background:#16a34a}.dot.k{background:#eab308}.dot.m{background:#dc2626}
+.sk{border-radius:16px;background:var(--bd);animation:sk 1s ease-in-out infinite alternate}.br2{display:flex;justify-content:space-between;gap:12px;font-size:13px}.br2 b{text-align:right}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}.dot.h{background:#16a34a}.dot.k{background:#eab308}.dot.m{background:#dc2626}
 .ab{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;background:var(--c);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 .ab button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--mu);font:500 10px Poppins,sans-serif;padding:6px 0;border-radius:12px}.ab button.on{color:var(--r);background:var(--soft)}
 body.adm main{padding-bottom:96px}body.adm #t{bottom:88px}
@@ -750,11 +749,12 @@ dialog.dd h3+h3,dialog.dd button+h3{margin-top:14px}
 body[data-page=datakpi] main,body[data-page=datakpi] main>*{animation:none!important}
 #app .dk-pills button,#app .dk-months button{transition:background-color .25s,color .25s,transform .15s}#app .dk-pills button:active,#app .dk-months button:active{transform:scale(.95)}
 .dk-met b,.dk-hero strong{font-variant-numeric:tabular-nums}
-#app .dk.sk .dk-hero *,#app .dk.sk .dk-card *,.dk.sk .dk-hero *,.dk.sk .dk-card *{color:transparent!important;border-color:transparent!important;pointer-events:none}
-.dk.sk .dk-hero input,.dk.sk .dk-hero u{visibility:hidden}
-.dk.sk :is(.dk-hero strong,.dk-hero small,.dk-top span,.dk-met b,.dk-card h3,.dk-card p,.dk-day summary,.dk-new summary,.dk-year>div){border-radius:8px;background:linear-gradient(100deg,#8882 30%,#8885 50%,#8882 70%) 0 0/200% 100%!important;animation:sk 1.1s linear infinite}
-@keyframes sk{to{background-position:-200% 0}}
-@media(prefers-reduced-motion:reduce){.dk.sk *{animation:none!important}}
+</style>
+<style id="pil-geser">
+#app .dk-pills{position:relative}
+#app .dk-pills .dk-ind{position:absolute;left:0;top:4px;bottom:4px;border-radius:10px;background:#111114;box-shadow:inset 0 -3px #d81f2a;pointer-events:none}
+#app .dk-pills button,#app .dk-pills button[aria-pressed=true]{position:relative;z-index:1;background:transparent;box-shadow:none}
+#app .dk-pills button[aria-pressed=true]{color:#fff}
 </style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
@@ -1523,17 +1523,21 @@ const anRe=/^(Rp\s?)?(\d{1,3}(?:\.\d{3})*|\d+)(,\d+)?$/;
 const anAngka=()=>[...document.querySelectorAll('.dk-hero strong,.dk-met b,.dk-year *:not(h3)')].filter(e=>!e.children.length&&anRe.test(e.textContent.trim()));
 function anGulir(el,dari){const akhir=el.textContent,m=akhir.trim().match(anRe),des=m[3]?m[3].length-1:0,ke=+(m[2].replace(/\./g,'')+(m[3]||'').replace(',','.'));if(ke===dari||anDiam())return;let t0;
 const langkah=t=>{t0??=t;const k=Math.min(1,(t-t0)/700),v=dari+(ke-dari)*(1-Math.pow(1-k,3));if(!el.isConnected)return;el.textContent=k<1?(m[1]||'')+v.toLocaleString('id-ID',{minimumFractionDigits:des,maximumFractionDigits:des}):akhir;if(k<1)requestAnimationFrame(langkah)};requestAnimationFrame(langkah)}
-const anKerangka=`<div class="dk sk"><div class=dk-pills><button>&nbsp;</button><button>&nbsp;</button><button>&nbsp;</button></div><section class=dk-hero><span></span><strong>&nbsp;</strong><div class=dk-met><span><b>&nbsp;</b></span><span><b>&nbsp;</b></span></div></section><section class=dk-card><h3>&nbsp;</h3><p>&nbsp;</p><p>&nbsp;</p></section></div>`;
+let anGeser=null;
+const anPil=()=>{const b=document.querySelector('.dk-pills button[aria-pressed=true]');return b?{x:b.offsetLeft,w:b.offsetWidth}:null};
+function anSlide(asal,lewat){const box=document.querySelector('.dk-pills'),t=anPil();if(!box||!t)return;let i=box.querySelector('.dk-ind');if(!i){i=document.createElement('i');i.className='dk-ind';box.prepend(i)}
+i.style.width=t.w+'px';i.style.transform=`translateX(${t.x}px)`;if(asal&&!anDiam()&&lewat<380){const a=i.animate([{width:asal.w+'px',transform:`translateX(${asal.x}px)`},{width:t.w+'px',transform:`translateX(${t.x}px)`}],{duration:380,easing:'cubic-bezier(.34,1.2,.64,1)'});a.currentTime=lewat}}
 const anDatakpi=datakpi;
 datakpi=async function(id){if(me.role!=='admin')return;const urut=++anUrut,tadi=view==='datakpi'&&!!document.querySelector('.dk');
 const toko=String(id||dkT||stores[0]?.id||''),bln=dkB||today().slice(0,7),pos=[stores.findIndex(s=>String(s.id)===toko),bln];
 const arah=!anPos?0:pos[1]!==anPos[1]?(pos[1]>anPos[1]?1:-1):Math.sign(pos[0]-anPos[0]);
-if(tadi){document.querySelectorAll('.dk-pills button').forEach(b=>b.setAttribute('aria-pressed',(b.getAttribute('onclick')||'').includes(`'${toko}'`)));document.querySelectorAll('.dk-months button').forEach(b=>b.setAttribute('aria-pressed',(b.getAttribute('onclick')||'').includes(`'${bln}'`)))}
-const tunda=setTimeout(()=>{if(urut!==anUrut||view!=='datakpi')return;const d=document.querySelector('.dk');if(d)d.classList.add('sk');else shell('Data KPI',anKerangka)},250);
+if(tadi){const asal=anPil();document.querySelectorAll('.dk-pills button').forEach(b=>b.setAttribute('aria-pressed',(b.getAttribute('onclick')||'').includes(`'${toko}'`)));document.querySelectorAll('.dk-months button').forEach(b=>b.setAttribute('aria-pressed',(b.getAttribute('onclick')||'').includes(`'${bln}'`)));const tuju=anPil();if(asal&&tuju&&(asal.x!==tuju.x)){anGeser={asal,t:performance.now()};anSlide(asal,0)}}
+document.body.classList.add('muat');
 const lama=tadi?anAngka().map(e=>{const m=e.textContent.trim().match(anRe);return +(m[2].replace(/\./g,'')+(m[3]||'').replace(',','.'))}):[],lebar=document.querySelector('.dk-hero u i')?.style.width;
 let y=0;const simpan=()=>y=scrollY;simpan();
-try{await anDatakpi(id)}finally{clearTimeout(tunda)}
+try{await anDatakpi(id)}finally{if(urut===anUrut)document.body.classList.remove('muat')}
 if(urut!==anUrut||view!=='datakpi')return;anPos=pos;if(tadi)scrollTo(0,y);
+anSlide(anGeser?.asal,anGeser?performance.now()-anGeser.t:0);anGeser=null;
 anAngka().forEach((e,i)=>anGulir(e,lama[i]??0));
 if(anDiam())return;
 document.querySelectorAll('.dk-hero,.dk-card').forEach((e,i)=>e.animate([{opacity:.25,transform:arah?`translateX(${arah*18}px)`:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:380,delay:i*45,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}));
