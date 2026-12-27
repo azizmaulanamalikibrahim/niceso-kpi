@@ -724,6 +724,20 @@ dialog.dd button:disabled{opacity:.4}
 @media(prefers-reduced-motion:reduce){dialog.dd{animation:none}}
 </style>
 <style id="dd-kunci">html:has(dialog.dd[open]),body:has(dialog.dd[open]){overflow:hidden}dialog.dd{overscroll-behavior:contain}dialog.dd:before{width:52px;height:5px}</style>
+<style id="vp-style">
+#app #lt-page#lt-page .lt-card{grid-template-columns:minmax(0,1fr)}#fl-wadah,#fl-tabel,.mm{min-width:0;max-width:100%}#fl-tabel{overflow-x:auto}
+.vp{position:relative;width:100%;height:100%;background:#000}.vp video{display:block;width:100%;height:100%;object-fit:contain}
+.vp button{border:0;padding:0;cursor:pointer}
+#app #lt-page#lt-page .vp .vp-play,.vp .vp-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:56px;height:56px;min-width:56px;min-height:56px;border-radius:50%;background:#fffffff0;color:#141416;box-shadow:0 8px 24px #0006}
+.vp-play svg{width:24px;height:24px;fill:currentColor}.vp-play .b,.vp.jalan .vp-play .a{display:none}.vp.jalan .vp-play .b{display:inline}.vp.jalan .vp-play{opacity:.35}
+#app #lt-page#lt-page .mm .vp-play,.mm .vp-play{width:36px;height:36px;min-width:36px;min-height:36px}
+.vp-bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:8px;padding:2px 6px 2px 12px;border-radius:99px;background:#000a;color:#fff;font-size:10px;white-space:nowrap}
+#app #lt-page#lt-page .vp-bar input,.vp-bar input{flex:1;min-width:0;width:auto;min-height:0;height:28px;margin:0;padding:0;background:transparent;accent-color:#fff;touch-action:none}
+#app #lt-page#lt-page .vp-bar button,.vp-bar button{width:32px;height:32px;min-width:32px;min-height:32px;background:none;color:#fff;font-size:18px}
+dialog.dd h3+h3,dialog.dd button+h3{margin-top:14px}
+#app #lt-page#lt-page .kr-foto .kr-nilai{top:auto;left:auto;right:14px;bottom:14px;transform:none;padding:4px 11px;font-size:11px;line-height:18px;background:#0008;white-space:nowrap}
+#app #lt-page#lt-page .kr-foto:has(.kr-nilai) .vp-bar{bottom:52px}
+</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -1386,12 +1400,12 @@ return `<div class=pk-judul><h2>Peringkat</h2><p>Tugas selesai, lalu nilai, lalu
 let ltFiles=[];
 const ltVid=n=>/\.(mp4|mov|webm|m4v|3gp|mkv)$/i.test(n),ltUrl=f=>ltU[f]?.url||'',ltAsal=new WeakMap;
 const ltLokal=f=>{if(!ltAsal.has(f))ltAsal.set(f,URL.createObjectURL(f));return ltAsal.get(f)};
-const ltSatu=(f,p)=>ltDoc(f)?`<div class=fl-doc>${ltIkon(f)}<b>${esc(ltNamaFile(f))}</b><a href="${ltUrl(f)}" target=_blank rel=noopener>Buka file →</a></div>`:ltVid(f)?`<video controls playsinline preload=metadata src="${ltUrl(f)}#t=0.1"></video>`:`<img loading=lazy src="${ltUrl(f)}" alt="Foto ${ltJudul(p.tugas_id)}">`;
+const ltSatu=(f,p)=>ltDoc(f)?`<div class=fl-doc>${ltIkon(f)}<b>${esc(ltNamaFile(f))}</b><a href="${ltUrl(f)}" target=_blank rel=noopener>Buka file →</a></div>`:ltVid(f)?ltVp(ltUrl(f),f):`<img loading=lazy src="${ltUrl(f)}" alt="Foto ${ltJudul(p.tugas_id)}">`;
 ltMedia=p=>{const a=p.foto.split('|');return a.length<2?ltSatu(a[0],p):`<div class=sl onscroll="ltGeser(this)">${a.map(f=>`<div>${ltSatu(f,p)}</div>`).join('')}</div><span class=sl-n>1/${a.length}</span>`};
-function ltGeser(el){const i=Math.round(el.scrollLeft/el.clientWidth);el.nextElementSibling.textContent=`${i+1}/${el.children.length}`;el.querySelectorAll('video').forEach(v=>{if(v.parentNode!==el.children[i])v.pause()})}
+function ltGeser(el){const i=Math.round(el.scrollLeft/el.clientWidth);el.nextElementSibling.textContent=`${i+1}/${el.children.length}`;el.querySelectorAll('video').forEach(v=>{if(!el.children[i]?.contains(v))v.pause()})}
 ltMini=p=>{const a=p.foto.split('|'),f=a[0];return (ltDoc(f)?`<div class=fl-doc>${ltIkon(f)}<b>${esc(ltNamaFile(f))}</b></div>`:ltVid(f)?`<video muted playsinline preload=metadata src="${ltUrl(f)}#t=0.1"></video>`:`<img loading=lazy src="${ltUrl(f)}" alt="">`)+(a.length>1||ltVid(f)?`<em class=sl-tag>${a.length>1?'1/'+a.length:'Video'}</em>`:'')};
 const ltTambah=(label,cls)=>`<label class="${cls}"><span>${label}</span><input type=file hidden multiple accept="image/*,video/*,.pdf,.xlsx,.xls,.csv" onchange="ltPilihFile(this.files)"></label>`;
-ltPratinjau=()=>!ltFiles.length?ltTambah(`${ltSvg('M12 16V5M7.500 9L12 4.500 16.500 9M5 19h14')}<br>Pilih foto, video, PDF, atau Excel<br><small>Bisa pilih banyak sekaligus</small>`,'lt-foto'):`<div class=mm>${ltFiles.map((f,i)=>`<figure>${ltDoc(f.name)?`<div class=fl-doc>${ltIkon(f.name)}<b>${esc(f.name)}</b></div>`:ltVid(f.name)?`<video controls playsinline preload=metadata src="${ltLokal(f)}#t=0.1"></video>`:`<img src="${ltLokal(f)}" alt="Pratinjau ${i+1}">`}<button aria-label="Buang file ${i+1}" onclick="ltBuang(${i})">${ltSvg('M6 6l12 12M18 6L6 18')}</button></figure>`).join('')}</div>${ltTambah(ltSvg('M12 5v14M5 12h14')+' Tambah foto atau file','mm-plus')}<div class=fl-ok><span>${ICK} ${ltFiles.length} file terpilih</span><button onclick="ltPilihFile(null)">${TRASH} Hapus semua</button></div><div id=fl-tabel></div>`;
+ltPratinjau=()=>!ltFiles.length?ltTambah(`${ltSvg('M12 16V5M7.500 9L12 4.500 16.500 9M5 19h14')}<br>Pilih foto, video, PDF, atau Excel<br><small>Bisa pilih banyak sekaligus</small>`,'lt-foto'):`<div class=mm>${ltFiles.map((f,i)=>`<figure>${ltDoc(f.name)?`<div class=fl-doc>${ltIkon(f.name)}<b>${esc(f.name)}</b></div>`:ltVid(f.name)?ltVp(ltLokal(f),''):`<img src="${ltLokal(f)}" alt="Pratinjau ${i+1}">`}<button aria-label="Buang file ${i+1}" onclick="ltBuang(${i})">${ltSvg('M6 6l12 12M18 6L6 18')}</button></figure>`).join('')}</div>${ltTambah(ltSvg('M12 5v14M5 12h14')+' Tambah foto atau file','mm-plus')}<div class=fl-ok><span>${ICK} ${ltFiles.length} file terpilih</span><button onclick="ltPilihFile(null)">${TRASH} Hapus semua</button></div><div id=fl-tabel></div>`;
 ltPilihFile=function(list){if(!list){ltFiles=[]}else for(let f of list){const t=f.type;if(t.startsWith('video/')&&!ltVid(f.name))f=new File([f],f.name+'.mp4',{type:t});
 if(!t.startsWith('image/')&&!ltVid(f.name)&&!ltDoc(f.name)){toast(f.name+': jenis file tidak didukung');continue}if(!t.startsWith('image/')&&f.size>52428800){toast(f.name+': lebih dari 50 MB');continue}ltFiles.push(f)}ltFile=ltFiles[0]||null;ltTampil()};
 const ltBuang=i=>{ltFiles.splice(i,1);ltFile=ltFiles[0]||null;ltTampil()};
@@ -1448,4 +1462,15 @@ if(document.body.classList.contains('op')){dr(0);return true}
 if(document.getElementById('lt-page')){if(ltTab!=='home'){ltTab='home';ltDraw()}else ltKembali();return true}
 if(document.querySelector('#app header')&&view!=='dash'){go('dash');return true}
 yakin('Yakin ingin menutup aplikasi?');const d=[...document.querySelectorAll('dialog.yk')].at(-1),b=d.querySelectorAll('button')[1];d.querySelector('h3').textContent='Keluar aplikasi';b.textContent='Keluar';b.addEventListener('click',()=>window.Android?.keluar?.());return true};
+
+/* pemutar video */
+const ltJamV=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
+function ltVp(src,path){return `<div class=vp><video playsinline preload=metadata src="${src}#t=0.1" onclick="ltPutar(this)"></video><button type=button class=vp-play aria-label="Putar atau jeda" onclick="ltPutar(this)"><svg viewBox="0 0 24 24" aria-hidden=true><path class=a d="M8 5l12 7-12 7z"/><path class=b d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg></button>${path?`<div class=vp-bar><span>0:00</span><input type=range min=0 max=1000 value=0 aria-label="Posisi video" oninput="const v=this.closest('.vp').querySelector('video');if(v.duration)v.currentTime=this.value/1000*v.duration"><button type=button aria-label="Opsi video" data-f="${esc(path)}" onclick="ltOpsiVideo(this)">⋮</button></div>`:''}</div>`}
+function ltPutar(el){const v=el.closest('.vp').querySelector('video');if(!v.paused)return v.pause();document.querySelectorAll('#lt-page video').forEach(x=>x!==v&&x.pause());v.play().catch(()=>toast('Video tidak bisa diputar'))}
+['play','pause','ended','timeupdate','loadedmetadata'].forEach(ev=>document.addEventListener(ev,e=>{const v=e.target,w=v.closest?.('.vp');if(!w)return;w.classList.toggle('jalan',!v.paused&&!v.ended);const t=w.querySelector('.vp-bar span');if(t){t.textContent=ltJamV(v.currentTime)+' / '+ltJamV(v.duration);w.querySelector('input').value=v.duration?v.currentTime/v.duration*1000:0}},true));
+function ltOpsiVideo(btn){const v=btn.closest('.vp').querySelector('video'),f=btn.dataset.f,d=document.createElement('dialog');d.className='dd';d.innerHTML='<h3>Opsi video</h3>';
+const tombol=(teks,aktif,aksi)=>{const b=document.createElement('button');b.type='button';b.textContent=teks;b.setAttribute('aria-selected',aktif);b.onclick=()=>{d.close();aksi()};d.append(b)};
+tombol('Unduh video',false,()=>{const u=ltUrl(f);if(!u)return toast('Tautan belum siap');const a=document.createElement('a');a.href=u+'&download='+encodeURIComponent(ltNamaFile(f));document.body.append(a);a.click();a.remove();toast('Membuka unduhan…')});
+const h=document.createElement('h3');h.textContent='Kecepatan pemutaran';d.append(h);[0.5,1,1.5,2].forEach(r=>tombol(r===1?'Normal':r+'×',v.playbackRate===r,()=>v.playbackRate=r));
+d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
 </script></body></html>
