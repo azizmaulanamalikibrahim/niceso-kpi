@@ -37,6 +37,7 @@ jobs:
           cat > $M/AndroidManifest.xml <<EOF
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET"/>
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
             <application android:label="NICESO KPI" android:icon="@drawable/icon" android:theme="@style/App">
               <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden">
                 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
@@ -89,12 +90,30 @@ jobs:
                 }
               });
               setContentView(w);
+              if (android.os.Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 3);
               w.loadUrl("${URL}");
             }
 
             private void pesan(String t) { Toast.makeText(this, t, Toast.LENGTH_LONG).show(); }
 
             class Jembatan {
+              @JavascriptInterface public void notif(final String judul, final String isi) {
+                runOnUiThread(() -> {
+                  android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                  android.app.Notification.Builder nb;
+                  if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    nm.createNotificationChannel(new android.app.NotificationChannel("tugas", "Tugas toko", android.app.NotificationManager.IMPORTANCE_HIGH));
+                    nb = new android.app.Notification.Builder(MainActivity.this, "tugas");
+                  } else {
+                    nb = new android.app.Notification.Builder(MainActivity.this);
+                  }
+                  Intent buka = new Intent(MainActivity.this, MainActivity.class);
+                  buka.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                  android.app.PendingIntent pi = android.app.PendingIntent.getActivity(MainActivity.this, 0, buka, android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+                  nb.setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(judul).setContentText(isi).setContentIntent(pi).setAutoCancel(true);
+                  nm.notify(1, nb.build());
+                });
+              }
               @JavascriptInterface public void keluar() { runOnUiThread(() -> finish()); }
 
               @JavascriptInterface public void saveFile(final String nama, final String isi) {
