@@ -1776,7 +1776,8 @@ const pfAkun=prof,pfId=()=>'i'+Date.now().toString(36),
 pfTgl=s=>s?new Date(s+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'',
 pfBln=(b,n)=>{const d=new Date(+b.slice(0,4),+b.slice(5,7)-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const pfF={
-identitas:[['kode','Kode toko'],['alamat','Alamat'],['kota','Kota'],['telepon','Telepon toko','tel'],['jam','Jam operasional'],['buka','Tanggal buka','date']],
+identitas:[['kode','Kode toko'],['alamat','Alamat'],['kota','Kota'],['jam_weekday','Jam operasional weekday (Senin–Jumat)'],['jam_weekend','Jam operasional weekend (Sabtu–Minggu)']],
+reklame:[['cv','Nama CV'],['skpd','No. SKPD'],['muka','Jumlah muka',['1','2']],['mulai','Masa pajak mulai','date'],['akhir','Masa pajak berakhir','date']],
 karyawan:[['foto','Foto profil','foto'],['nama','Nama karyawan'],['nik','NIK (16 digit)'],['alamat','Alamat'],['jabatan','Jabatan'],['hp','Nomor HP / WhatsApp','tel'],['email','Email','email'],['masuk','Tanggal masuk','date'],['kontrak','Jenis kontrak',['PKWT','PKWTT']],['akhir','Akhir kontrak PKWT','date'],['dnama','Nama kontak darurat'],['dhub','Hubungan (ibu, suami, kakak…)'],['dhp','Nomor kontak darurat','tel'],['status','Status',['Aktif','Cuti','Nonaktif']],['pj','Penanggung jawab toko',['Tidak','Ya']]],
 tagihan:[['nama','Nama tagihan (listrik, air, internet…)'],['nomor','Nomor pelanggan'],['nominal','Perkiraan nominal (Rp)','rp'],['tempo','Jatuh tempo tiap tanggal (1–31)','number']],
 fasilitas:[['nama','Nama fasilitas (AC, CCTV, APAR…)'],['jumlah','Jumlah','number'],['kondisi','Kondisi',['Baik','Perlu perbaikan','Rusak']],['catatan','Catatan']],
@@ -1785,7 +1786,14 @@ function pfStatus(x){const h=today(),b=h.slice(0,7),d=+h.slice(8),dim=m=>new Dat
 if(x.lunas===b){const s=dim(b)-d+due(pfBln(b,1));return s<=7?['w',`Berikutnya ${s} hari lagi`]:['ok','Lunas bulan ini']}
 if(x.lunas&&x.lunas<pfBln(b,-1))return['bad','Menunggak'];
 const s=due(b)-d;return s<0?['bad',`Terlambat ${-s} hari`]:s===0?['bad','Jatuh tempo hari ini']:s<=7?['w',`${s} hari lagi`]:['',`Belum dibayar, tgl ${x.tempo}`]}
+function pfReklame(x){const h=today(),z=x.akhir;if(!z)return['','Masa pajak belum diisi'];
+const hari=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5),n=hari(h,z);
+if(n<0)return['bad',`Sudah habis ${-n} hari lalu`];if(n===0)return['bad','Habis hari ini'];
+const maju=m=>{const b=pfBln(h.slice(0,7),m),d=Math.min(+h.slice(8),new Date(+b.slice(0,4),+b.slice(5),0).getDate());return b+'-'+String(d).padStart(2,'0')};
+let m=0;while(maju(m+1)<=z)m++;const s=hari(maju(m),z);
+return[n<7?'bad':'ok','Sisa '+[m&&m+' bulan',s&&s+' hari'].filter(Boolean).join(' ')]}
 function pfAlarm(D){const L=[];
+(D.reklame||[]).forEach(x=>{const[c,t]=pfReklame(x);if(c==='bad')L.push([c,'Pajak reklame '+x.cv,t])});
 (D.tagihan||[]).forEach(x=>{const[c,t]=pfStatus(x);if(c==='bad'||c==='w')L.push([c,'Tagihan '+x.nama,t])});
 (D.fasilitas||[]).forEach(x=>{if(x.kondisi!=='Baik')L.push([x.kondisi==='Rusak'?'bad':'w',x.nama,x.kondisi])});
 pfKry(D).forEach(x=>{const n=pfSisa(x);if(x.status!=='Nonaktif'&&n!==null&&n<=30)L.push([n<0?'bad':'w','Kontrak '+x.nama,n<0?'Sudah berakhir':n+' hari lagi'])});
@@ -1809,6 +1817,7 @@ const html=`<div class=pt>${adminLihat?kryPilih('pft'):''}<section class=pt-top>
 <section class="cd pt-s">${kepala('Identitas toko',"pfUbahObj('identitas','Identitas toko')",'Ubah')}${isi('identitas',I)}</section>
 <button type=button class="cd pt-nav" onclick="pfKaryawan()"><div><b>Penanggung jawab toko</b><small>${esc(pfKry(D).find(x=>x.pj==='Ya')?.nama||'Belum ditentukan')}</small><small>${pfKry(D).length} karyawan</small></div><i aria-hidden=true><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i></button>
 <section class="cd pt-s">${kepala('Tagihan operasional',"pfItem('tagihan')",'Tambah')}${T.map(x=>{const[c,t]=pfStatus(x),ok=x.lunas===today().slice(0,7);return `<div class=pt-r><button type=button class=pt-i onclick="pfItem('tagihan','${x.id}')"><b>${esc(x.nama)}</b><small>${x.nominal?rp(x.nominal):''} ${x.nomor?'No. '+esc(x.nomor):''}</small>${cap(c,t)}</button><button type=button class=pt-b aria-pressed=${ok} onclick="pfTanda('tagihan','${x.id}')">${ok?'<svg class=ck viewBox="0 0 24 24" aria-hidden=true><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Lunas':'Tandai lunas'}</button></div>`}).join('')||'<p class=mu>Belum ada tagihan.</p>'}</section>
+<section class="cd pt-s">${kepala('Pajak Reklame',"pfItem('reklame')",'Tambah')}${(D.reklame||[]).map(x=>{const[c,t]=pfReklame(x);return `<div class=pt-r><button type=button class=pt-i onclick="pfItem('reklame','${x.id}')"><b>${esc(x.cv)}</b><small>No. SKPD ${esc(x.skpd)}, ${esc(x.muka)} muka</small><small>Masa pajak ${pfTgl(x.mulai)} – ${pfTgl(x.akhir)}</small>${cap(c,t)}</button></div>`}).join('')||'<p class=mu>Belum ada pajak reklame.</p>'}</section>
 <section class="cd pt-s">${kepala('Informasi fasilitas toko',"pfItem('fasilitas')",'Tambah')}${F.map(x=>`<div class=pt-r><button type=button class=pt-i onclick="pfItem('fasilitas','${x.id}')"><b>${esc(x.nama)}</b><small>${x.jumlah?esc(x.jumlah)+' unit. ':''}${esc(x.catatan)}</small></button>${cap(x.kondisi==='Baik'?'ok':x.kondisi==='Rusak'?'bad':'w',x.kondisi)}</div>`).join('')||'<p class=mu>Belum ada fasilitas.</p>'}</section>
 <section class="cd pt-s">${kepala('Monitoring dan pengingat',"pfItem('ingat')",'Tambah')}${A.map(([c,n,t])=>`<div class=pt-r><div class=pt-i><b>${esc(n)}</b></div>${cap(c,t)}</div>`).join('')}${R.map(x=>{const h=today(),c=x.selesai?'ok':x.tanggal<h?'bad':x.tanggal===h?'w':'';return `<div class=pt-r><button type=button class=pt-i onclick="pfItem('ingat','${x.id}')"><b>${esc(x.judul)}</b>${cap(c,pfTgl(x.tanggal))}</button><button type=button class=pt-b aria-pressed=${!!x.selesai} onclick="pfTanda('ingat','${x.id}')">${x.selesai?'<svg class=ck viewBox="0 0 24 24" aria-hidden=true><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Selesai':'Tandai selesai'}</button></div>`}).join('')}${A.length+R.length?'':'<p class=mu>Tidak ada yang perlu ditindaklanjuti.</p>'}</section>${pfKaki(email)}</div>`;
 const m=$('#app main');if(m)m.innerHTML=html}
@@ -1822,6 +1831,8 @@ d.querySelector('[data-x]').onclick=()=>d.close();
 const salah=m=>{const p=d.querySelector('.pf-err');p.textContent=m;p.hidden=false};
 d.querySelector('[data-ok]').onclick=async e=>{d.querySelector('.pf-err').hidden=true;const v={};pfF[k].forEach(([n,,t])=>{if(t==='foto'){v[n]=o[n]||'';return}const x=d.querySelector(`[name=${n}]`).value.trim();v[n]=t==='rp'?(x?angkaOmzet(x):''):x});
 if(k==='tagihan'&&!(v.nama&&+v.tempo>=1&&+v.tempo<=31))return salah('Isi nama dan tanggal jatuh tempo 1–31');
+if(k==='reklame'&&!(v.cv&&v.skpd&&v.mulai&&v.akhir))return salah('Isi nama CV, no. SKPD, dan masa pajak');
+if(k==='reklame'&&v.akhir<v.mulai)return salah('Tanggal berakhir harus setelah tanggal mulai');
 if(k==='fasilitas'&&!v.nama)return salah('Isi nama fasilitas');
 if(k==='ingat'&&!(v.judul&&v.tanggal))return salah('Isi pengingat dan tanggal');
 if(v.nik&&!/^\d{16}$/.test(v.nik))return salah('NIK harus 16 digit angka');
@@ -1829,9 +1840,9 @@ const b=e.target;b.disabled=true;const f=d.querySelector('input[type=file]')?.fi
 if(f){try{const path=`${pfSid}/pf-${pfId()}.jpg`,{error}=await sb.storage.from('laporan').upload(path,await ltKecil(f),{contentType:'image/jpeg'});if(error)throw error;v.foto=path}catch(x){b.disabled=false;return toast('Foto gagal diunggah: '+x.message)}}
 if(await simpan(v).catch(()=>false)){d.close();toast('Data tersimpan')}else{b.disabled=false;salah(($('#t').classList.contains('on')&&$('#t').textContent)||'Belum tersimpan. Cek koneksi lalu coba lagi.')}};
 if(hapus)d.querySelector('[data-h]').onclick=async()=>{d.close();if(await yakin('Hapus data ini?'))hapus()}}
-function pfUbahObj(k,judul){pfForm(judul,k,pfD[k]||{},v=>pfSimpan(D=>D[k]=v))}
+function pfUbahObj(k,judul){const o=pfD[k]||{};pfForm(judul,k,k==='identitas'?{jam_weekday:o.jam,jam_weekend:o.jam,...o}:o,v=>pfSimpan(D=>D[k]=v))}
 function pfItem(k,id){const x=(pfD[k]||[]).find(i=>i.id===id);
-pfForm((x?'Ubah ':'Tambah ')+({tagihan:'tagihan',fasilitas:'fasilitas',ingat:'pengingat'})[k],k,x||{},v=>pfSimpan(D=>{const L=D[k]||=[],i=L.findIndex(a=>a.id===id);if(i<0)L.push({id:pfId(),...v});else L[i]={...L[i],...v}}),x&&(()=>pfSimpan(D=>D[k]=(D[k]||[]).filter(a=>a.id!==id))))}
+pfForm((x?'Ubah ':'Tambah ')+({tagihan:'tagihan',reklame:'pajak reklame',fasilitas:'fasilitas',ingat:'pengingat'})[k],k,x||{},v=>pfSimpan(D=>{const L=D[k]||=[],i=L.findIndex(a=>a.id===id);if(i<0)L.push({id:pfId(),...v});else L[i]={...L[i],...v}}),x&&(()=>pfSimpan(D=>D[k]=(D[k]||[]).filter(a=>a.id!==id))))}
 function pfTanda(k,id){pfSimpan(D=>{const x=(D[k]||[]).find(i=>i.id===id);if(!x)return;if(k==='ingat')x.selesai=!x.selesai;else{const b=today().slice(0,7);x.lunas=x.lunas===b?pfBln(b,-1):b}})}
 </script><style>.pt{display:grid;gap:14px}.pt-top{display:flex;gap:14px;align-items:center;padding:18px;border-radius:22px;background:#17191f;color:#fff;border-bottom:4px solid #d81f2a}.pt-top .av{width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:16px;background:#d81f2a;color:#fff;font-weight:700;font-size:20px}.pt-top b{display:block;font-size:18px}.pt-top small{color:#b4b4bc}
 .pt-s{min-width:0;overflow-wrap:anywhere}.pt-h{display:flex;justify-content:space-between;align-items:center;gap:10px}#app .pt-h h3{font-size:15px;margin:0}.pt-h button,.pt-b{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--bd);border-radius:10px;background:none;color:var(--tx);font-size:12px;font-weight:600}
