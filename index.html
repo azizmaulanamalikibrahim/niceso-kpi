@@ -756,6 +756,12 @@ body[data-page=datakpi] main,body[data-page=datakpi] main>*{animation:none!impor
 #app .dk-pills button,#app .dk-pills button[aria-pressed=true]{position:relative;z-index:1;background:transparent;box-shadow:none}
 #app .dk-pills button[aria-pressed=true]{color:#fff}
 </style>
+<style id="tren-bulan">
+.tb{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px}.tb-kol{display:flex;flex-direction:column;gap:5px;min-width:0;text-align:center}
+.tb-kol u{display:flex;align-items:flex-end;justify-content:center;height:96px;border-bottom:1px solid var(--bd);text-decoration:none}.tb-kol i{display:block;width:min(100%,18px);border-radius:4px 4px 1px 1px;background:#e6a1a4}.tb-kol.we i{background:var(--r)}.tb-kol i.kosong{background:var(--bd)}
+.tb-kol small{font-size:9px;line-height:1;color:var(--mu);font-variant-numeric:tabular-nums}.tb-kol.we small{color:var(--r);font-weight:700}
+.tb-ket{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:10px;color:var(--mu)}.tb-ket i{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:3px;background:#e6a1a4}.tb-ket i.we{background:var(--r)}
+</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -867,9 +873,7 @@ function tokoDashboard(c,o1,el,last){
  ${bar('UPT',nf(c.utp),c.tg&&+c.tg.utp?nf(c.tg.utp):'—',c.pu)}
  <div class=bt><span class=mu>Proyeksi akhir bulan</span><b>${rp(c.proj)}${T?' · '+nf(c.proj/T*100)+'% target':''}</b></div>
  </section>
- <section class=cd><div class=hd><b>Tren omzet harian</b><span class=mu>${hari.length} hari terinput</span></div>
- <div class=gr>${Array.from({length:last},(_,i)=>`<i title="Tanggal ${i+1}: ${rp(H[i+1]||0)}" style="height:${Math.max(2,(H[i+1]||0)/max*100)}%"></i>`).join('')}</div>
- <div class=hd><small class=mu>01</small><small class=mu>${String(last).padStart(2,'0')}</small></div></section>`;
+ ${trenBulan('Tren omzet harian',H)}`;
 }
 
 function rencana(c,el,last){const t=c.tg;if(!t)return '<section class=cd><b>Evaluasi & action plan</b><p class=mu>Target bulan ini belum diisi.</p></section>';
@@ -1110,10 +1114,10 @@ ${trenOmzetArea(D,hr,kini)}
 ${rincianOmzetAdmin(L,D,hr,kini,last)}
 ${kini&&belum.length?`<section class="cd pending-stores"><div class=hd><b>Toko belum input hari ini</b><span class="ins-status warn">${belum.length} toko</span></div><p class=mu>${belum.map(x=>esc(x.s.name)).join(', ')}</p><button class=b2 onclick="go('datakpi')">Periksa data KPI ${ik('ext')}</button></section>`:''}
 <div class=admin-lower-grid><div class=admin-lower-main>${intelArea(L,D,el,last,kini)}</div><div class=admin-lower-side><section class=cd><div class=hd><b>Peringkat toko</b><span class=mu>${L.length} toko</span></div>${L.map((x,i)=>`<details class=tr><summary><span class=rk>${i+1}</span><span class=nm>${esc(x.s.name)}<small class=mu>${rp(x.c.o)} omzet bulan ini</small></span>${x.laju==null?'<span class=mu>–</span>':`<span class="pl2 ${warna(x.laju)}">${Math.round(x.p*100)}%</span>`}</summary>${brs('Target bulanan',x.T?rp(x.T):'–')}${brs('Sisa target',x.T?rp(Math.max(0,x.T-x.c.o)):'–')}${brs('ATV',rp(x.c.atv))}${brs('UPT',nf(x.c.utp))}${brs('Proyeksi',rp(x.c.proj))}<button class=b1 style="width:100%;margin-top:10px" onclick="datakpi('${x.s.id}')">Detail & ubah data</button><button class=b2 onclick="masuk('${x.s.id}')">Lihat sebagai toko</button></details>`).join('')||'<p class=mu>Belum ada toko.</p>'}<small class=mu>Urutan berdasarkan persentase pencapaian target omzet.</small></section><button class="b2 admin-manage-btn" onclick="go('tgt')">Kelola target bulanan ${ik('ext')}</button>${targetHarian(stores)}</div></div>`);gulir()}
-function trenOmzetArea(D,hr,kini){
-const [y,m]=ym.split('-').map(Number),akhir=kini?+hr.slice(8):new Date(y,m,0).getDate(),awal=Math.max(1,akhir-13),map={};(D.r||[]).forEach(x=>{map[x.day]=(map[x.day]||0)+(+x.omzet||0)});
-const data=[];for(let d=awal;d<=akhir;d++){const day=ym+'-'+String(d).padStart(2,'0'),date=new Date(y,m-1,d),weekend=date.getDay()===0||date.getDay()===6;data.push({d,v:map[day]||0,weekend})}const max=Math.max(1,...data.map(x=>x.v)),total=data.reduce((a,x)=>a+x.v,0),avg=data.length?total/data.length:0;
-return `<section class="cd trend-panel"><div class=hd><div><b>Tren omzet harian area</b><small class=mu>${awal}–${akhir} ${BLN[m-1]} · ${data.length} hari</small></div><span class=trend-total>${rp(total)}</span></div><div class=trend-bars role=img aria-label="Grafik omzet harian area ${BLN[m-1]}">${data.map(x=>`<div class="trend-col ${x.weekend?'weekend':''}" title="${x.d} ${BLN[m-1]}: ${rp(x.v)}"><i style="height:${Math.max(3,x.v/max*100)}%"></i><small>${x.d%2===0||x.d===awal?x.d:''}</small></div>`).join('')}</div><div class=trend-foot><span><i class="trend-key weekday"></i> Weekday</span><span><i class="trend-key weekend"></i> Weekend</span><span class=mu>Rata-rata ${rp(avg)}/hari</span></div></section>`}
+function trenOmzetArea(D){const h={};(D.r||[]).forEach(x=>{if(x.day.slice(0,7)===ym){const d=+x.day.slice(8);h[d]=(h[d]||0)+(+x.omzet||0)}});return trenBulan('Tren omzet harian area',h)}
+function trenBulan(judul,H){const[y,m]=ym.split('-').map(Number),last=new Date(y,m,0).getDate(),isi=Object.values(H).filter(v=>v>0),total=isi.reduce((a,v)=>a+v,0),max=Math.max(1,...isi),separuh=Math.ceil(last/2);
+const kol=d=>{if(d>last)return '<div class=tb-kol></div>';const v=H[d]||0,we=[0,6].includes(new Date(y,m-1,d).getDay()),t=String(d).padStart(2,'0');return `<div class="tb-kol ${we?'we':''}" title="${t} ${BLN[m-1]} (${we?'weekend':'weekday'}): ${v?rp(v):'belum ada data'}"><u><i class="${v?'':'kosong'}" style="height:${v?Math.max(3,v/max*100):3}%"></i></u><small>${t}</small></div>`};
+return `<section class="cd trend-panel"><div class=hd><div><b>${judul}</b><small class=mu>${BLN[m-1]} ${y} · ${isi.length} hari terinput</small></div><span class=trend-total>${rp(total)}</span></div>${[1,separuh+1].map(a=>`<div class=tb style="--n:${separuh}" role=img aria-label="Omzet harian mulai tanggal ${a}">${Array.from({length:separuh},(_,i)=>kol(a+i)).join('')}</div>`).join('')}<div class=tb-ket><span><i></i>Weekday</span><span><i class=we></i>Weekend</span><span>Rata-rata ${rp(isi.length?total/isi.length:0)}/hari</span></div></section>`}
 /* Rincian omzet admin: realisasi bulan berjalan, bukan proyeksi */
 function rincianOmzetAdmin(L,D,hr,kini,last){
 const batas=kini?hr:ym+'-'+String(last).padStart(2,'0'),tgl=d=>new Date(d+'T12:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
