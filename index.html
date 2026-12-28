@@ -1733,4 +1733,65 @@ g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,c.height-t,c.width,t);g.fillStyle='#e
 v.hidden=true;c.hidden=false;bidik.hidden=true;hasil.hidden=false;info.textContent='Periksa hasil foto'}
 if(a==='pakai')c.toBlob(b=>{if(!b)return toast('Foto gagal diproses');d.close();evUnggah({files:[new File([b],'kamera.jpg',{type:'image/jpeg'})],value:'',closest:()=>box,parentNode:btn})},'image/jpeg',.85)};
 mulai()}
-</script></body></html>
+/* profil toko */
+let pfD=null,pfSid='';
+const pfAkun=prof,pfId=()=>'i'+Date.now().toString(36),
+pfTgl=s=>s?new Date(s+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'',
+pfBln=(b,n)=>{const d=new Date(+b.slice(0,4),+b.slice(5,7)-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const pfF={
+identitas:[['kode','Kode toko'],['alamat','Alamat'],['kota','Kota'],['telepon','Telepon toko','tel'],['jam','Jam operasional'],['buka','Tanggal buka','date']],
+pj:[['nama','Nama'],['jabatan','Jabatan'],['hp','Nomor HP / WhatsApp','tel'],['email','Email','email'],['wakil','Wakil / pengganti']],
+tagihan:[['nama','Nama tagihan (listrik, air, internet…)'],['nomor','Nomor pelanggan'],['nominal','Perkiraan nominal (Rp)','rp'],['tempo','Jatuh tempo tiap tanggal (1–31)','number']],
+fasilitas:[['nama','Nama fasilitas (AC, CCTV, APAR…)'],['jumlah','Jumlah','number'],['kondisi','Kondisi',['Baik','Perlu perbaikan','Rusak']],['catatan','Catatan']],
+ingat:[['judul','Yang perlu diingat'],['tanggal','Tanggal','date']]};
+function pfStatus(x){const h=today(),b=h.slice(0,7),d=+h.slice(8),dim=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate(),due=m=>Math.min(+x.tempo,dim(m));
+if(x.lunas===b){const s=dim(b)-d+due(pfBln(b,1));return s<=7?['w',`Berikutnya ${s} hari lagi`]:['ok','Lunas bulan ini']}
+if(x.lunas&&x.lunas<pfBln(b,-1))return['bad','Menunggak'];
+const s=due(b)-d;return s<0?['bad',`Terlambat ${-s} hari`]:s===0?['bad','Jatuh tempo hari ini']:s<=7?['w',`${s} hari lagi`]:['',`Belum dibayar, tgl ${x.tempo}`]}
+function pfAlarm(D){const L=[];
+(D.tagihan||[]).forEach(x=>{const[c,t]=pfStatus(x);if(c==='bad'||c==='w')L.push([c,'Tagihan '+x.nama,t])});
+(D.fasilitas||[]).forEach(x=>{if(x.kondisi!=='Baik')L.push([x.kondisi==='Rusak'?'bad':'w',x.nama,x.kondisi])});
+return L}
+prof=async function(){if(me.role!=='store')return pfAkun();view='prof';const sid=String(me.store_id);if(pfSid!==sid){pfD=null;pfSid=sid}
+shell('Profil',pfD?'':'<p class=mu>Memuat…</p>');if(pfD)pfGambar('');
+const[{data:{session}},r]=await Promise.all([sb.auth.getSession(),sb.from('profil_toko').select('data').eq('store_id',sid).maybeSingle()]);
+if(view!=='prof'||pfSid!==sid||String(me.store_id)!==sid)return;
+if(r.error){pfD=null;return shell('Profil',`<section class=cd><b>Profil belum bisa dimuat</b><p class=mu>Pastikan profil_toko.sql sudah dijalankan di Supabase. (${esc(r.error.message)})</p><button class=b2 onclick="prof()">Coba lagi</button></section>`+pfKaki(session?.user.email))}
+pfD=r.data?.data||{};pfGambar(session?.user.email)};
+let pfEm='';
+function pfKaki(e){if(e)pfEm=e;return `<section class="cd pt-s"><small class=mu>${adm?'Email admin':'Email akun'}</small><div>${esc(pfEm)}</div><button class=b1 onclick="${adm?'balik()':'sb.auth.signOut().then(showLogin)'}">${adm?'Kembali ke Admin':'Keluar'}</button></section>`}
+function pfGambar(email){const D=pfD,I=D.identitas||{},P=D.pj||{},T=D.tagihan||[],F=D.fasilitas||[],R=[...(D.ingat||[])].sort((a,b)=>a.selesai-b.selesai||a.tanggal.localeCompare(b.tanggal)),A=pfAlarm(D);
+const kepala=(j,a,l)=>`<div class=pt-h><h3>${j}</h3><button type=button onclick="${a}">${l}</button></div>`,
+isi=(k,o)=>{const L=pfF[k].filter(f=>o[f[0]]);return L.length?`<dl>${L.map(([n,l,t])=>`<div><dt>${l}</dt><dd>${esc(t==='date'?pfTgl(o[n]):o[n])}</dd></div>`).join('')}</dl>`:'<p class=mu>Belum diisi.</p>'},
+wa=String(P.hp||'').replace(/\D/g,'').replace(/^0/,'62'),cap=(c,t)=>`<em class="pt-c ${c}">${esc(t)}</em>`;
+const html=`<div class=pt><section class=pt-top><div class=av>${ini()}</div><div><b>${esc(stName(me.store_id))}</b><small>${esc([I.kode,I.kota].filter(Boolean).join(', ')||'Profil toko')}</small></div></section>
+<section class="cd pt-s">${kepala('Identitas toko',"pfUbahObj('identitas','Identitas toko')",'Ubah')}${isi('identitas',I)}</section>
+<section class="cd pt-s">${kepala('Penanggung jawab toko',"pfUbahObj('pj','Penanggung jawab')",'Ubah')}${isi('pj',P)}${wa?`<div class=pt-ak><a href="tel:+${wa}">Telepon</a><a href="https://wa.me/${wa}">WhatsApp</a></div>`:''}</section>
+<section class="cd pt-s">${kepala('Tagihan operasional',"pfItem('tagihan')",'Tambah')}${T.map(x=>{const[c,t]=pfStatus(x),ok=x.lunas===today().slice(0,7);return `<div class=pt-r><button type=button class=pt-i onclick="pfItem('tagihan','${x.id}')"><b>${esc(x.nama)}</b><small>${x.nominal?rp(x.nominal):''} ${x.nomor?'No. '+esc(x.nomor):''}</small>${cap(c,t)}</button><button type=button class=pt-b aria-pressed=${ok} onclick="pfTanda('tagihan','${x.id}')">${ok?'Lunas ✓':'Tandai lunas'}</button></div>`}).join('')||'<p class=mu>Belum ada tagihan.</p>'}</section>
+<section class="cd pt-s">${kepala('Informasi fasilitas toko',"pfItem('fasilitas')",'Tambah')}${F.map(x=>`<div class=pt-r><button type=button class=pt-i onclick="pfItem('fasilitas','${x.id}')"><b>${esc(x.nama)}</b><small>${x.jumlah?esc(x.jumlah)+' unit. ':''}${esc(x.catatan)}</small></button>${cap(x.kondisi==='Baik'?'ok':x.kondisi==='Rusak'?'bad':'w',x.kondisi)}</div>`).join('')||'<p class=mu>Belum ada fasilitas.</p>'}</section>
+<section class="cd pt-s">${kepala('Monitoring dan pengingat',"pfItem('ingat')",'Tambah')}${A.map(([c,n,t])=>`<div class=pt-r><div class=pt-i><b>${esc(n)}</b></div>${cap(c,t)}</div>`).join('')}${R.map(x=>{const h=today(),c=x.selesai?'ok':x.tanggal<h?'bad':x.tanggal===h?'w':'';return `<div class=pt-r><button type=button class=pt-i onclick="pfItem('ingat','${x.id}')"><b>${esc(x.judul)}</b>${cap(c,pfTgl(x.tanggal))}</button><button type=button class=pt-b aria-pressed=${!!x.selesai} onclick="pfTanda('ingat','${x.id}')">${x.selesai?'Selesai ✓':'Tandai selesai'}</button></div>`}).join('')}${A.length+R.length?'':'<p class=mu>Tidak ada yang perlu ditindaklanjuti.</p>'}</section>${pfKaki(email)}</div>`;
+const m=$('#app main');if(m)m.innerHTML=html}
+async function pfSimpan(ubah){const sid=pfSid,r=await sb.from('profil_toko').select('data').eq('store_id',sid).maybeSingle();
+if(r.error){toast('Gagal: '+r.error.message);return false}
+const D=r.data?.data||{};ubah(D);const{error}=await sb.from('profil_toko').upsert({store_id:sid,data:D,updated_at:new Date().toISOString()});
+if(error){toast('Gagal: '+error.message);return false}
+if(pfSid===sid){pfD=D;if(view==='prof')pfGambar('')}return true}
+function pfForm(judul,k,o,simpan,hapus){const d=shDialog(`<h3>${judul}</h3>${pfF[k].map(([n,l,t])=>`<label>${l}${Array.isArray(t)?`<select name=${n}>${t.map(v=>`<option ${o[n]===v?'selected':''}>${v}</option>`).join('')}</select>`:`<input name=${n} maxlength=200 ${t==='rp'?'inputmode=numeric oninput="formatOmzet(this)"':`type=${t||'text'}`} value="${esc(t==='rp'&&o[n]?nf(o[n]):o[n])}">`}</label>`).join('')}<div class=sh-act>${hapus?'<button class=b2 data-h>Hapus</button>':''}<button class=b2 data-x>Batal</button><button class=b1 data-ok>Simpan</button></div>`);
+d.querySelector('[data-x]').onclick=()=>d.close();
+d.querySelector('[data-ok]').onclick=async e=>{const v={};pfF[k].forEach(([n,,t])=>{const x=d.querySelector(`[name=${n}]`).value.trim();v[n]=t==='rp'?(x?angkaOmzet(x):''):x});
+if(k==='tagihan'&&!(v.nama&&+v.tempo>=1&&+v.tempo<=31))return toast('Isi nama dan tanggal jatuh tempo 1–31');
+if(k==='fasilitas'&&!v.nama)return toast('Isi nama fasilitas');
+if(k==='ingat'&&!(v.judul&&v.tanggal))return toast('Isi pengingat dan tanggal');
+const b=e.target;b.disabled=true;if(await simpan(v)){d.close();toast('Data tersimpan')}else b.disabled=false};
+if(hapus)d.querySelector('[data-h]').onclick=async()=>{d.close();if(await yakin('Hapus data ini?'))hapus()}}
+function pfUbahObj(k,judul){pfForm(judul,k,pfD[k]||{},v=>pfSimpan(D=>D[k]=v))}
+function pfItem(k,id){const x=(pfD[k]||[]).find(i=>i.id===id);
+pfForm((x?'Ubah ':'Tambah ')+({tagihan:'tagihan',fasilitas:'fasilitas',ingat:'pengingat'})[k],k,x||{},v=>pfSimpan(D=>{const L=D[k]||=[],i=L.findIndex(a=>a.id===id);if(i<0)L.push({id:pfId(),...v});else L[i]={...L[i],...v}}),x&&(()=>pfSimpan(D=>D[k]=(D[k]||[]).filter(a=>a.id!==id))))}
+function pfTanda(k,id){pfSimpan(D=>{const x=(D[k]||[]).find(i=>i.id===id);if(!x)return;if(k==='ingat')x.selesai=!x.selesai;else{const b=today().slice(0,7);x.lunas=x.lunas===b?pfBln(b,-1):b}})}
+</script><style>.pt{display:grid;gap:14px}.pt-top{display:flex;gap:14px;align-items:center;padding:18px;border-radius:22px;background:#17191f;color:#fff;border-bottom:4px solid #d81f2a}.pt-top .av{width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:16px;background:#d81f2a;color:#fff;font-weight:700;font-size:20px}.pt-top b{display:block;font-size:18px}.pt-top small{color:#b4b4bc}
+.pt-s{min-width:0;overflow-wrap:anywhere}.pt-h{display:flex;justify-content:space-between;align-items:center;gap:10px}#app .pt-h h3{font-size:15px;margin:0}.pt-h button,.pt-b{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--bd);border-radius:10px;background:none;color:var(--tx);font-size:12px;font-weight:600}
+.pt dl{margin:0}.pt dl div{display:grid;grid-template-columns:40% 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:13px}.pt dl div:last-child{border:0}.pt dt{color:var(--mu)}.pt dd{margin:0;font-weight:500}
+.pt-r{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}.pt-r:last-child{border:0}.pt-i{flex:1;min-width:0;display:grid;justify-items:start;gap:3px;padding:0;border:0;background:none;color:var(--tx);text-align:left;font-size:13px}.pt-i small{color:var(--mu)}
+.pt-c{font-style:normal;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--mu)}.pt-c.ok{color:#16853f;background:#16853f1a}.pt-c.w{color:#a16207;background:#eab30822}.pt-c.bad{color:#d81f2a;background:#d81f2a1a}
+.pt-ak{display:flex;gap:8px;margin-top:8px}.pt-ak a{flex:1;text-align:center;padding:10px;border-radius:10px;border:1px solid var(--bd);color:var(--tx);text-decoration:none;font-size:13px;font-weight:600}.pt .b1{width:100%;margin-top:12px}.shd input,.shd select{box-sizing:border-box;width:100%}</style>
+</body></html>
