@@ -820,6 +820,14 @@ body[data-role=admin] #sd a.ev-link,body[data-role=admin] #sd a[onclick="go('mon
 .nb button{position:relative;min-width:0}.nb button span{white-space:nowrap}
 .nb button .nt{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:99px;background:#d81f2a;color:#fff;font-size:10px;line-height:18px}
 </style>
+<style id="cam-style">
+.ep-aksi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}#app .ep-aksi label,.ep-aksi label{margin:0}
+#app .ep-aksi .ep-cam,.ep-aksi .ep-cam{min-height:46px;border:0;border-radius:14px;background:#141416;color:#fff;font-size:12px;font-weight:600}
+dialog.cam{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:env(safe-area-inset-top,0px) 0 calc(env(safe-area-inset-bottom,0px) + 14px);border:0;background:#000;color:#fff;display:flex;flex-direction:column}
+.cam video,.cam canvas{flex:1;min-height:0;width:100%;object-fit:contain}.cam [hidden]{display:none!important}.cam p{margin:8px;text-align:center;font-size:12px}
+.cam>div{display:flex;justify-content:space-around;align-items:center;gap:12px;padding:0 16px}.cam button{min-width:80px;min-height:46px;border:0;border-radius:99px;background:#ffffff24;color:#fff;font-weight:600}
+.cam .cam-jepret{min-width:70px;width:70px;height:70px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 4px #000,inset 0 0 0 7px #fff}.cam .cam-jepret:disabled{opacity:.4}.cam .cam-pakai{background:#d81f2a;flex:1}
+</style>
 </head><body><div id="app"></div><div id="t"></div>
 <script>
 const $=s=>document.querySelector(s),sb=supabase.createClient(CFG.URL,CFG.KEY);
@@ -1679,7 +1687,7 @@ btn.disabled=true;const{error}=await sb.rpc('ev_lapor_detail',{p_id:id,p_status:
 const evAlbum={},evUrl={};
 const evAfter=r=>evDraf[r.id]?._foto??r.jawab?._foto??{};
 const evFoto=(list,buang)=>list?.length?`<div class=ef>${list.map((f,i)=>`<figure><img data-p="${esc(f)}" src="${evUrl[f]||''}" alt="Foto ${i+1}" onclick="evLihat(this)">${buang?`<button type=button aria-label="Buang foto ${i+1}" data-i=${i} onclick="evBuang(this)">×</button>`:''}</figure>`).join('')}</div>`:'';
-const evPilih=(scope,k,list)=>`<div class=ep data-s="${scope}" data-k="${esc(k)}">${evFoto(list,true)}<label>＋ Tambah foto<input type=file hidden multiple accept="image/*" onchange="evUnggah(this)"></label></div>`;
+const evPilih=(scope,k,list)=>`<div class=ep data-s="${scope}" data-k="${esc(k)}">${evFoto(list,true)}<div class=ep-aksi><button type=button class=ep-cam onclick="evKamera(this)">Kamera</button><label>Galeri<input type=file hidden multiple accept="image/*" onchange="evUnggah(this)"></label></div></div>`;
 function evDaftar(box){const{s,k}=box.dataset;if(s==='op'||s==='baru'){const a=evAlbum[s]??={};return a[k]??=[]}const r=evR.find(x=>x.id===+s),d=evDraf[s]??={};d._foto??=JSON.parse(JSON.stringify(r.jawab?._foto||{}));return d._foto[k]??=[]}
 function evSegar(box){box.querySelector('.ef')?.remove();box.insertAdjacentHTML('afterbegin',evFoto(evDaftar(box),true));evMuatFoto()}
 async function evUnggah(input){const box=input.closest('.ep'),{s}=box.dataset,files=[...input.files],label=input.parentNode,list=evDaftar(box);
@@ -1697,4 +1705,24 @@ const opsEditFoto=opsEdit;opsEdit=function(id){opsEditFoto(id);evAlbum.op=JSON.p
 /* tampilan monitoring dan kunjungan */
 const kvTab=a=>`<div class=kv-tab>${[['monitor','Monitoring input'],['kunjungan','Kunjungan SPV']].map(t=>`<button aria-pressed="${a===t[0]}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')}</div>`;
 const opsEditBuka=opsEdit;opsEdit=function(id){const d=document.querySelector('.kv-form');if(d)d.open=true;opsEditBuka(id)};
+
+/* kamera berstempel untuk foto evaluasi */
+async function evKamera(btn){const box=btn.closest('.ep'),{s}=box.dataset;if(!navigator.mediaDevices?.getUserMedia)return toast('Kamera tidak tersedia di perangkat ini');
+const sid=s==='op'?$('#opStore').value:s==='baru'?box.closest('dialog').querySelector('[name=t]').value:evR.find(x=>x.id===+s)?.store_id,toko=stName(sid)||stores.find(x=>String(x.id)===String(sid))?.name||'';
+const d=document.createElement('dialog');d.className='cam';d.innerHTML='<video autoplay muted playsinline></video><canvas hidden></canvas><p role=status>Mencari lokasi…</p><div><button type=button data-a=tutup>Tutup</button><button type=button data-a=jepret class=cam-jepret aria-label="Ambil foto" disabled></button><button type=button data-a=balik>Balik</button></div><div hidden><button type=button data-a=ulang>Ulangi</button><button type=button data-a=pakai class=cam-pakai>Pakai foto</button></div>';
+document.body.append(d);d.showModal();const v=d.querySelector('video'),c=d.querySelector('canvas'),info=d.querySelector('p'),[bidik,hasil]=d.querySelectorAll(':scope>div'),jepret=d.querySelector('[data-a=jepret]');
+let stream,muka='environment',pos=null,gagalLok=false,tutup=false;
+const stop=()=>stream?.getTracks().forEach(t=>t.stop());
+const status=()=>{info.textContent=pos?`Lokasi siap · akurasi ±${Math.round(pos.accuracy)} m`:gagalLok?'Lokasi tidak tersedia. Aktifkan GPS dan izin lokasi.':'Mencari lokasi…'};
+const geo=navigator.geolocation?.watchPosition(p=>{pos=p.coords;status()},()=>{gagalLok=true;status()},{enableHighAccuracy:true,timeout:15000,maximumAge:10000});if(geo===undefined){gagalLok=true;status()}
+d.onclose=()=>{tutup=true;stop();if(geo!==undefined)navigator.geolocation.clearWatch(geo);d.remove()};
+async function mulai(){stop();jepret.disabled=true;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:muka,width:{ideal:1920},height:{ideal:1440}},audio:false});if(tutup)return stop();v.srcObject=stream;await v.play();jepret.disabled=false}catch(e){toast('Kamera tidak bisa dibuka. Periksa izin kamera.');d.close()}}
+d.onclick=e=>{const a=e.target.dataset?.a;if(a==='tutup')d.close();if(a==='balik'){muka=muka==='environment'?'user':'environment';mulai()}
+if(a==='ulang'){c.hidden=true;v.hidden=false;hasil.hidden=true;bidik.hidden=false;status()}
+if(a==='jepret'){if(!pos&&!gagalLok)return toast('Tunggu, lokasi sedang dicari');const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight));c.width=v.videoWidth*k;c.height=v.videoHeight*k;const g=c.getContext('2d');g.drawImage(v,0,0,c.width,c.height);
+const now=new Date,u=Math.round(c.width/34),baris=[now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),now.toLocaleTimeString('id-ID',{hour12:false,timeZoneName:'short'}),pos?`${pos.latitude.toFixed(6)}, ${pos.longitude.toFixed(6)} (±${Math.round(pos.accuracy)} m)`:'Lokasi tidak tersedia',toko+' · NICESO KPI'],t=u*1.45*baris.length+u*1.4;
+g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,c.height-t,c.width,t);g.fillStyle='#e0252f';g.fillRect(u*.7,c.height-t+u*.7,u*.22,t-u*1.4);g.fillStyle='#fff';g.textBaseline='top';baris.forEach((x,i)=>{g.font=`${i<2?700:500} ${u}px Poppins,sans-serif`;g.fillText(x,u*1.4,c.height-t+u*.8+i*u*1.45,c.width-u*2)});
+v.hidden=true;c.hidden=false;bidik.hidden=true;hasil.hidden=false;info.textContent='Periksa hasil foto'}
+if(a==='pakai')c.toBlob(b=>{if(!b)return toast('Foto gagal diproses');d.close();evUnggah({files:[new File([b],'kamera.jpg',{type:'image/jpeg'})],value:'',closest:()=>box,parentNode:btn})},'image/jpeg',.85)};
+mulai()}
 </script></body></html>
