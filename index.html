@@ -891,8 +891,11 @@ const score=po==null||pa==null||pu==null?null:Math.round((Math.min(po,1.2)*.5+Ma
 return{s,o,st,q,atv,utp,po,pa,pu,tg,score,proj:el?o/el*dim:0}}
 const ring=v=>`<div class="ring ${cl(v==null?null:v/100)}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx=60 cy=60 r=52 />${v?`<circle class=v cx=60 cy=60 r=52 pathLength=100 style="stroke-dashoffset:${100-Math.min(v,100)}"/>`:''}</svg><div><b>${v??'–'}${v==null?'':'<i>%</i>'}</b><small>${v==null?'Belum ada skor':v>=100?'Target tercapai':v>=90?'Hampir tercapai':'Perlu dikejar'}</small></div></div>`;
 let f1,f2,fm,hari=[];
-function rinci(){const L=hari.filter(x=>x.day>=f1&&x.day<=f2),sum=k=>L.reduce((a,r)=>a+ +r[k],0),o=sum('omzet'),st=sum('struk'),q=sum('qty');
-$('#dt').innerHTML=L.length?`<div class=pvw><div><small>Total omzet</small><b style="font-size:15px">${rp(o)}</b></div><div><small>Hari terinput</small><b style="font-size:15px">${L.length} hari</b></div></div><p class=mu>Total Transaksi ${nf(st)} · Total Item Terjual ${nf(q)} · ATV ${st?rp(o/st):'–'} · UPT ${st?nf(q/st):'–'}</p>${L.map(r=>`<div class=dr><div class=bt><b>${new Date(r.day+'T00:00').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'})}</b><b>${rp(r.omzet)}</b></div><p class=mu>Total Transaksi ${nf(r.struk)} · Total Item Terjual ${nf(r.qty)} · ATV ${r.struk?rp(r.omzet/r.struk):'–'} · UPT ${r.struk?nf(r.qty/r.struk):'–'}</p></div>`).join('')}`:'<p class=mu>Belum ada input pada rentang tanggal ini.</p>'}
+let rhSemua=false;
+function rinci(){const L=hari.filter(x=>x.day>=f1&&x.day<=f2),sum=k=>L.reduce((a,r)=>a+ +r[k],0),o=sum('omzet'),st=sum('struk'),q=sum('qty'),P=pola(me.store_id),maks=Math.max(1,...L.map(r=>+r.omzet)),
+angka=(t,i,oz)=>`<div class=rh-a>${[['Transaksi',nf(t)],['Item',nf(i)],['ATV',t?rp(Math.round(oz/t)):'–'],['UPT',t?nf(i/t):'–']].map(([l,v])=>`<div><small>${l}</small><b>${v}</b></div>`).join('')}</div>`;
+$('#dt').innerHTML=L.length?`<div class=rh-total><small>Total omzet, ${L.length} hari terinput</small><strong>${rp(o)}</strong><small>Rata-rata ${rp(Math.round(o/L.length))} per hari</small>${angka(st,q,o)}</div>${(rhSemua?L:L.slice(0,7)).map(r=>{const d=new Date(r.day+'T12:00'),we=akhirPekan(r.day),t=P&&P.T?(we?P.we:P.wd):0,c=t?Math.round(r.omzet/t*100):null;
+return `<article class=rh-h><div class=rh-tgl${we?' data-we':''}><b>${d.getDate()}</b><small>${d.toLocaleDateString('id-ID',{weekday:'short'})}</small></div><div class=rh-isi><div class=rh-atas><b>${rp(r.omzet)}</b>${c==null?'':`<em class="${c>=100?'ok':c>=80?'w':'bad'}">${c}%</em>`}</div><span class=rh-bar><i style="width:${r.omzet/maks*100}%"></i></span></div>${angka(+r.struk,+r.qty,+r.omzet)}</article>`}).join('')}${L.length>7?`<button type=button class=b2 onclick="rhSemua=!rhSemua;rinci()">${rhSemua?'Ringkas':'Tampilkan semua '+L.length+' hari'}</button>`:''}${P&&P.T?'<small class=mu>Persen dibandingkan target dasar harian (weekday atau weekend).</small>':''}`:'<p class=mu>Belum ada input pada rentang tanggal ini.</p>'}
 const shift=(v,n)=>{const[y,m]=v.split('-').map(Number),d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const dim=v=>{const[y,m]=v.split('-').map(Number);return new Date(y,m,0).getDate()};
 function hitung(data,v,cut){if(!data||!data.length)return null;const sum=a=>a.reduce((x,r)=>x+ +r.omzet,0);
@@ -942,7 +945,8 @@ function tokoDashboard(c,o1,el,last){
  ${metric('Transaksi',nf(c.st),'Bulan terpilih')}
  ${metric('Pertumbuhan MoM',g==null?'—':(g>=0?'+':'')+nf(g)+'%',o1==null?'Data pembanding tidak tersedia':'Dibanding periode bulan lalu')}
  </div>
- <section class=cd><div class=hd><b>Performa KPI</b><span class=mu>Skor gabungan</span></div>${ring(c.score)}
+ ${targetHarian([c.s])}
+  <section class=cd><div class=hd><b>Performa KPI</b><span class=mu>Skor gabungan</span></div>${ring(c.score)}
  <p class=mu style="text-align:center">Omzet 50% · ATV 25% · UPT 25%</p>
  ${bar('Omzet',rp(c.o),T?rp(T):'Target belum diatur',c.po)}
  ${bar('ATV',rp(c.atv),c.tg&&c.tg.atv?rp(c.tg.atv):'—',c.pa)}
@@ -1118,7 +1122,7 @@ atas+=kartuX('Laporan hari ini',brs('Omzet',rp(jml(H,'omzet')))+brs('Total Trans
 if(!A){const d=R.reduce((max,x)=>x.day>max?x.day:max,''),H=d?R.filter(x=>x.day===d):[];
 const tanggalTerakhir=d?new Date(d+'T12:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'';
 atas+=d?kartuX('Laporan terakhir',`<p class=mu>${tanggalTerakhir}</p>`+brs('Omzet',rp(jml(H,'omzet')))+brs('Total Transaksi',nf(jml(H,'struk')))+brs('Total Item Terjual',nf(jml(H,'qty')))):`<section class=cd><b>Laporan terakhir</b><p class=mu>Belum ada laporan pada periode ini.</p><button class=b1 onclick="go('in')">Input laporan</button></section>`}
-bawah+=targetHarian(toko);
+if(A)bawah+=targetHarian(toko);
 if(A||v==='kpi'){const S=toko.map(s=>{const t=+tg(s.id)?.omzet,p=t?jml(R.filter(x=>x.store_id===s.id),'omzet')/(t*el/last):null;return p==null?'':brs(esc(A?s.name:'Omzet vs target berjalan'),Math.round(p*100)+'%',warna(p))});
 if(!A){const c=calc(toko[0],R,tg(me.store_id),el,last);[['ATV',c.pa],['UPT',c.pu]].forEach(([n,p])=>{if(p!=null)S.push(brs(n,Math.round(p*100)+'%',warna(p)))})}
 if(S.join(''))bawah+=kartuX('Indikator performa',S.join('')+'<small class=mu>Hijau ≥100%, kuning 80–99%, merah di bawah 80%.</small>');
@@ -1930,5 +1934,13 @@ body.kb #app #lt-page#lt-page{padding-bottom:0}
 <style id=pf-baca>/* akun toko: profil hanya bisa dibaca, kecuali tandai lunas */
 body:not([data-role=admin]) :is(.pt-h button,.kx-top button,.kx-d [data-u],.pt-b[onclick*="'ingat'"]:not([aria-pressed=true])){display:none!important}
 body:not([data-role=admin]) :is(button.pt-i,.pt-b[onclick*="'ingat'"]){pointer-events:none}
+</style>
+<style id=rh-style>
+.rh-total{padding:18px;border-radius:18px;background:#1f1f21;color:#fff}.rh-total>small{display:block;color:#b4b4bc;font-size:11px}.rh-total>strong{display:block;font-size:28px;margin:2px 0}
+.rh-h{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px 12px;padding:12px;border:1px solid var(--bd);border-radius:16px}
+.rh-tgl{display:grid;place-content:center;text-align:center;height:48px;border-radius:12px;background:var(--bg)}.rh-tgl[data-we]{background:#d81f2a;color:#fff}.rh-tgl b{font-size:18px;line-height:1.1}.rh-tgl small{font-size:10px}
+.rh-isi{align-self:center;min-width:0}.rh-atas{display:flex;justify-content:space-between;align-items:center;gap:8px}.rh-atas b{font-size:17px}.rh-atas em{font-style:normal;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;color:#fff;background:#16853f}.rh-atas em.w{background:#eab308;color:#1f1f21}.rh-atas em.bad{background:#d81f2a}
+.rh-bar{display:block;height:6px;margin-top:6px;border-radius:9px;background:#8883}.rh-bar i{display:block;height:100%;border-radius:9px;background:#d81f2a}
+.rh-a{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-top:1px solid #8883;padding-top:8px}.rh-total .rh-a{margin-top:12px}.rh-a small,.rh-a b{display:block;overflow-wrap:anywhere}.rh-a small{font-size:10px;opacity:.65}.rh-a b{font-size:12px}
 </style>
 </body></html>
