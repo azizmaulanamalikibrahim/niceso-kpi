@@ -1906,4 +1906,12 @@ function pfTanda(k,id){pfSimpan(D=>{const x=(D[k]||[]).find(i=>i.id===id);if(!x)
 #app #lt-page#lt-page label.lt-foto{aspect-ratio:auto;height:clamp(130px,24vh,190px);min-height:0;align-content:center;text-align:center}
 #app #lt-page#lt-page .mm{max-height:240px}
 </style>
+<style id=lt-ruang>/* konten berhenti di atas tab bar */
+#app #lt-page#lt-page{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+body.kb #app #lt-page#lt-page{padding-bottom:0}
+#app #lt-page .lt-nb .trk{display:none}
+#app #lt-page .lt-nb button{justify-content:center;padding:0;gap:3px}
+#app #lt-page .lt-nb button .ik{opacity:1;transform:none;box-sizing:content-box;width:20px;height:20px;padding:4px 13px;border-radius:99px}
+#app #lt-page .lt-nb button.on .ik{opacity:1;transform:none;background:#d81f2a;color:#fff}
+</style>
 </body></html>
