@@ -1871,6 +1871,8 @@ const baru=r.data?.data||{},email=session?.user.email;if(pfD&&email===pfEm&&JSON
 m?.classList.remove('an-l','an-r');pfD=baru;pfGambar(email)};
 let pfEm='';
 function pfKaki(e){if(me.role==='admin')return '';if(e)pfEm=e;return `<section class="cd pt-s"><small class=mu>${adm?'Email admin':'Email akun'}</small><div>${esc(pfEm)}</div><button class=b1 onclick="${adm?'balik()':'sb.auth.signOut().then(showLogin)'}">${adm?'Kembali ke Admin':'Keluar'}</button></section>`}
+function pfBuka(I){const n=new Date(),j=([0,6].includes(n.getDay())?I.jam_weekend:I.jam_weekday)||I.jam||'',m=j.match(/^\s*(\d{1,2})[.:](\d{2})\s*(?:-|–|—|s\/?d\.?)\s*(\d{1,2})[.:](\d{2})/i);if(!m)return'';
+const t=n.getHours()*60+n.getMinutes(),a=+m[1]*60+ +m[2],z=+m[3]*60+ +m[4],buka=z>a?t>=a&&t<z:t>=a||t<z;return `<p class="pf-buka ${buka?'ya':''}">${buka?'Buka sekarang, tutup pukul '+m[3]+'.'+m[4]:t<a?'Tutup, buka pukul '+m[1]+'.'+m[2]:'Sudah tutup hari ini'}</p>`}
 function pfGambar(email){const D=pfD,I=D.identitas||{},T=D.tagihan||[],F=D.fasilitas||[],R=[...(D.ingat||[])].sort((a,b)=>!!a.selesai-!!b.selesai||String(a.tanggal||'').localeCompare(String(b.tanggal||''))),A=pfAlarm(D);
 const kepala=(j,a,l)=>`<div class=pt-h><h3>${j}</h3><button type=button onclick="${a}">${l}</button></div>`,
 isi=(k,o)=>{const L=pfF[k].filter(f=>o[f[0]]);return L.length?`<dl>${L.map(([n,l,t])=>`<div><dt>${l}</dt><dd>${esc(t==='date'?pfTgl(o[n]):o[n])}</dd></div>`).join('')}</dl>`:'<p class=mu>Belum diisi.</p>'},
@@ -1878,8 +1880,8 @@ cap=(c,t)=>`<em class="pt-c ${c}">${esc(t)}</em>`;
 const adminLihat=me.role==='admin',toko=stName(adminLihat?pfSid:me.store_id);
 const bln=today().slice(0,7),belum=T.filter(x=>x.lunas!==bln),total=belum.reduce((a,x)=>a+(+x.nominal||0),0),K=pfKry(D),P=K.find(x=>x.pj==='Ya'),
 ck='<svg class=ck viewBox="0 0 24 24" aria-hidden=true><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const html=`<div class="pt pf2">${adminLihat?kryPilih('pft'):''}<section class=pf-kartu><div class=pf-papan><b>${esc(toko)}</b><small>${esc([I.kode,I.kota].filter(Boolean).join(', ')||'Profil toko')}</small></div>
-<div class=pf-jam><div><small>Senin–Jumat</small><b>${esc(I.jam_weekday||I.jam||'–')}</b></div><div><small>Sabtu–Minggu</small><b>${esc(I.jam_weekend||I.jam||'–')}</b></div></div></section>
+const html=`<div class="pt pf2">${adminLihat?kryPilih('pft'):''}<section class=pf-kartu><div class=pf-id><span aria-hidden=true>${esc(String(toko||'T').replace(/^niceso\s*/i,'').charAt(0).toUpperCase())}</span><div><b>${esc(toko)}</b><small>${esc([I.kode,I.kota].filter(Boolean).join(', ')||'Profil toko')}</small></div></div>
+${pfBuka(I)}<dl class=pf-jam>${[['Senin–Jumat',I.jam_weekday,0],['Sabtu–Minggu',I.jam_weekend,1]].map(([l,j,w])=>`<div class="${[0,6].includes(new Date().getDay())==!!w?'kini':''}"><dt>${l}</dt><dd>${esc(j||I.jam||'–')}</dd></div>`).join('')}</dl></section>
 <div class=pf-angka>${[[belum.length,'Belum lunas','pf-tagihan'],[A.length,'Peringatan','pf-ingat'],[K.length,'Karyawan','pf-pj']].map(([n,l,id],i)=>`<button type=button class="${i<2&&n?'awas':''}" onclick="document.getElementById('${id}').scrollIntoView({behavior:'smooth'})"><b>${n}</b><small>${l}</small></button>`).join('')}</div>
 <section class="cd pt-s" id=pf-ingat>${kepala('Monitoring dan pengingat',"pfItem('ingat')",'Tambah')}${A.map(([c,n,t])=>`<div class=pt-r><div class=pt-i><b>${esc(n)}</b></div>${cap(c,t)}</div>`).join('')}${R.map(x=>{const h=today(),c=x.selesai?'ok':x.tanggal<h?'bad':x.tanggal===h?'w':'';return `<div class=pt-r><button type=button class=pt-i onclick="pfItem('ingat','${x.id}')"><b>${esc(x.judul)}</b>${cap(c,pfTgl(x.tanggal))}</button><button type=button class=pt-b aria-pressed=${!!x.selesai} onclick="pfTanda('ingat','${x.id}')">${x.selesai?ck+'Selesai':'Tandai selesai'}</button></div>`}).join('')}${A.length+R.length?'':'<p class=mu>Tidak ada yang perlu ditindaklanjuti.</p>'}</section>
 <section class="cd pt-s" id=pf-pj><div class=pt-h><h3>Penanggung jawab toko</h3></div><div class=pf-pj>${P?kxAva(P):''}<div><b>${esc(P?.nama||'Belum ditentukan')}</b><small>${esc(P?.jabatan||'')}</small></div></div><div class=pt-ak>${P?.hp?`<a href="https://wa.me/${pfWa(P.hp)}" target=_blank rel=noopener>WhatsApp</a>`:''}<button type=button onclick="pfKaryawan()">Semua karyawan (${K.length})</button></div></section>
@@ -1969,9 +1971,10 @@ body:not([data-role=admin]) :is(button.pt-i,.pt-b[onclick*="'ingat'"]){pointer-e
 </style>
 <style id=pf-desain>
 #app .pf2{display:grid;gap:16px}
-.pf-kartu{border:1px solid var(--bd);border-radius:20px;overflow:hidden;background:var(--c)}
-.pf-papan{padding:28px 20px 22px;background:var(--r);color:#fff;overflow-wrap:anywhere}.pf-papan b{display:block;font-size:28px;line-height:1.15;letter-spacing:-.02em}.pf-papan small{display:block;margin-top:6px;font-size:12px}#app .pf-papan small{color:#fff}
-.pf-jam{display:grid;grid-template-columns:1fr 1fr}.pf-jam div{padding:14px 20px;overflow-wrap:anywhere}.pf-jam div+div{border-left:1px solid var(--bd)}.pf-jam small{display:block;font-size:11px;color:var(--mu)}.pf-jam b{font-size:13px}
+.pf-kartu{padding:20px;border:1px solid var(--bd);border-radius:20px;background:var(--c)}
+.pf-id{display:flex;align-items:center;gap:14px}.pf-id>span{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:var(--r);color:#fff;font-size:24px;font-weight:700}.pf-id>div{min-width:0;overflow-wrap:anywhere}.pf-id b{display:block;font-size:22px;line-height:1.25;letter-spacing:-.01em}.pf-id small{display:block;color:var(--mu);font-size:12px}
+.pf-buka{display:flex;align-items:center;gap:8px;margin:16px 0 0;font-size:13px;font-weight:600}.pf-buka::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--mu)}.pf-buka.ya::before{background:#16853f}
+#app .pf2 dl.pf-jam{margin:14px 0 0;border-top:1px solid var(--bd)}.pf-jam>div{display:flex;justify-content:space-between;gap:12px;padding-top:10px;color:var(--mu)}.pf-jam>div.kini{color:var(--tx)}.pf-jam dt{font-size:12px}#app .pf2 .pf-jam dd{margin:0;font-size:12px;text-align:right;overflow-wrap:anywhere}
 .pf-angka{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.pf-angka button{min-height:64px;border:0;background:none;color:var(--tx);font:inherit}.pf-angka button+button{border-left:1px solid var(--bd)}.pf-angka b{display:block;font-size:26px;line-height:1.2}.pf-angka small{font-size:11px;color:var(--mu)}.pf-angka .awas b{color:var(--r)}
 #app .pf2 .pt-s{display:block;margin:0;padding:20px;border-radius:20px;scroll-margin-top:84px}#app .pf2 .pt-h{margin-bottom:8px}#app .pf2 .pt-h h3{font-size:15px}
 #app .pf2 .pt-r{margin:0;padding:14px 0;border:0;border-top:1px solid var(--bd);border-radius:0;background:none}#app .pf2 .pt-i b{font-size:14px}
