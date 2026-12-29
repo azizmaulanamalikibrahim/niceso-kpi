@@ -1256,8 +1256,11 @@ shell('Data KPI',`<div class="dk">
 <div class="dk-met">${[['Transaksi',nf(tx)],['Item',nf(it)],['ATV',tx?rp(Math.round(o/tx)):'—'],['UPT',tx?(it/tx).toLocaleString('id-ID',{maximumFractionDigits:2}):'—']].map(m=>`<span>${m[0]}<b>${m[1]}</b></span>`).join('')}</div></section>
 <div class="dk-months">${BLN.map((n,i)=>{const k=y+'-'+String(i+1).padStart(2,'0');return `<button aria-pressed="${k===dkB}" class="${d.some(x=>x.day.startsWith(k))?'isi':''}" onclick="dkB='${k}';datakpi()">${n.slice(0,3)}</button>`}).join('')}</div>
 <details class="dk-card dk-new"><summary>＋ Tambah data harian</summary><div data-baru><label>Tanggal<input type=date class=t min="${dkB}-01" max="${dkB===today().slice(0,7)?today():dkB+'-'+dim(dkB)}"></label>${isian({})}<button class=b1 onclick="simpanData(this)">Simpan data</button></div></details>
-<section class="dk-card"><h3>Catatan harian</h3>${[...R].reverse().map(x=>`<details class="dk-day"><summary><i>${x.day.slice(8)}</i><span><b>${rp(x.omzet)}</b><small>${nf(x.struk)} transaksi · ${nf(x.qty)} item</small></span><em>Ubah</em></summary><div data-t="${x.day}">${isian(x)}<div class=rw><button class=b2 onclick="simpanData(this)">Simpan</button><button class="b2 hps" onclick="hapusData(this)">Hapus</button></div></div></details>`).join('')||'<p>Belum ada data bulan ini.</p>'}</section>
+<section class="dk-card"><h3>Catatan harian</h3>${R.length?`<p class=dk-ket>Panah membandingkan ATV dan UPT dengan rata-rata bulan ini.</p>`:''}${[...R].reverse().map(x=>dkHari(x,tx?o/tx:0,tx?it/tx:0,isian)).join('')||'<p>Belum ada data bulan ini.</p>'}</section>
 <section class="dk-card dk-year"><h3>Total ${y}</h3>${sum(d,'Hari terisi')}</section></div>`)}
+function dkHari(x,ra,ru,isian){const d=new Date(x.day+'T12:00'),we=akhirPekan(x.day),atv=+x.struk?x.omzet/x.struk:null,upt=+x.struk?x.qty/x.struk:null,
+sel=(l,v,r,f)=>{const n=v==null||!r?'':v>=r?'naik':'turun';return `<span class="dk-s ${n}"><small>${l}</small><b>${v==null?'–':f(v)}${n?n==='naik'?' ▲':' ▼':''}</b></span>`};
+return `<details class=dk-day><summary><span class=dk-atas><i${we?' data-we':''}>${x.day.slice(8)}</i><span class=dk-om><small>${d.toLocaleDateString('id-ID',{weekday:'long'})}</small><b>${rp(x.omzet)}</b></span><em>Ubah</em></span><span class=dk-kpi>${sel('ATV',atv,ra,v=>rp(Math.round(v)))}${sel('UPT',upt,ru,v=>v.toLocaleString('id-ID',{maximumFractionDigits:2}))}</span><span class=dk-vol>${nf(x.struk)} transaksi · ${nf(x.qty)} item</span></summary><div data-t="${x.day}">${isian(x)}<div class=rw><button class=b2 onclick="simpanData(this)">Simpan</button><button class="b2 hps" onclick="hapusData(this)">Hapus</button></div></div></details>`}
 async function simpanData(b){const e=b.closest('[data-t],[data-baru]'),baru=e.hasAttribute('data-baru'),day=baru?e.querySelector('.t').value:e.dataset.t,v=['.o','.s','.q'].map(k=>e.querySelector(k).value),[omzet,struk,qty]=v.map((x,i)=>i?Number(x):angkaOmzet(x));
 if(!day||!day.startsWith(dkB)||day>today())return toast('Pilih tanggal di bulan ini, tidak boleh tanggal depan');if(v.includes('')||omzet<0||struk<0||qty<0||!Number.isInteger(struk)||!Number.isInteger(qty))return toast('Isi semua angka dengan benar');
 if(baru&&dkR.some(x=>x.day===day)&&!await yakin('Tanggal ini sudah ada datanya. Ganti?'))return;b.disabled=true;
@@ -1942,5 +1945,19 @@ body:not([data-role=admin]) :is(button.pt-i,.pt-b[onclick*="'ingat'"]){pointer-e
 .rh-isi{align-self:center;min-width:0}.rh-atas{display:flex;justify-content:space-between;align-items:center;gap:8px}.rh-atas b{font-size:17px}.rh-atas em{font-style:normal;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;color:#fff;background:#16853f}.rh-atas em.w{background:#eab308;color:#1f1f21}.rh-atas em.bad{background:#d81f2a}
 .rh-bar{display:block;height:6px;margin-top:6px;border-radius:9px;background:#8883}.rh-bar i{display:block;height:100%;border-radius:9px;background:#d81f2a}
 .rh-a{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border-top:1px solid #8883;padding-top:8px}.rh-total .rh-a{margin-top:12px}.rh-a small,.rh-a b{display:block;overflow-wrap:anywhere}.rh-a small{font-size:10px;opacity:.65}.rh-a b{font-size:12px}
+</style>
+<style id=dk-hari-style>
+#app .dk-ket{font-size:11px;color:var(--mu);margin:4px 0 8px}
+#app .dk-day{border:1px solid var(--bd);border-radius:16px;margin-top:10px;padding:0 12px}
+#app .dk-day summary{display:grid;gap:10px;padding:12px 0}
+#app .dk-day .dk-atas{display:flex;align-items:center;gap:12px}
+#app .dk-day i[data-we]{background:#d81f2a;color:#fff}
+#app .dk-day .dk-om b{display:block;font-size:18px}
+#app .dk-day .dk-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#app .dk-day .dk-s{padding:8px 10px;border-radius:12px;background:var(--bg);min-width:0}
+#app .dk-day .dk-s b{display:block;font-size:15px}
+#app .dk-day .dk-s.naik b{color:#16853f}#app .dk-day .dk-s.turun b{color:#d81f2a}
+#app .dk-day .dk-vol{font-size:11px;color:var(--mu)}
+#app .dk-day[open]>div{padding-bottom:12px}
 </style>
 </body></html>
