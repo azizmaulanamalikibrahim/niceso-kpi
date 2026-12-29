@@ -1247,7 +1247,9 @@ async function datakpi(id){if(me.role!=='admin')return;view='datakpi';dkT=String
 if(!dkT){shell('Data KPI','<section class=cd><p class=mu>Belum ada toko.</p></section>');return}
 const y=dkB.slice(0,4),T=dkT,B=dkB,d=[];
 for(;;){const{data,error}=await sb.from('daily_sales').select('day,omzet,struk,qty').eq('store_id',T).gte('day',y+'-01-01').lte('day',y+'-12-31').order('day').range(d.length,d.length+999);if(view!=='datakpi'||T!==dkT||B!==dkB)return;if(error)return gagal('Data KPI','dash');if(!data.length)break;d.push(...data)}
-dkR=d;const R=d.filter(x=>x.day.startsWith(dkB)),sum=(a,l)=>brs('Omzet',rp(jml(a,'omzet')))+brs('Total Transaksi',nf(jml(a,'struk')))+brs('Total Item Terjual',nf(jml(a,'qty')))+brs(l,a.length);
+dkconst[tg,riw]=await Promise.all([sb.from('targets').select('*').eq('month',dkB+'-01'),riwayat(dkB)]);if(view!=='datakpi'||T!==dkT||B!==dkB)return;
+const idToko=stores.find(x=>String(x.id)===T)?.id,tgt=targetOtomatis(riw,tg.data||[],dkB).find(x=>String(x.store_id)===String(idToko))||{};
+R=d;const R=d.filter(x=>x.day.startsWith(dkB)),sum=(a,l)=>brs('Omzet',rp(jml(a,'omzet')))+brs('Total Transaksi',nf(jml(a,'struk')))+brs('Total Item Terjual',nf(jml(a,'qty')))+brs(l,a.length);
 const isian=(x)=>`<div class=dk3><label>Omzet<input type=text inputmode=numeric autocomplete=off class=o oninput="formatOmzet(this)" value="${x.omzet==null?'':Math.round(x.omzet).toLocaleString('id-ID')}"></label><label>Transaksi<input type=number min=0 inputmode=numeric class=s value="${x.struk??''}"></label><label>Item<input type=number min=0 inputmode=numeric class=q value="${x.qty??''}"></label></div>`;
 const o=jml(R,'omzet'),tx=jml(R,'struk'),it=jml(R,'qty'),nm=BLN[+dkB.slice(5)-1];
 shell('Data KPI',`<div class="dk">
@@ -1256,7 +1258,7 @@ shell('Data KPI',`<div class="dk">
 <div class="dk-met">${[['Transaksi',nf(tx)],['Item',nf(it)],['ATV',tx?rp(Math.round(o/tx)):'—'],['UPT',tx?(it/tx).toLocaleString('id-ID',{maximumFractionDigits:2}):'—']].map(m=>`<span>${m[0]}<b>${m[1]}</b></span>`).join('')}</div></section>
 <div class="dk-months">${BLN.map((n,i)=>{const k=y+'-'+String(i+1).padStart(2,'0');return `<button aria-pressed="${k===dkB}" class="${d.some(x=>x.day.startsWith(k))?'isi':''}" onclick="dkB='${k}';datakpi()">${n.slice(0,3)}</button>`}).join('')}</div>
 <details class="dk-card dk-new"><summary>＋ Tambah data harian</summary><div data-baru><label>Tanggal<input type=date class=t min="${dkB}-01" max="${dkB===today().slice(0,7)?today():dkB+'-'+dim(dkB)}"></label>${isian({})}<button class=b1 onclick="simpanData(this)">Simpan data</button></div></details>
-<section class="dk-card"><h3>Catatan harian</h3>${R.length?`<p class=dk-ket>Panah membandingkan ATV dan UPT dengan rata-rata bulan ini.</p>`:''}${[...R].reverse().map(x=>dkHari(x,tx?o/tx:0,tx?it/tx:0,isian)).join('')||'<p>Belum ada data bulan ini.</p>'}</section>
+<section class="dk-card"><h3>Catatan harian</h3>${R.length?`<p class=dk-ket>${+tgt.atv||+tgt.utp?`Target ${nm}: ATV ${+tgt.atv?rp(+tgt.atv):'–'}, UPT ${+tgt.utp?nf(+tgt.utp):'–'}. Hijau tercapai, merah di bawah target.`:'Target ATV dan UPT bulan ini belum diisi.'}</p>`:''}${[...R].reverse().map(x=>dkHari(x,+tgt.atv||0,+tgt.utp||0,isian)).join('')||'<p>Belum ada data bulan ini.</p>'}</section>
 <section class="dk-card dk-year"><h3>Total ${y}</h3>${sum(d,'Hari terisi')}</section></div>`)}
 function dkHari(x,ra,ru,isian){const d=new Date(x.day+'T12:00'),we=akhirPekan(x.day),atv=+x.struk?x.omzet/x.struk:null,upt=+x.struk?x.qty/x.struk:null,
 sel=(l,v,r,f)=>{const n=v==null||!r?'':v>=r?'naik':'turun';return `<span class="dk-s ${n}"><small>${l}</small><b>${v==null?'–':f(v)}${n?n==='naik'?' ▲':' ▼':''}</b></span>`};
@@ -1874,13 +1876,17 @@ const kepala=(j,a,l)=>`<div class=pt-h><h3>${j}</h3><button type=button onclick=
 isi=(k,o)=>{const L=pfF[k].filter(f=>o[f[0]]);return L.length?`<dl>${L.map(([n,l,t])=>`<div><dt>${l}</dt><dd>${esc(t==='date'?pfTgl(o[n]):o[n])}</dd></div>`).join('')}</dl>`:'<p class=mu>Belum diisi.</p>'},
 cap=(c,t)=>`<em class="pt-c ${c}">${esc(t)}</em>`;
 const adminLihat=me.role==='admin',toko=stName(adminLihat?pfSid:me.store_id);
-const html=`<div class=pt>${adminLihat?kryPilih('pft'):''}<section class=pt-top><div class=av>${adminLihat?esc(String(toko).charAt(0)):ini()}</div><div><b>${esc(toko)}</b><small>${esc([I.kode,I.kota].filter(Boolean).join(', ')||'Profil toko')}</small></div></section>
-<section class="cd pt-s">${kepala('Identitas toko',"pfUbahObj('identitas','Identitas toko')",'Ubah')}${isi('identitas',I)}</section>
+const html=`<div class=pt>${adminLihat?kryPilih('pft'):''}<section class=pf-hero><div class=pf-nama><div class=av>${adminLihat?esc(String(toko).charAt(0)):ini()}</div><div><b>${esc(toko)}</b><small>${esc([I.kode,I.kota].filter(Boolean).join(', ')||'Profil toko')}</small></div></div>
+<div class=pf-jam><div><small>Senin–Jumat</small><b>${esc(I.jam_weekday||I.jam||'–')}</b></div><div><small>Sabtu–Minggu</small><b>${esc(I.jam_weekend||I.jam||'–')}</b></div></div></section>
+<div class=pf-angka>${[[T.filter(x=>x.lunas!==today().slice(0,7)).length,'Belum lunas'],[A.length,'Peringatan'],[pfKry(D).length,'Karyawan']].map(([n,l],i)=>`<div class="${i<2&&n?'awas':''}"><b>${n}</b><small>${l}</small></div>`).join('')}</div>
+<section class="cd pt-s">${kepala('Monitoring dan pengingat',"pfItem('ingat')",'Tambah')}${A.map(([c,n,t])=>`<div class=pt-r><div class=pt-i><b>${esc(n)}</b></div>${cap(c,t)}</div>`).join('')}${R.map(x=>{const h=today(),c=x.selesai?'ok':x.tanggal<h?'bad':x.tanggal===h?'w':'';return `<div class=pt-r><button type=button class=pt-i onclick="pfItem('ingat','${x.id}')"><b>${esc(x.judul)}</b>${cap(c,pfTgl(x.tanggal))}</button><button type=button class=pt-b aria-pressed=${!!x.selesai} onclick="pfTanda('ingat','${x.id}')">${x.selesai?'<svg class=ck viewBox="0 0 24 24" aria-hidden=true><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Selesai':'Tandai selesai'}</button></div>`}).join('')}${A.length+R.length?'':'<p class=mu>Tidak ada yang perlu ditindaklanjuti.</p>'}</section>
+
 <button type=button class="cd pt-nav" onclick="pfKaryawan()"><div><b>Penanggung jawab toko</b><small>${esc(pfKry(D).find(x=>x.pj==='Ya')?.nama||'Belum ditentukan')}</small><small>${pfKry(D).length} karyawan</small></div><i aria-hidden=true><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i></button>
 <section class="cd pt-s">${kepala('Tagihan operasional',"pfItem('tagihan')",'Tambah')}${T.map(x=>{const[c,t]=pfStatus(x),ok=x.lunas===today().slice(0,7);return `<div class=pt-r><button type=button class=pt-i onclick="pfItem('tagihan','${x.id}')"><b>${esc(x.nama)}</b><small>${x.nominal?rp(x.nominal):''} ${x.nomor?'No. '+esc(x.nomor):''}</small>${cap(c,t)}</button><button type=button class=pt-b aria-pressed=${ok} onclick="pfTanda('tagihan','${x.id}')">${ok?'<svg class=ck viewBox="0 0 24 24" aria-hidden=true><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Lunas':'Tandai lunas'}</button></div>`}).join('')||'<p class=mu>Belum ada tagihan.</p>'}</section>
 <section class="cd pt-s">${kepala('Pajak Reklame',"pfItem('reklame')",'Tambah')}${(D.reklame||[]).map(x=>{const[c,t]=pfReklame(x);return `<div class=pt-r><button type=button class=pt-i onclick="pfItem('reklame','${x.id}')"><b>${esc(x.cv)}</b><small>No. SKPD ${esc(x.skpd)}, ${esc(x.muka)} muka</small><small>Masa pajak ${pfTgl(x.mulai)} – ${pfTgl(x.akhir)}</small>${cap(c,t)}</button></div>${x.foto||x.pdf?`<div class=pt-ak>${x.foto?`<a data-pfl="${esc(x.foto)}" target=_blank rel=noopener>Lihat foto</a><a data-pfl=\"${esc(x.foto)}\" data-unduh=\"reklame-${esc(x.skpd)}.jpg\">Unduh foto</a>`:''}${x.pdf?`<a data-pfl="${esc(x.pdf)}" target=_blank rel=noopener>Buka PDF</a><a data-pfl=\"${esc(x.pdf)}\" data-unduh=\"reklame-${esc(x.skpd)}.pdf\">Unduh PDF</a>`:''}</div>`:''}`}).join('')||'<p class=mu>Belum ada pajak reklame.</p>'}</section>
 <section class="cd pt-s">${kepala('Informasi fasilitas toko',"pfItem('fasilitas')",'Tambah')}${F.map(x=>`<div class=pt-r><button type=button class=pt-i onclick="pfItem('fasilitas','${x.id}')"><b>${esc(x.nama)}</b><small>${x.jumlah?esc(x.jumlah)+' unit. ':''}${esc(x.catatan)}</small></button>${cap(x.kondisi==='Baik'?'ok':x.kondisi==='Rusak'?'bad':'w',x.kondisi)}</div>`).join('')||'<p class=mu>Belum ada fasilitas.</p>'}</section>
-<section class="cd pt-s">${kepala('Monitoring dan pengingat',"pfItem('ingat')",'Tambah')}${A.map(([c,n,t])=>`<div class=pt-r><div class=pt-i><b>${esc(n)}</b></div>${cap(c,t)}</div>`).join('')}${R.map(x=>{const h=today(),c=x.selesai?'ok':x.tanggal<h?'bad':x.tanggal===h?'w':'';return `<div class=pt-r><button type=button class=pt-i onclick="pfItem('ingat','${x.id}')"><b>${esc(x.judul)}</b>${cap(c,pfTgl(x.tanggal))}</button><button type=button class=pt-b aria-pressed=${!!x.selesai} onclick="pfTanda('ingat','${x.id}')">${x.selesai?'<svg class=ck viewBox="0 0 24 24" aria-hidden=true><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Selesai':'Tandai selesai'}</button></div>`}).join('')}${A.length+R.length?'':'<p class=mu>Tidak ada yang perlu ditindaklanjuti.</p>'}</section>${pfKaki(email)}</div>`;
+<section class="cd pt-s">${kepala('Identitas toko',"pfUbahObj('identitas','Identitas toko')",'Ubah')}${isi('identitas',I)}</section>
+${pfKaki(email)}</div>`;
 const m=$('#app main');if(m)m.innerHTML=html;pfTaut()}
 async function pfSimpan(ubah){if(me.role!=='admin'){toast('Hanya admin yang bisa mengubah profil toko');return false}const sid=pfSid,r=await sb.from('profil_toko').select('data').eq('store_id',sid).maybeSingle();
 if(r.error){toast('Gagal: '+r.error.message);return false}
@@ -1959,5 +1965,16 @@ body:not([data-role=admin]) :is(button.pt-i,.pt-b[onclick*="'ingat'"]){pointer-e
 #app .dk-day .dk-s.naik b{color:#16853f}#app .dk-day .dk-s.turun b{color:#d81f2a}
 #app .dk-day .dk-vol{font-size:11px;color:var(--mu)}
 #app .dk-day[open]>div{padding-bottom:12px}
+</style>
+<style id=pf-desain>
+#app .pt{display:grid;gap:14px}
+#app .pf-hero{padding:20px;border-radius:24px;background:#1f1f21;color:#fff}.pf-nama{display:flex;align-items:center;gap:14px}.pf-nama b{display:block;font-size:20px}.pf-nama small,.pf-jam small{display:block;color:#b4b4bc;font-size:11px}#app .pf-nama .av{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:18px;background:#d81f2a;color:#fff;font-size:20px;font-weight:700}
+.pf-jam{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.pf-jam div{padding:10px 12px;border-radius:14px;background:#ffffff14;overflow-wrap:anywhere}.pf-jam b{font-size:13px}
+.pf-angka{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pf-angka div{padding:12px;border:1px solid var(--bd);border-radius:16px;background:var(--c);text-align:center}.pf-angka b{display:block;font-size:24px}.pf-angka small{font-size:11px;color:var(--mu)}.pf-angka .awas b{color:#d81f2a}
+#app .pt .pt-s{margin:0;border-radius:20px}#app .pt .pt-h h3{border-left:4px solid #d81f2a;padding-left:10px}
+#app .pt .pt-r{margin-top:10px;padding:12px;border:1px solid var(--bd);border-radius:14px;background:var(--bg)}
+#app .pt .pt-r:has(.pt-c.bad){border-color:#d81f2a;border-left-width:5px}
+#app .pt .pt-i b{font-size:14px}
+#app .pt .pt-s dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}#app .pt .pt-s dl>div{display:block;margin:0;padding:10px 12px;border:0;border-radius:12px;background:var(--bg)}#app .pt .pt-s dl>div:nth-child(2){grid-column:1/-1}#app .pt .pt-s dt{width:auto;font-size:11px;color:var(--mu)}#app .pt .pt-s dd{margin:2px 0 0;text-align:left;font-weight:600}
 </style>
 </body></html>
