@@ -1766,7 +1766,7 @@ const evPilih=(scope,k,list)=>`<div class=ep data-s="${scope}" data-k="${esc(k)}
 function evDaftar(box){const{s,k}=box.dataset;if(s==='op'||s==='baru'){const a=evAlbum[s]??={};return a[k]??=[]}const r=evR.find(x=>x.id===+s),d=evDraf[s]??={};d._foto??=JSON.parse(JSON.stringify(r.jawab?._foto||{}));return d._foto[k]??=[]}
 function evSegar(box){box.querySelector('.ef')?.remove();box.insertAdjacentHTML('afterbegin',evFoto(evDaftar(box),true));evMuatFoto()}
 async function evUnggah(input){const box=input.closest('.ep'),{s}=box.dataset,files=[...input.files],list=evDaftar(box);
-const sid=s==='op'?$('#opStore').value:s==='baru'?box.closest('dialog').querySelector('[name=t]').value:String(evR.find(x=>x.id===+s).store_id);
+const sid=s==='kas'?ksToko:s==='op'?$('#opStore').value:s==='baru'?box.closest('dialog').querySelector('[name=t]').value:String(evR.find(x=>x.id===+s).store_id);
 input.value='';if(!files.length)return;const muat=ltMuat(files.length,'Mengunggah foto');
 try{for(const[n,f]of files.entries()){muat.set(n);await muat.siap();const path=`${sid}/ev-${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`,{error}=await sb.storage.from('laporan').upload(path,await ltKecil(f),{contentType:'image/jpeg'});if(error)throw error;list.push(path);evSegar(box)}}catch(e){toast('Foto gagal diunggah: '+e.message)}finally{muat.tutup()}}
 function evBuang(btn){const box=btn.closest('.ep');evDaftar(box).splice(+btn.dataset.i,1);evSegar(box)}
@@ -1794,7 +1794,7 @@ const opsEditBuka=opsEdit;opsEdit=function(id){const d=document.querySelector('.
 
 /* kamera berstempel untuk foto evaluasi */
 async function evKamera(btn){const box=btn.closest('.ep'),{s}=box.dataset;if(!navigator.mediaDevices?.getUserMedia)return toast('Kamera tidak tersedia di perangkat ini');
-const sid=s==='op'?$('#opStore').value:s==='baru'?box.closest('dialog').querySelector('[name=t]').value:evR.find(x=>x.id===+s)?.store_id,toko=stName(sid)||stores.find(x=>String(x.id)===String(sid))?.name||'';
+const sid=s==='kas'?ksToko:s==='op'?$('#opStore').value:s==='baru'?box.closest('dialog').querySelector('[name=t]').value:evR.find(x=>x.id===+s)?.store_id,toko=stName(sid)||stores.find(x=>String(x.id)===String(sid))?.name||'';
 const d=document.createElement('dialog');d.className='cam';d.innerHTML='<video autoplay muted playsinline></video><canvas hidden></canvas><p role=status>Mencari lokasi…</p><div><button type=button data-a=tutup>Tutup</button><button type=button data-a=jepret class=cam-jepret aria-label="Ambil foto" disabled></button><button type=button data-a=balik>Balik</button></div><div hidden><button type=button data-a=ulang>Ulangi</button><button type=button data-a=pakai class=cam-pakai>Pakai foto</button></div>';
 document.body.append(d);d.showModal();const v=d.querySelector('video'),c=d.querySelector('canvas'),info=d.querySelector('p'),[bidik,hasil]=d.querySelectorAll(':scope>div'),jepret=d.querySelector('[data-a=jepret]');
 let stream,muka='environment',pos=null,gagalLok=false,tutup=false;
@@ -1809,7 +1809,7 @@ if(a==='jepret'){if(!pos&&!gagalLok)return toast('Tunggu, lokasi sedang dicari')
 const now=new Date,u=Math.round(c.width/34),baris=[now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),now.toLocaleTimeString('id-ID',{hour12:false,timeZoneName:'short'}),pos?`${pos.latitude.toFixed(6)}, ${pos.longitude.toFixed(6)} (±${Math.round(pos.accuracy)} m)`:'Lokasi tidak tersedia',toko+' · NICESO KPI'],t=u*1.45*baris.length+u*1.4;
 g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,c.height-t,c.width,t);g.fillStyle='#e0252f';g.fillRect(u*.7,c.height-t+u*.7,u*.22,t-u*1.4);g.fillStyle='#fff';g.textBaseline='top';baris.forEach((x,i)=>{g.font=`${i<2?700:500} ${u}px Poppins,sans-serif`;g.fillText(x,u*1.4,c.height-t+u*.8+i*u*1.45,c.width-u*2)});
 v.hidden=true;c.hidden=false;bidik.hidden=true;hasil.hidden=false;info.textContent='Periksa hasil foto'}
-if(a==='pakai')c.toBlob(b=>{if(!b)return toast('Foto gagal diproses');d.close();evUnggah({files:[new File([b],'kamera.jpg',{type:'image/jpeg'})],value:'',closest:()=>box,parentNode:btn})},'image/jpeg',.85)};
+if(a==='pakai')c.toBlob(b=>{if(!b)return toast('Foto gagal diproses');d.close();if(s==='kas')return ksUnggah({files:[new File([b],'kamera.jpg',{type:'image/jpeg'})]},box.dataset.k);evUnggah({files:[new File([b],'kamera.jpg',{type:'image/jpeg'})],value:'',closest:()=>box,parentNode:btn})},'image/jpeg',.85)};
 mulai()}
 /* profil toko */
 const pfKry=D=>D.karyawan||(D.pj?.nama?[{id:'pj',...D.pj,status:'Aktif',pj:'Ya'}]:[]);
@@ -2043,8 +2043,7 @@ const ksTeks=(k,l,o=ksD,p='')=>`<label>${l}<input data-k="${p}${k}" value="${esc
 const ksOut=(k,l)=>`<p class=ks-h><span>${l}</span><b data-o=${k}></b></p>`;
 const ksKartu=(j,isi)=>`<section class="cd ks"><b>${j}</b>${isi}</section>`;
 const ksTambah=(a,l)=>`<button type=button class=b2 onclick="ksD.${a}.push({});ksGambar()">＋ ${l}</button>`;
-const ksPilih=(a,l,x)=>`<label class="ks-ambil">${l}<input type=file hidden accept="image/*" ${x} onchange="ksUnggah(this,'${a}')"></label>`;
-const ksFotoBox=(list,a)=>`<div class=ks-foto>${list.length?`<div class=ks-f>${list.map((f,i)=>`<figure><img data-pf="${esc(f)}" ${pfGbr[f]?`src="${pfGbr[f]}"`:''} alt="Foto" onclick="evLihat(this)"><button type=button aria-label="Buang foto" onclick="ksBuang('${a}',${i})">×</button></figure>`).join('')}</div>`:'<p class=mu>Belum ada foto</p>'}<div class=ks-2a>${ksPilih(a,'📷 Kamera','capture=environment')}${ksPilih(a,'🖼️ Galeri','multiple')}</div></div>`;
+const ksFotoBox=(list,a)=>`<div class=ks-foto>${list.length?`<div class=ks-f>${list.map((f,i)=>`<figure><img data-pf="${esc(f)}" ${pfGbr[f]?`src="${pfGbr[f]}"`:''} alt="Foto" onclick="evLihat(this)"><button type=button aria-label="Buang foto" onclick="ksBuang('${a}',${i})">×</button></figure>`).join('')}</div>`:'<p class=mu>Belum ada foto</p>'}<div class=ep data-s=kas data-k="${a}"><div class=ep-aksi><button type=button class=ep-cam onclick="evKamera(this)">Kamera</button><label>Galeri<input type=file hidden multiple accept="image/*" onchange="ksUnggah(this,'${a}')"></label></div></div></div>`;
 const ksList=a=>a==='foto'||a==='settle'?ksD[a]:(ksD.setor[+a].foto??=[]);
 function ksBuang(a,i){ksList(a).splice(i,1);ksGambar()}
 async function ksUnggah(inp,a){const files=[...inp.files],list=ksList(a),sid=ksToko;if(!files.length)return;const m=ltMuat(files.length,'Mengunggah foto');
@@ -2064,9 +2063,11 @@ ${lipat('Setoran',rp(h.setor),x.setor.filter(t=>ksN(t.n)).map(t=>baris([t.w,t.t,
 ${lipat('Retur',rp(h.retur),x.retur.filter(t=>t.b||t.f).map(t=>baris([t.f,t.b,t.q&&t.q+' pcs',t.c].filter(Boolean).join(', '),rp(ksN(t.h)*(+t.q||0)))).join(''))}
 ${foto.length?`<div class=ks-strip>${foto.map(f=>`<img data-pf="${esc(f)}" ${pfGbr[f]?`src="${pfGbr[f]}"`:''} alt="Foto" onclick="evLihat(this)">`).join('')}</div>`:''}
 ${x.ketFoto?`<small class=mu>${esc(x.ketFoto)}</small>`:''}</div>
-<footer><button type=button class=b2 data-a=edit>Edit</button><button type=button class=b2 data-a=tutup>Tutup</button><button type=button class="b2 ks-del" data-a=hapus>Hapus</button></footer>`;
-d.onclick=async e=>{if(e.target===d)return d.close();const a=e.target.dataset.a;if(!a)return;if(a==='tutup')return d.close();if(a==='edit'){d.close();return ksEdit(i)}
-if(!await yakin('Hapus laporan tanggal '+r.day.split('-').reverse().join('/')+'?'))return;
+<footer><button type=button class=b2 data-a=tutup>Tutup</button><button type=button class=b2 data-a=edit>Edit</button><button type=button class="b2 ks-del" data-a=hapus>Hapus</button></footer>`;
+const tutup=()=>{d.classList.add('keluar');setTimeout(()=>d.close(),220)};d.oncancel=e=>{e.preventDefault();tutup()};
+d.onclick=async e=>{if(e.target===d)return tutup();const a=e.target.dataset.a;if(!a)return;if(a==='tutup')return tutup();if(a==='edit'){d.close();return ksEdit(i)}
+const tanya=yakin('Hapus laporan tanggal '+r.day.split('-').reverse().join('/')+'?'),tbl=[...document.querySelectorAll('dialog.yk')].pop().querySelectorAll('div button');tbl[0].textContent='Tidak';tbl[1].textContent='Iya';
+if(!await tanya)return;
 const{data,error}=await sb.from('kasir_laporan').delete().eq('store_id',ksToko).eq('day',r.day).select('day');
 if(error||!data?.length)return toast('Gagal menghapus: '+(error?.message||'tidak ada izin hapus'));
 delete ksDraf[ksToko+'|'+r.day];d.close();toast('Laporan dihapus');ks()};
@@ -2117,5 +2118,9 @@ const ksShell=shell;shell=function(t,b){ksShell(t,b);const side=$('#sd');if(!sid
 .ks-kartu details{border-top:1px solid var(--bd);font-size:13px}.ks-kartu summary,.ks-kartu details p{display:flex;justify-content:space-between;gap:8px;padding:7px 0}.ks-kartu summary b{margin-left:auto}.ks-kartu summary::after{content:'▾'}
 .ks-strip{display:flex;gap:6px;overflow-x:auto}.ks-strip img{width:58px;height:58px;flex:none;object-fit:cover;border-radius:8px}
 .ks-kartu footer{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 14px;border-top:1px solid var(--bd)}.ks-kartu .ks-del{color:#d33}
+.ks-kartu{position:fixed;inset:0;margin:auto;height:fit-content}.ks-kartu[open]{animation:ks-buble .45s cubic-bezier(.34,1.56,.64,1)}.ks-kartu.keluar[open]{animation:ks-pecah .22s ease-in forwards}
+@keyframes ks-buble{from{opacity:0;transform:scale(.3);border-radius:50%}}@keyframes ks-pecah{40%{transform:scale(1.06)}to{opacity:0;transform:scale(.3);border-radius:50%}}
+@media(prefers-reduced-motion:reduce){.ks-kartu[open],.ks-kartu.keluar[open]{animation:none}}
+.ks-foto .ep-aksi{margin:0}
 </style>
 </body></html>
