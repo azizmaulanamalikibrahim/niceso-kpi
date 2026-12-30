@@ -1817,8 +1817,14 @@ const pfUrl={},pfSisa=x=>x.akhir&&x.kontrak!=='PKWTT'?Math.round((new Date(x.akh
 function pfKontrak(x){const n=pfSisa(x);if(x.kontrak==='PKWTT')return['ok','Karyawan tetap (PKWTT)'];if(n===null)return['','Akhir kontrak belum diisi'];const t=pfTgl(x.akhir);return n<0?['bad',`Kontrak berakhir ${t}`]:[n<=30?'w':'ok',n===0?'Kontrak berakhir hari ini':`Kontrak s.d. ${t} (${n} hari lagi)`]}
 const pfWa=h=>String(h||'').replace(/\D/g,'').replace(/^0/,'62');
 async function pfTaut(){for(const a of document.querySelectorAll('a[data-pfl]')){const p=a.dataset.pfl;if(!pfUrl[p]){const{data}=await sb.storage.from('laporan').createSignedUrl(p,3600);if(data)pfUrl[p]=data.signedUrl}if(pfUrl[p])a.href=pfUrl[p]+(a.dataset.unduh?'&download='+encodeURIComponent(a.dataset.unduh.replace(/[\\/]/g,'-')):'')}}
-async function pfFoto(){for(const i of document.querySelectorAll('img[data-pf]')){const p=i.dataset.pf;if(!pfUrl[p]){const{data}=await sb.storage.from('laporan').createSignedUrl(p,3600);if(data)pfUrl[p]=data.signedUrl}if(pfUrl[p])i.src=pfUrl[p]}}
-const kxAva=(x,c='')=>`<span class="kx-a ${c}">${esc(x.nama.charAt(0))}${x.foto?`<img data-pf="${esc(x.foto)}" alt="">`:''}</span>`;
+/* foto disimpan di HP (IndexedDB) agar tidak diunduh ulang */
+const pfGbr={},pfJalan={},pfDb=new Promise(ok=>{try{const r=indexedDB.open('niceso-foto',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}});
+const pfStore=(db,mode,fn)=>new Promise(ok=>{try{const r=fn(db.transaction('f',mode).objectStore('f'));r.onsuccess=()=>ok(r.result);r.onerror=()=>ok()}catch(e){ok()}});
+function pfAmbil(p){return pfJalan[p]??=(async()=>{const db=await pfDb;let blob=db&&await pfStore(db,'readonly',o=>o.get(p));
+if(!blob){const{data}=await sb.storage.from('laporan').download(p);if(!data)throw Error('Foto gagal dimuat');blob=data;if(db)pfStore(db,'readwrite',o=>o.put(blob,p))}
+return pfGbr[p]=URL.createObjectURL(blob)})().catch(()=>{delete pfJalan[p]})}
+function pfFoto(){return Promise.all([...document.querySelectorAll('img[data-pf]')].map(async i=>{const u=await pfAmbil(i.dataset.pf);if(u&&i.getAttribute('src')!==u)i.src=u}))}
+const kxAva=(x,c='')=>`<span class="kx-a ${c}">${esc(x.nama.charAt(0))}${x.foto?`<img data-pf="${esc(x.foto)}" ${pfGbr[x.foto]?`src="${pfGbr[x.foto]}"`:''} alt="">`:''}</span>`;
 function kxBar(x){const n=pfSisa(x),[c,t]=pfKontrak(x);let p=x.kontrak==='PKWTT'?100:0;if(n!==null&&x.masuk){const a=new Date(x.masuk+'T00:00'),z=new Date(x.akhir+'T00:00');p=z>a?Math.max(0,Math.min(100,(new Date()-a)/(z-a)*100)):100}
 return `<span class="kx-k ${c}"><span class=kx-bar><span style="width:${p}%"></span></span>${esc(t)}</span>`}
 function kxSaring(){const q=document.querySelector('#kx-q').value.toLowerCase(),h=document.querySelector('#kx-h').getAttribute('aria-pressed')==='true';let n=0;document.querySelectorAll('.kx-r').forEach(r=>{r.hidden=!r.dataset.q.includes(q)||(h&&!r.dataset.h);if(!r.hidden)n++});document.querySelector('#kx-0').hidden=n>0}
@@ -1830,12 +1836,12 @@ shell('Karyawan',`<div class="pt kx">${me.role==='admin'?`<button type=button cl
 <div class=kx-g>${L.map(x=>`<button type=button class=kx-r data-q="${esc((x.nama+' '+(x.jabatan||'')).toLowerCase())}" data-h="${habis(x)?1:''}" onclick="kxDetail('${x.id}')">${kxAva(x)}${x.pj==='Ya'?'<span class=kx-pj>Penanggung jawab</span>':''}<span class=kx-i><b>${esc(x.nama)}</b><small>${esc([x.jabatan,x.status!=='Aktif'&&x.status].filter(Boolean).join(', '))}</small>${kxBar(x)}</span></button>`).join('')}<p class=mu id=kx-0 ${L.length?'hidden':''}>${L.length?'Tidak ada yang cocok.':me.role==='admin'?'Belum ada karyawan. Ketuk Tambah untuk mulai.':'Belum ada karyawan.'}</p></div></div>`);pfFoto()}
 function kxDetail(id){const x=pfKry(pfD).find(i=>i.id===id);if(!x)return;
 const isi=(l,v)=>`<div><dt>${l}</dt><dd>${esc(v||'Belum diisi')}</dd></div>`,aksi=(h,l)=>{const w=pfWa(h);return w?`<div class=kx-ak><a href="tel:+${w}">Telepon${l}</a><a href="https://wa.me/${w}">WhatsApp${l}</a></div>`:''};
-const d=shDialog(`<div class=kx-d><div class=kx-dh>${kxAva(x,'big')}<h3>${esc(x.nama)}</h3><p>${esc([x.jabatan,x.status].filter(Boolean).join(', '))}</p></div>${kxBar(x)}${aksi(x.hp,'')}
+const d=shDialog(`<div class=kx-d><div class=kx-dh tabindex=-1 autofocus style="outline:0">${kxAva(x,'big')}<h3>${esc(x.nama)}</h3><p>${esc([x.jabatan,x.status].filter(Boolean).join(', '))}</p></div>${kxBar(x)}${aksi(x.hp,'')}
 <h4>Data pribadi</h4><dl>${isi('NIK',x.nik)}${isi('Alamat',x.alamat)}${isi('Nomor HP',x.hp)}${isi('Email',x.email)}</dl>
 <h4>Kepegawaian</h4><dl>${isi('Tanggal masuk',pfTgl(x.masuk))}${isi('Jenis kontrak',x.kontrak)}${isi('Akhir kontrak',x.kontrak==='PKWTT'?'Tidak ada':pfTgl(x.akhir))}</dl>
 <h4>Kontak darurat</h4><dl>${isi('Nama',x.dnama)}${isi('Hubungan',x.dhub)}${isi('Nomor',x.dhp)}</dl>${aksi(x.dhp,' darurat')}
 <div class=sh-act><button type=button class=b2 data-x>Tutup</button><button type=button class=b1 data-u>Ubah data</button></div></div>`);
-d.querySelector('[data-x]').onclick=()=>d.close();d.querySelector('[data-u]').onclick=()=>{d.close();pfOrang(id)};pfFoto()}
+d.querySelector('[data-x]').onclick=()=>d.close();d.querySelector('[data-u]').onclick=()=>{d.close();pfOrang(id)};d.scrollTop=0;pfFoto()}
 let kryT='';
 const kryPilih=(ke="kry")=>`<label class=kr-t>Toko<select onchange="kryT=this.value;kryAdmin('${ke}')">${stores.map(t=>`<option value="${t.id}" ${String(t.id)===kryT?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>`;
 async function kryAdmin(ke='kry'){view=ke;if(!stores.some(t=>String(t.id)===kryT))kryT=String(stores[0]?.id||'');const sid=kryT,judul=ke==='pft'?'Profil Toko':'Karyawan';pfD=null;pfSid=sid;
@@ -1844,7 +1850,7 @@ shell(judul,`<div class=pt>${kryPilih(ke)}<p class=mu>Memuat…</p></div>`);
 const r=await sb.from('profil_toko').select('data').eq('store_id',sid).maybeSingle();
 if(view!==ke||kryT!==sid)return;
 if(r.error)return shell(judul,`<div class=pt>${kryPilih(ke)}<section class=cd><b>Data belum bisa dimuat</b><p class=mu>${esc(r.error.message)}</p><button class=b2 onclick="kryAdmin('${ke}')">Coba lagi</button></section></div>`);
-pfD=r.data?.data||{};if(ke==='pft')pfGambar('');else pfKaryawan()}
+pfD=r.data?.data||{};pfKry(pfD).forEach(x=>x.foto&&pfAmbil(x.foto));if(ke==='pft')pfGambar('');else pfKaryawan()}
 const shell6=shell;shell=function(t,b){shell6(t,b);if(me.role!=='admin')return;const side=$('#sd'),a=document.createElement('a');const h=side.querySelector('p.sec');[['pft','Profil Toko']].forEach(([v,l])=>{const x=a.cloneNode();x.className=view===v||view==='kry'?'on':'';x.setAttribute('onclick',`go('${v}')`);x.innerHTML=ik('kelola')+l;h?h.before(x):side.append(x)})};
 function pfOrang(id){const x=pfKry(pfD).find(i=>i.id===id),ubah=f=>pfSimpan(D=>D.karyawan=f(pfKry(D)));
 pfForm(x?'Ubah karyawan':'Tambah karyawan','karyawan',x||{},v=>{if(!v.nama){toast('Isi nama karyawan');return false}
