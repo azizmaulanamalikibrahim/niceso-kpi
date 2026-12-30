@@ -2025,4 +2025,53 @@ body:not([data-role=admin]) :is(button.pt-i,.pt-b[onclick*="'ingat'"]){pointer-e
 .pf-fas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}.pf-fas>div{display:grid;align-content:space-between;justify-items:start;gap:10px;padding:12px;border-radius:14px;background:var(--bg)}
 #app .pf2 .pt-s dl{margin:0}#app .pf2 .pt-s dl>div{display:block;padding:10px 0;border-bottom:0;border-top:1px solid var(--bd)}.pf2 dt{font-size:11px}#app .pf2 dd{margin:2px 0 0;font-weight:600}
 </style>
+<script>
+/* Laporan Kasir: penjualan, setoran, foto uang */
+const KS_BANK=['BCA','Mandiri','BRI','Permata','DKI'],KS_JENIS=[['debit','Debit card'],['qris','QRIS/QR'],['kredit','Credit card']],ksDraf={};
+let ksDay='',ksToko='',ksTab='jual',ksD=null,ksKey='';
+const ksAwal=()=>({kurang:['Modal','Transport','Casual','Refund penjualan'].map(k=>({k})),retur:[{}],setor:[{}],foto:[]});
+const ksN=v=>angkaOmzet(v||''),ksFmt=v=>v===''||v==null?'':Number(v).toLocaleString('id-ID');
+function ksHitung(d){const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0),jual=ksN(d.s1)+ksN(d.s2),total=ksN(d.awal)+jual-ksN(d.siang)+ksN(d.sesuai)-sum(d.kurang,x=>ksN(x.n)),
+debit=sum(KS_BANK,b=>sum(KS_JENIS,j=>ksN(d[j[0]+b]))),lapor=total-debit-ksN(d.point),kas=ksN(d.cash)+sum(KS_BANK,b=>ksN(d['sis'+b]));
+return{jual,total,debit,lapor,balance:ksN(d.ada)-lapor,kas,retur:sum(d.retur,x=>ksN(x.h)*(+x.q||0)),setor:sum(d.setor,x=>ksN(x.n))}}
+const ksUang=(k,l,o=ksD,p='')=>`<label>${l}<input inputmode=numeric data-k="${p}${k}" data-u value="${ksFmt(o[k])}"></label>`;
+const ksTeks=(k,l,o=ksD,p='')=>`<label>${l}<input data-k="${p}${k}" value="${esc(o[k]||'')}"></label>`;
+const ksOut=(k,l)=>`<p class=ks-h><span>${l}</span><b data-o=${k}></b></p>`;
+const ksKartu=(j,isi)=>`<section class="cd ks"><b>${j}</b>${isi}</section>`;
+const ksTambah=(a,l)=>`<button type=button class=b2 onclick="ksD.${a}.push({});ksGambar()">＋ ${l}</button>`;
+const ksFotoBox=(list,a)=>`<div class=ks-f>${list.map((f,i)=>`<figure><img data-pf="${esc(f)}" ${pfGbr[f]?`src="${pfGbr[f]}"`:''} alt="Foto" onclick="evLihat(this)"><button type=button aria-label="Buang foto" onclick="ksBuang('${a}',${i})">×</button></figure>`).join('')}</div><label class="b2 ks-up">Tambah foto<input type=file hidden multiple accept="image/*" onchange="ksUnggah(this,'${a}')"></label>`;
+const ksList=a=>a==='foto'?ksD.foto:(ksD.setor[+a].foto??=[]);
+function ksBuang(a,i){ksList(a).splice(i,1);ksGambar()}
+async function ksUnggah(inp,a){const files=[...inp.files],list=ksList(a),sid=ksToko;if(!files.length)return;const m=ltMuat(files.length,'Mengunggah foto');
+try{for(const[n,f]of files.entries()){m.set(n);await m.siap();const path=`${sid}/ks-${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`,{error}=await sb.storage.from('laporan').upload(path,await ltKecil(f),{contentType:'image/jpeg'});if(error)throw error;list.push(path)}}catch(e){toast('Foto gagal diunggah: '+e.message)}finally{m.tutup();if(view==='kas')ksGambar()}}
+function ksIsi(){const d=ksD;
+if(ksTab==='foto')return ksKartu('Foto uang',ksFotoBox(d.foto,'foto')+ksTeks('ketFoto','Keterangan'));
+if(ksTab==='setor')return d.setor.map((x,i)=>ksKartu('Setoran '+(i+1),ksTeks('w','Shift / waktu',x,`setor.${i}.`)+ksUang('n','Nominal',x,`setor.${i}.`)+ksTeks('t','Tujuan / metode',x,`setor.${i}.`)+ksTeks('o','Penyetor',x,`setor.${i}.`)+ksFotoBox(x.foto||[],i))).join('')+ksTambah('setor','Tambah setoran')+ksKartu('Ringkasan',ksOut('setor','Total setoran'));
+return ksKartu('Petugas',ksTeks('front','Front liner')+ksTeks('p1','Shift 1')+ksTeks('p2','Shift 2')+ksTeks('spv','Nama SPV'))
++ksKartu('Penjualan sistem Turboly',ksUang('awal','Modal awal')+ksUang('s1','Penjualan shift 1')+ksUang('s2','Penjualan shift 2')+ksUang('siang','Setoran siang shift 1')+ksUang('sesuai','Penyesuaian retur penjualan')+ksOut('jual','Total penjualan'))
++ksKartu('Dikurang',d.kurang.map((x,i)=>`<div class=ks-2>${ksTeks('k','Keterangan',x,`kurang.${i}.`)}${ksUang('n','Nominal',x,`kurang.${i}.`)}</div>`).join('')+ksTambah('kurang','Tambah potongan'))
++ksKartu('Kas harian (close cashier)',ksUang('cash','Cash')+KS_BANK.map(b=>ksUang('sis'+b,'Sistem '+b)).join('')+ksOut('kas','Total')+'<small id=ks-cek></small>')
++ksKartu('Settlement bank',KS_BANK.map(b=>`<details${b==='BCA'?' open':''}><summary>Bank ${b}</summary>${KS_JENIS.map(j=>ksUang(j[0]+b,j[1])).join('')}</details>`).join(''))
++ksKartu('Retur penjualan',d.retur.map((x,i)=>`<div class=ks-2>${ksTeks('f','No. faktur',x,`retur.${i}.`)}${ksTeks('b','Nama barang',x,`retur.${i}.`)}${ksTeks('q','Qty',x,`retur.${i}.`)}${ksUang('h','Harga satuan',x,`retur.${i}.`)}${ksTeks('c','Konfirmasi',x,`retur.${i}.`)}</div>`).join('')+ksTambah('retur','Tambah retur')+ksOut('retur','Total retur'))
++ksKartu('Rekap',ksUang('point','Total point')+ksUang('ada','Total uang yang ada')+ksOut('total','Total')+ksOut('debit','Total debit')+ksOut('lapor','Total uang laporan')+ksOut('balance','Balance'))}
+function ksSegar(){const h=ksHitung(ksD);document.querySelectorAll('[data-o]').forEach(e=>e.textContent=rp(h[e.dataset.o]));const c=$('#ks-cek');if(c)c.textContent=h.kas===h.jual?'Sama dengan total penjualan.':'Selisih dengan total penjualan: '+rp(h.kas-h.jual)}
+function ksGambar(){const A=me.role==='admin',y=scrollY;
+shell('Laporan Kasir',`${A?`<label>Toko<select onchange="ksToko=this.value;ks()">${stores.map(s=>`<option value="${s.id}" ${String(s.id)===ksToko?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`:''}<label>Tanggal<input type=date value="${ksDay}" max="${today()}" onchange="if(this.value){ksDay=this.value;ks()}"></label>
+<div class=ks-tab>${[['jual','Penjualan'],['setor','Setoran'],['foto','Foto uang']].map(t=>`<button type=button aria-pressed=${ksTab===t[0]} onclick="ksTab='${t[0]}';ksGambar()">${t[1]}</button>`).join('')}</div>
+<div id=ks-isi>${ksIsi()}</div><button class=b1 onclick="ksSimpan(this)">Simpan laporan</button>`);
+$('#ks-isi').oninput=e=>{const el=e.target,k=el.dataset.k;if(!k)return;if('u'in el.dataset)formatOmzet(el);const p=k.split('.'),akhir=p.pop();p.reduce((o,i)=>o[i],ksD)[akhir]='u'in el.dataset?(el.value===''?'':ksN(el.value)):el.value;ksSegar()};
+ksSegar();pfFoto();scrollTo(0,y)}
+async function ks(){view='kas';if(me.role!=='admin')ksToko=String(me.store_id);else if(!ksToko)ksToko=String(stores[0]?.id||'');ksDay||=today();const key=ksKey=ksToko+'|'+ksDay;
+shell('Laporan Kasir','<p class=mu>Memuat…</p>');
+if(!ksDraf[key]){const{data,error}=await sb.from('kasir_laporan').select('data').eq('store_id',ksToko).eq('day',ksDay).maybeSingle();if(view!=='kas'||key!==ksKey)return;
+if(error)return shell('Laporan Kasir',`<section class=cd><b>Data belum bisa dimuat</b><p class=mu>${esc(error.message)}</p><button class=b2 onclick=ks()>Coba lagi</button></section>`);
+ksDraf[key]={...ksAwal(),...data?.data}}
+if(view!=='kas'||key!==ksKey)return;ksD=ksDraf[key];ksGambar()}
+async function ksSimpan(b){b.disabled=true;const{error}=await sb.from('kasir_laporan').upsert({store_id:ksToko,day:ksDay,data:ksD,updated_at:new Date().toISOString()},{onConflict:'store_id,day'});b.disabled=false;toast(error?'Gagal: '+error.message:'Laporan tersimpan')}
+const ksShell=shell;shell=function(t,b){ksShell(t,b);const side=$('#sd');if(!side)return;const a=document.createElement('a');a.className=view==='kas'?'on':'';a.setAttribute('onclick',"go('kas')");a.innerHTML=ik('rekap')+'Laporan Kasir';side.querySelector('p.sec')?.before(a)};
+const ksGo=go;go=v=>{if(v!=='kas')return ksGo(v);dr(0);document.activeElement.blur();mark(v);document.body.dataset.page=v;ks()};
+</script>
+<style>
+.ks{display:grid;gap:10px;margin:12px 0}.ks label,.ks details{display:grid;gap:4px;font-size:12px}.ks input{width:100%;min-width:0;min-height:44px;padding:0 12px;border:1px solid var(--bd);border-radius:12px;background:var(--c);color:var(--tx);font:inherit;font-size:14px}.ks summary{padding:8px 0;font-weight:600}.ks-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--bd)}.ks-h{display:flex;justify-content:space-between;gap:8px}.ks-tab{display:flex;gap:6px;margin-top:10px}.ks-tab button{flex:1;min-height:42px;border:1px solid var(--bd);border-radius:12px;background:var(--c);color:var(--tx)}.ks-tab [aria-pressed=true]{background:#141416;color:#fff}.ks-f{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ks-f figure{position:relative;margin:0}.ks-f img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}.ks-f button{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;border-radius:50%;background:#000a;color:#fff}.ks .ks-up{display:block;text-align:center;padding:12px}
+</style>
 </body></html>
