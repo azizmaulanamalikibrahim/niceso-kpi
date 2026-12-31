@@ -2254,4 +2254,9 @@ for(const[id,k]of[['#opStore','store'],['#opDate','day'],['#opStatus','status'],
 document.querySelectorAll('.opCheck').forEach(c=>c.checked=d.checks.includes(c.value));document.querySelectorAll('.opTemuan').forEach(t=>t.value=d.temuan[t.dataset.c]||'');
 evAlbum.op=d.foto||{};document.querySelectorAll('.ep[data-s=op]').forEach(evSegar);$('.kv-form').open=true};
 </script>
+<script>
+/* Push Firebase: daftarkan HP ke akun yang sedang login */
+window.terimaToken=async t=>{try{localStorage.setItem('hp-token',t)}catch(e){}const{error}=await sb.rpc('daftar_hp',{p_token:t});if(error)console.warn(error.message)};
+sb.auth.onAuthStateChange((e,s)=>setTimeout(()=>{if(s)window.Android?.daftarPush?.();else if(e==='SIGNED_OUT'){const t=localStorage.getItem('hp-token');if(t)sb.rpc('hapus_hp',{p_token:t}).then()}},0));
+</script>
 </body></html>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "760969827479",
+    "project_id": "niceso-kpi",
+    "storage_bucket": "niceso-kpi.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:760969827479:android:4afa5f63c4510e9f6a05d2",
+        "android_client_info": {
+          "package_name": "com.niceso.kpi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDijE-uO98oM0oKGVDvvVriXvL24cxUjCY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
