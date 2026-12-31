@@ -2171,33 +2171,40 @@ const ksShell=shell;shell=function(t,b){ksShell(t,b);const side=$('#sd');if(!sid
 .ks textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--c);color:var(--tx);font:inherit;resize:vertical}
 </style>
 <style>
-.aj{display:grid;gap:10px;margin:12px 0}.aj label{display:grid;gap:4px;font-size:13px}.aj input,.aj select,.aj textarea{width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--c);color:var(--tx);font:inherit}
-.aj-r{display:flex;gap:6px;align-items:end}.aj-r>label{flex:1;min-width:0}.aj-r>button{min-height:44px}.aj-3{display:grid;grid-template-columns:1fr 1fr 2fr;gap:6px}
+.aj{display:grid;gap:10px;margin:12px 0}.aj label{display:grid;gap:4px;font-size:13px}.aj input,.aj textarea,.aj select{width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--c);color:var(--tx);font:inherit}
+.aj-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.aj-s{border:0;background:none;color:#d81f2a;font-weight:700;min-height:32px;padding:0 4px}
+.aj-item{display:grid;gap:8px;padding:12px;border:1px solid var(--bd);border-left:4px solid #d81f2a;border-radius:14px}.aj-3{display:grid;grid-template-columns:1fr 1.2fr 2fr;gap:6px}
+.aj-t{padding:16px;border-radius:16px;background:#141416;color:#fff}.aj-t b{font-size:22px}.aj-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 </style>
 <script>
-/* Pengajuan biaya: siapkan data, salin ke web pusat */
+/* Pengajuan pengeluaran: siapkan data, salin ke web pusat */
 const AJ_URL='https://eapproval.niceso.co.id';
-const AJ_F=[['tgl','Tanggal','date'],['nama','Nama pengaju'],['nik','NIK / ID karyawan'],['jab','Jabatan'],['dept','Departemen / Divisi'],['cab','Cabang / Unit'],['jenis','Jenis biaya'],['tujuan','Tujuan pengeluaran'],['prio','Prioritas',['Rendah','Sedang','Tinggi']],['metode','Metode pembayaran',['Transfer Bank','Tunai']],['vendor','Dibayarkan kepada / Vendor'],['rek','Bank / No. rekening'],['ppn','Pajak / PPN','number'],['ket','Keterangan / alasan','area']];
-const AJ_TETAP=['nama','nik','jab','dept','cab','vendor','rek'];
-let ajD,ajSid;
+let ajD,ajSid,ajKap={};
 const ajBaca=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const ajTulis=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Penyimpanan HP penuh')}};
-const ajBaru=()=>({tgl:today(),prio:'Sedang',metode:'Transfer Bank',dept:'Operasional',cab:stName(ajSid)||'',...ajBaca('aj-profil-'+ajSid),item:[{q:1}]});
-const ajTotal=d=>d.item.reduce((a,x)=>a+(+x.q||0)*(+x.h||0),0)+(+d.ppn||0);
-async function ajSalin(t){if(!t)return toast('Masih kosong');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}toast('Disalin')}
-function aju(){view='aju';const A=me.role==='admin';ajSid=String(A?ajSid||stores[0]?.id||'':me.store_id);ajD||=ajBaru();const d=ajD,R=ajBaca('aj-riw-'+ajSid)||[];
-const isian=([k,l,t])=>{const v=esc(d[k]??'');return `<div class=aj-r><label>${l}${Array.isArray(t)?`<select data-j=${k}>${t.map(o=>`<option ${o===d[k]?'selected':''}>${o}</option>`).join('')}</select>`:t==='area'?`<textarea data-j=${k} rows=3>${v}</textarea>`:`<input data-j=${k} type=${t||'text'} value="${v}">`}</label><button type=button class=b2 onclick="ajSalin(String(ajD.${k}??''))">Salin</button></div>`};
-shell('Pengajuan Pengeluaran',`<div id=aj>${A?`<label class=aj>Toko<select onchange="ajSid=this.value;ajD=null;aju()">${stores.map(s=>`<option value="${s.id}" ${String(s.id)===ajSid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`:''}
-<section class="cd aj">${AJ_F.slice(0,12).map(isian).join('')}</section>
-<section class="cd aj"><b>Rincian biaya</b><button type=button class=b2 onclick="ajAmbil()">Ambil pengeluaran Laporan Kasir (sesuai tanggal)</button>
-${d.item.map((x,i)=>`<div class=aj-r><label>Uraian ${i+1}<input data-i=${i} data-j=u value="${esc(x.u||'')}"></label><button type=button class=b2 onclick="ajSalin(ajD.item[${i}].u)">Salin</button></div><div class=aj-3>${[['q','Qty'],['s','Satuan'],['h','Harga satuan']].map(([k,l])=>`<label>${l}<input data-i=${i} data-j=${k} ${k==='s'?'':'type=number inputmode=numeric'} value="${esc(x[k]??'')}"></label>`).join('')}</div>`).join('')}
-<button type=button class=b2 onclick="ajD.item.push({q:1});aju()">＋ Tambah item</button><p>Total: <b id=ajt>${rp(ajTotal(d))}</b></p></section>
-<section class="cd aj">${AJ_F.slice(12).map(isian).join('')}<button type=button class=b2 onclick="ajSimpan()">Simpan ke riwayat</button><button type=button class=b2 onclick="window.open(AJ_URL,'_blank')">Buka web pusat</button><button type=button class=b2 onclick="ajD=null;aju()">Kosongkan form</button></section>
-<section class="cd aj"><b>Riwayat (tersimpan di HP ini)</b>${R.map((r,i)=>`<div class=aj-r><label>${esc(r.d.tgl.split('-').reverse().join('/')+' · '+(r.d.tujuan||'Tanpa tujuan')+' · '+rp(ajTotal(r.d)))}<select onchange="ajStatus(${i},this.value)">${['Draft','Diajukan','Disetujui','Ditolak'].map(o=>`<option ${o===r.st?'selected':''}>${o}</option>`).join('')}</select></label><button type=button class=b2 onclick="ajBuka(${i})">Buka</button></div>`).join('')||'<small class=mu>Belum ada.</small>'}</section></div>`);
-$('#aj').oninput=e=>{const{j,i}=e.target.dataset;if(!j)return;(i===undefined?ajD:ajD.item[i])[j]=e.target.value;$('#ajt').textContent=rp(ajTotal(ajD))}}
-function ajSimpan(){const R=ajBaca('aj-riw-'+ajSid)||[];ajD.id||=Date.now();const i=R.findIndex(r=>r.d.id===ajD.id),r={st:R[i]?.st||'Draft',d:JSON.parse(JSON.stringify(ajD))};i<0?R.unshift(r):R[i]=r;ajTulis('aj-riw-'+ajSid,R.slice(0,30));ajTulis('aj-profil-'+ajSid,Object.fromEntries(AJ_TETAP.map(k=>[k,ajD[k]||''])));toast('Pengajuan disimpan');aju()}
+const ajTotal=d=>d.item.reduce((a,x)=>a+(+x.q||0)*(+x.h||0),0);
+const ajTgl=t=>String(t||'').split('-').reverse().join('/');
+async function ajSalin(t){t=String(t??'');if(!t)return toast('Masih kosong');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}toast('Disalin')}
+async function ajKapten(sid){if(sid in ajKap)return ajKap[sid];const{data,error}=await sb.from('profil_toko').select('data').eq('store_id',sid).maybeSingle();if(error)return'';
+const K=pfKry(data?.data||{}).filter(x=>x.status==='Aktif'),k=K.find(x=>/kapten|captain/i.test(x.jabatan||''))||K.find(x=>x.pj==='Ya');return ajKap[sid]=k?.nama||''}
+function aju(){view='aju';const A=me.role==='admin';ajSid=String(A?ajSid||stores[0]?.id||'':me.store_id);
+if(!ajD){const D=ajD={tgl:today(),nama:'',ket:'',item:[{q:1}]},sid=ajSid;ajKapten(sid).then(n=>{if(ajD!==D||D.nama)return;D.nama=n;const e=$('#aj [data-j=nama]');if(e)e.value=n})}
+const d=ajD,R=ajBaca('aj-riw-'+ajSid)||[],salin=x=>`<button type=button class=aj-s onclick="ajSalin(${x})">Salin</button>`;
+shell('Pengajuan Pengeluaran',`<div id=aj>${A?`<label class=aj>Toko<select onchange="ajSid=this.value;ajD=null;aju()">${stores.map(x=>`<option value="${x.id}" ${String(x.id)===ajSid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}
+<section class="cd aj"><label>Tanggal<input type=date data-j=tgl value="${esc(d.tgl)}"></label><div class=aj-h><span>Nama pengaju</span>${salin('ajD.nama')}</div><input aria-label="Nama pengaju" data-j=nama placeholder="Nama kapten" value="${esc(d.nama)}"></section>
+<section class="cd aj"><div class=aj-h><b>Rincian biaya</b><button type=button class=aj-s onclick="ajAmbil()">Ambil dari Laporan Kasir</button></div>
+${d.item.map((x,i)=>`<div class=aj-item><div class=aj-h><b>Item ${i+1}</b>${d.item.length>1?`<button type=button class=aj-s onclick="ajD.item.splice(${i},1);aju()">Hapus</button>`:''}</div>
+<input aria-label="Uraian" data-i=${i} data-j=u placeholder="Uraian biaya" value="${esc(x.u||'')}">
+<div class=aj-3><label>Qty<input type=number inputmode=numeric data-i=${i} data-j=q value="${esc(x.q??'')}"></label><label>Satuan<input data-i=${i} data-j=s placeholder="Pcs" value="${esc(x.s||'')}"></label><label>Harga satuan<input type=number inputmode=numeric data-i=${i} data-j=h placeholder=0 value="${esc(x.h??'')}"></label></div>
+<div class=aj-h><span>Subtotal <b data-sub=${i}>${rp((+x.q||0)*(+x.h||0))}</b></span><span>${salin(`ajD.item[${i}].u`).replace('>Salin<','>Salin uraian<')}${salin(`ajD.item[${i}].h`).replace('>Salin<','>Salin harga<')}</span></div></div>`).join('')}
+<button type=button class=b2 onclick="ajD.item.push({q:1});aju()">＋ Tambah item</button><div class="aj-h aj-t"><span>Total pengajuan</span><b id=ajt>${rp(ajTotal(d))}</b></div></section>
+<section class="cd aj"><div class=aj-h><b>Keterangan</b>${salin('ajD.ket')}</div><textarea aria-label="Keterangan" data-j=ket rows=3 placeholder="Alasan dan kebutuhan pengajuan">${esc(d.ket)}</textarea></section>
+<div class=aj><button type=button class=b2 onclick="window.open(AJ_URL,'_blank')">Buka web pusat</button><div class=aj-2><button type=button class=b2 onclick="ajSimpan()">Simpan</button><button type=button class=b2 onclick="ajD=null;aju()">Form baru</button></div></div>
+<section class="cd aj"><b>Riwayat (tersimpan di HP ini)</b>${R.map((r,i)=>`<div class=aj-item><div class=aj-h><span>${esc(ajTgl(r.d.tgl)+' · '+(r.d.item[0]?.u||'Tanpa uraian'))}<br><b>${rp(ajTotal(r.d))}</b></span><button type=button class=aj-s onclick="ajBuka(${i})">Buka</button></div><select aria-label="Status" onchange="ajStatus(${i},this.value)">${['Draft','Diajukan','Disetujui','Ditolak'].map(o=>`<option ${o===r.st?'selected':''}>${o}</option>`).join('')}</select></div>`).join('')||'<small class=mu>Belum ada.</small>'}</section></div>`);
+$('#aj').oninput=e=>{const{j,i}=e.target.dataset;if(!j)return;const o=i===undefined?ajD:ajD.item[i];o[j]=e.target.value;if(i!==undefined)$(`#aj [data-sub="${i}"]`).textContent=rp((+o.q||0)*(+o.h||0));$('#ajt').textContent=rp(ajTotal(ajD))}}
+function ajSimpan(){const R=ajBaca('aj-riw-'+ajSid)||[];ajD.id||=Date.now();const i=R.findIndex(r=>r.d.id===ajD.id),r={st:R[i]?.st||'Draft',d:JSON.parse(JSON.stringify(ajD))};i<0?R.unshift(r):R[i]=r;ajTulis('aj-riw-'+ajSid,R.slice(0,30));toast('Pengajuan disimpan');aju()}
 function ajStatus(i,v){const R=ajBaca('aj-riw-'+ajSid);R[i].st=v;ajTulis('aj-riw-'+ajSid,R)}
-function ajBuka(i){ajD=ajBaca('aj-riw-'+ajSid)[i].d;aju();scrollTo(0,0)}
+function ajBuka(i){const d=ajBaca('aj-riw-'+ajSid)[i].d;ajD={...d,nama:d.nama||'',ket:d.ket||''};aju();scrollTo(0,0)}
 async function ajAmbil(){const D=ajD,{data,error}=await sb.from('kasir_laporan').select('data').eq('store_id',ajSid).eq('day',D.tgl).maybeSingle();if(error)return toast('Gagal: '+error.message);
 const L=(data?.data?.kurang||[]).map(x=>({...x,h:x.h??x.n})).filter(x=>ksBiaya(x)).map(x=>({u:x.k||'Pengeluaran',q:1,h:ksBiaya(x)}));if(!L.length)return toast('Tidak ada pengeluaran di tanggal itu');D.item=L;if(ajD===D&&view==='aju')aju()}
 const ajShell=shell;shell=function(t,b){ajShell(t,b);const side=$('#sd');if(!side)return;const a=document.createElement('a');a.className=view==='aju'?'on':'';a.setAttribute('onclick',"go('aju')");a.innerHTML=ik('rekap')+'Pengajuan Pengeluaran';side.querySelector('p.sec')?.before(a)};
