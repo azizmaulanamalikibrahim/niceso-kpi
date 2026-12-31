@@ -21,8 +21,11 @@ jobs:
           dependencyResolutionManagement { repositories { google(); mavenCentral() } }
           include ':app'
           EOF
+          cp google-services.json android/app/
+          echo 'android.useAndroidX=true' > android/gradle.properties
           cat > android/app/build.gradle <<EOF
-          plugins { id 'com.android.application' version '8.7.3' }
+          plugins { id 'com.android.application' version '8.7.3'; id 'com.google.gms.google-services' version '4.4.2' }
+          dependencies { implementation 'com.google.firebase:firebase-messaging:24.1.0' }
           android {
             namespace 'com.niceso.kpi'
             compileSdk 34
@@ -43,6 +46,7 @@ jobs:
             <uses-feature android:name="android.hardware.camera" android:required="false"/>
             <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
             <application android:label="NICESO KPI" android:icon="@drawable/icon" android:theme="@style/App">
+              <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="tugas"/>
               <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden">
                 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
               </activity>
@@ -103,6 +107,8 @@ jobs:
                   return true;
                 }
               });
+              if (android.os.Build.VERSION.SDK_INT >= 26) ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE))
+                .createNotificationChannel(new android.app.NotificationChannel("tugas", "Tugas toko", android.app.NotificationManager.IMPORTANCE_HIGH));
               setContentView(w);
               requestPermissions(new String[]{"android.permission.CAMERA", "android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION", "android.permission.POST_NOTIFICATIONS"}, 3);
               w.loadUrl("${URL}");
@@ -127,6 +133,10 @@ jobs:
                   nb.setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(judul).setContentText(isi).setContentIntent(pi).setAutoCancel(true);
                   nm.notify(1, nb.build());
                 });
+              }
+              @JavascriptInterface public void daftarPush() {
+                com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnSuccessListener(t ->
+                  runOnUiThread(() -> w.evaluateJavascript("window.terimaToken && terimaToken('" + t + "')", null)));
               }
               @JavascriptInterface public void keluar() { runOnUiThread(() -> finish()); }
 
