@@ -2180,6 +2180,8 @@ const ksShell=shell;shell=function(t,b){ksShell(t,b);const side=$('#sd');if(!sid
 .aj-up{text-transform:uppercase}.aj-n{padding:4px 10px;border-radius:99px;background:#d81f2a;color:#fff;font-size:12px;font-weight:700}
 .aj-l{text-align:left;background:var(--c);color:var(--tx);font:inherit;width:100%}.aj-l[data-st="1"]{border-left-color:#a15c00}.aj-l[data-st="2"]{border-left-color:#1b7f3b}.aj-l[data-st="3"]{border-left-color:#888}.aj-l .aj-st{font-weight:700}
 .aj-save{min-height:48px;border:0;border-radius:12px;background:#d81f2a;color:#fff;font-weight:700;font-size:15px}
+.aj-s.ok{color:#1b7f3b}.ks-kartu footer button:disabled{opacity:.4}
+.aj-ck{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:4px;pointer-events:none}
 </style>
 <script>
 /* Pengajuan pengeluaran: tersimpan di kasir_laporan.data.aju */
@@ -2188,7 +2190,8 @@ let ajD,ajSid,ajKap={},ajR=[];
 const ajBaru=()=>({id:Date.now(),tgl:today(),nama:'',tujuan:'',ket:'',st:AJ_ST[0],item:[{u:'CASUAL UNTUK PERBANTUAN TOKO',q:1,h:80000},{u:'TRANSPORT BANK',q:1,h:5000}]});
 const ajTotal=d=>d.item.reduce((a,x)=>a+(+x.q||0)*(+x.h||0),0);
 const ajTgl=t=>String(t||'').split('-').reverse().join('/');
-async function ajSalin(t){t=String(t??'');if(!t)return toast('Masih kosong');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;(document.querySelector('dialog[open]')||document.body).append(a);a.select();document.execCommand('copy');a.remove()}toast('Disalin')}
+const AJ_CK='<svg class=aj-ck viewBox="0 0 24 24" aria-hidden=true><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+async function ajSalin(t,el){t=String(t??'');if(!t)return toast('Masih kosong');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;(document.querySelector('dialog[open]')||document.body).append(a);a.select();document.execCommand('copy');a.remove()}if(el){el.innerHTML=AJ_CK+'Tersalin';el.classList.add('ok');clearTimeout(el._t);el._t=setTimeout(()=>el.innerHTML=AJ_CK+'Salin lagi',1800)}}
 async function ajKapten(sid){if(sid in ajKap)return ajKap[sid];const{data,error}=await sb.from('profil_toko').select('data').eq('store_id',sid).maybeSingle();if(error)return'';
 const K=pfKry(data?.data||{}).filter(x=>x.status==='Aktif'),k=K.find(x=>/kapten|captain/i.test(x.jabatan||''))||K.find(x=>x.pj==='Ya');return ajKap[sid]=k?.nama||''}
 async function ajUbah(sid,day,fn){const r=await sb.from('kasir_laporan').select('data').eq('store_id',sid).eq('day',day).maybeSingle();if(r.error)throw r.error;const data={...r.data?.data};data.aju=fn(data.aju||[]);
@@ -2223,16 +2226,16 @@ function ajBuka(i){const x=ajR[i],sid=ajSid,d=document.createElement('dialog');d
 const baris=(l,v)=>`<div class=aj-h><span><small class=mu>${l}</small><br><b>${esc(v||'-')}</b></span><button type=button class=aj-s data-salin="${esc(v||'')}">Salin</button></div>`;
 d.innerHTML=`<div class=ks-isi>${baris('Tanggal',ajTgl(x.tgl))}${baris('Nama pengaju',x.nama)}${baris('Tujuan pengeluaran',x.tujuan)}${baris('Keterangan',x.ket)}
 ${x.item.map(y=>`<div class=aj-item>${baris('Uraian ('+y.q+' ×)',y.u)}${baris('Harga satuan',String(y.h))}</div>`).join('')}<div class="aj-h aj-t"><span>Total</span><b>${rp(ajTotal(x))}</b></div>
-<label class=aj>Status<select>${AJ_ST.map(o=>`<option ${o===x.st?'selected':''}>${o}</option>`).join('')}</select></label><button type=button class=aj-save data-a=web>Buka web pusat</button></div>
+${me.role==='admin'?`<label class=aj>Status<select>${AJ_ST.map(o=>`<option ${o===x.st?'selected':''}>${o}</option>`).join('')}</select></label>`:baris('Status',x.st).replace(/<button.*<\/button>/,'')}<button type=button class=aj-save data-a=web>Buka web pusat</button></div>
 <footer><button type=button class=b2 data-a=tutup>Tutup</button><button type=button class=b2 data-a=edit>Edit</button><button type=button class="b2 ks-del" data-a=hapus>Hapus</button></footer>`;
-d.querySelector('select').onchange=async e=>{const st=e.target.value;try{await ajUbah(sid,x.tgl,L=>L.map(y=>y.id===x.id?{...y,st}:y));toast('Status diperbarui');if(view==='aju')ajMuat()}catch(er){toast('Gagal: '+er.message)}};
-d.onclick=async e=>{const{a,salin}=e.target.dataset;if(salin!==undefined)return ajSalin(salin);if(e.target===d||a==='tutup')return d.close();if(a==='web')return window.open(AJ_URL,'_blank');
+const pilih=d.querySelector('select');if(pilih)pilih.onchange=async e=>{const st=e.target.value;try{await ajUbah(sid,x.tgl,L=>L.map(y=>y.id===x.id?{...y,st}:y));toast('Status diperbarui');if(view==='aju')ajMuat()}catch(er){toast('Gagal: '+er.message)}};
+d.onclick=async e=>{const{a,salin}=e.target.dataset;if(salin!==undefined)return ajSalin(salin,e.target);if(e.target===d||a==='tutup')return d.close();if(a==='web')return window.open(AJ_URL,'_blank');
 if(a==='edit'){d.close();ajD={...x,lama:x.tgl};aju();return scrollTo(0,0)}
 if(a!=='hapus'||!await yakin('Hapus pengajuan ini?'))return;try{await ajUbah(sid,x.tgl,L=>L.filter(y=>y.id!==x.id));d.close();toast('Pengajuan dihapus');ajMuat()}catch(er){toast('Gagal: '+er.message)}};
-d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
+d.onclose=()=>d.remove();document.body.append(d);if(me.role!=='admin'&&x.st==='Disetujui')d.querySelectorAll('[data-a=edit],[data-a=hapus]').forEach(b=>b.disabled=true);d.showModal()}
 /* rincian pengeluaran Laporan Kasir mengikuti pengajuan di tanggal yang sama, tetap bisa diubah */
 async function ajKeKasir(sid,day,D){if(D.edit)return;const{data}=await sb.from('kasir_laporan').select('data').eq('store_id',sid).eq('day',day).maybeSingle();
-const L=(data?.data?.aju||[]).filter(x=>x.st!=='Ditolak').flatMap(x=>x.item);if(!L.length)return;
+const L=(data?.data?.aju||[]).filter(x=>x.st==='Disetujui').flatMap(x=>x.item);if(!L.length){if(D.ajIsi&&JSON.stringify(D.kurang)===D.ajIsi){D.kurang=ksAwal().kurang;delete D.ajIsi}return}
 if(D.kurang.every(x=>!x.h)||JSON.stringify(D.kurang)===D.ajIsi){D.kurang=L.map(x=>({k:x.u,q:x.q,h:+x.h}));D.ajIsi=JSON.stringify(D.kurang)}}
 const ajShell=shell;shell=function(t,b){ajShell(t,b);const side=$('#sd');if(!side)return;const a=document.createElement('a');a.className=view==='aju'?'on':'';a.setAttribute('onclick',"go('aju')");a.innerHTML=ik('rekap')+'Pengajuan Pengeluaran';side.querySelector('p.sec')?.before(a)};
 </script>
