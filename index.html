@@ -847,7 +847,7 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4)
 let me,stores=[],view,ym=today().slice(0,7);
 const cl=p=>p==null?'':p>=1?'ok':p>=.9?'wn':'er',stName=id=>(stores.find(s=>s.id===id)||{}).name||'';
 let tt;function toast(m){const t=$('#t');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),Math.max(2200,m.length*65))}
-const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{if(v==='kpi')v='dash';if(v==='kry'||v==='pft')pfSid='';dr(0);document.activeElement.blur();mark(v);document.body.classList.add('muat');Promise.resolve(({dash,rekap,datakpi:()=>datakpi(),in:inp,tgt,kelola,prof,kry:()=>kryAdmin(),pft:()=>kryAdmin('pft'),imp,spv,shr,lt,ev,kas:()=>ks(),aju:()=>aju(),kjg:()=>kjg(),monitor:()=>ops('monitor'),kunjungan:()=>ops('kunjungan')})[v]()).finally(()=>document.body.classList.remove('muat'))};
+const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{if(v==='kpi')v='dash';if(v==='kry'||v==='pft')pfSid='';dr(0);document.activeElement.blur();mark(v);document.body.classList.add('muat');Promise.resolve(({dash,rekap,datakpi:()=>datakpi(),in:inp,tgt,kelola,prof,kry:()=>kryAdmin(),pft:()=>kryAdmin('pft'),imp,spv,shr,lt,ev,kas:()=>ks(),aju:()=>aju(),monitor:()=>ops('monitor'),kunjungan:()=>ops('kunjungan')})[v]()).finally(()=>document.body.classList.remove('muat'))};
 addEventListener('unhandledrejection',()=>toast('Terjadi gangguan. Periksa koneksi lalu coba lagi.'));
 addEventListener('offline',()=>toast('Anda sedang offline'));addEventListener('online',()=>toast('Kembali online'));
 const ext=()=>window.open(CFG.CATALOG_URL,'_blank');
@@ -2239,36 +2239,19 @@ const L=(data?.data?.aju||[]).filter(x=>x.st==='Disetujui').flatMap(x=>x.item);i
 if(D.kurang.every(x=>!x.h)||JSON.stringify(D.kurang)===D.ajIsi){D.kurang=L.map(x=>({k:x.u,q:x.q,h:+x.h}));D.ajIsi=JSON.stringify(D.kurang)}}
 const ajShell=shell;shell=function(t,b){ajShell(t,b);const side=$('#sd');if(!side)return;const a=document.createElement('a');a.className=view==='aju'?'on':'';a.setAttribute('onclick',"go('aju')");a.innerHTML=ik('rekap')+'Pengajuan Pengeluaran';side.querySelector('p.sec')?.before(a)};
 </script>
-<style>.kj{display:grid;gap:8px;margin:10px 0;border-left:4px solid #d81f2a}.kj.ok{border-left-color:#1b7f3b}.kj p{margin:0}.kj textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--c);color:var(--tx);font:inherit}.kj-f{display:flex;gap:6px;overflow-x:auto}.kj-f img{width:70px;height:70px;flex:none;object-fit:cover;border-radius:8px}.kj-b{display:grid;gap:8px;margin-top:10px}</style>
 <script>
-/* Kunjungan SPV: progres di HP, kirim ke akun toko lewat kasir_laporan.data.kunjungan */
-let kjL=[],kjN=0;
-const kjProg=()=>'kj-prog:'+opsSession;
-async function kjUbah(sid,day,fn){const r=await sb.from('kasir_laporan').select('data').eq('store_id',sid).eq('day',day).maybeSingle();if(r.error)throw r.error;const data={...r.data?.data};data.kunjungan=fn(data.kunjungan||[]);
-const{error}=await sb.from('kasir_laporan').upsert({store_id:sid,day,data,updated_at:new Date().toISOString()},{onConflict:'store_id,day'});if(error)throw error}
-function kjSimpan(){const el=$('#opStore'),lama=localStorage.getItem(kjProg());localStorage.removeItem(kjProg());opsSave();if($('#opStore')===el){if(lama)localStorage.setItem(kjProg(),lama);return null}return opsRead().at(-1)}
-function kjProgres(){const v=kjSimpan();if(!v)return;localStorage.setItem(kjProg(),v.id);opsEdit(v.id);toast('Progres tersimpan')}
-async function kjKirim(b){if(!await yakin('Kirim kunjungan ini ke akun toko?'))return;const v=kjSimpan();if(!v)return;
-try{const k='kj-kirim:'+v.id,lama=JSON.parse(localStorage.getItem(k)||'null');
-await kjUbah(v.store,v.day,L=>[...L.filter(x=>x.id!==v.id),{...v,tindak:'',selesai:''}]);
-if(lama&&(lama.store!==v.store||lama.day!==v.day))await kjUbah(lama.store,lama.day,L=>L.filter(x=>x.id!==v.id));
-localStorage.setItem(k,JSON.stringify({store:v.store,day:v.day}));toast('Terkirim ke toko');if(view==='kunjungan')kjMuat()}
-catch(e){localStorage.setItem(kjProg(),v.id);if(view==='kunjungan')opsEdit(v.id);toast('Gagal mengirim: '+e.message)}}
+/* Kunjungan SPV: progres hanya di HP, "Kirim ke toko" masuk ke Evaluasi Toko */
+const kjKunci=()=>'kj-draf:'+opsSession;
+function kjIsian(){const v=id=>$(id).value.trim();return{id:opsEditId||('v'+Date.now()+'_'+Math.random().toString(36).slice(2,8)),day:v('#opDate'),store:v('#opStore'),status:v('#opStatus'),name:v('#opName'),aspect:v('#opAspect'),score:v('#opScore'),note:v('#opNote'),deadline:v('#opDeadline'),checks:[...document.querySelectorAll('.opCheck:checked')].map(c=>c.value),foto:evAlbum.op||{},temuan:Object.fromEntries([...document.querySelectorAll('.opTemuan')].map(t=>[t.dataset.c,t.value.trim()]).filter(x=>x[1]))}}
+function kjProgres(){const d=kjIsian();try{localStorage.setItem(kjKunci(),JSON.stringify(d))}catch(e){return toast('Penyimpanan HP penuh')}opsEditId=d.id;toast('Progres tersimpan di HP ini')}
+async function kjKirim(b){const d=kjIsian();if(!d.day||!d.store)return toast('Pilih toko dan tanggal');if(d.status==='Selesai'&&d.day>today())return toast('Kunjungan selesai tidak boleh di masa depan');
+if(!await yakin('Kirim kunjungan ini ke akun toko?'))return;b.disabled=true;if(!await evSimpan([evVisit(d)])){b.disabled=false;return}
+localStorage.removeItem(kjKunci());opsEditId='';toast('Terkirim ke Evaluasi toko');if(view==='kunjungan')opsVisits()}
 const kjVisits=opsVisits;opsVisits=function(){kjVisits();const t=$('.kv-form .kv-utama');if(!t)return;
-t.outerHTML='<div class=kj-b><button type=button class=b2 onclick="kjProgres()">Simpan progres</button><button type=button class=kv-utama onclick="kjKirim(this)">Kirim ke toko</button></div>';
-$('.kv').insertAdjacentHTML('beforeend','<h3 class=kv-judul>Terkirim ke toko</h3><div id=kj-list><p class=mu>Memuat…</p></div>');kjMuat();
-const id=localStorage.getItem(kjProg());if(id&&opsRead().some(x=>x.id===id))opsEdit(id)};
-async function kjAmbil(){let q=sb.from('kasir_laporan').select('store_id,day,data').not('data->kunjungan','is',null).order('day',{ascending:false}).limit(100);if(me.role!=='admin')q=q.eq('store_id',me.store_id);
-const{data,error}=await q;if(error)throw error;return data.flatMap(r=>(r.data.kunjungan||[]).map(v=>({...v,sid:r.store_id,day:r.day})))}
-async function kjMuat(){let el;try{kjL=await kjAmbil()}catch(e){el=$('#kj-list');if(el)el.innerHTML='<p class=mu>Gagal memuat kunjungan</p>';return}el=$('#kj-list');if(!el)return;const A=me.role==='admin';
-el.innerHTML=kjL.map((v,i)=>{const F=Object.values(v.foto||{}).flat();return `<section class="cd kj ${v.selesai?'ok':''}"><b>${esc((A?stName(v.sid)+' · ':'')+v.day.split('-').reverse().join('/'))}</b><small>${v.selesai?'Sudah ditindaklanjuti':'Perlu segera ditindaklanjuti'}${v.deadline?' · Tenggat '+esc(v.deadline.split('-').reverse().join('/')):''}</small>
-${Object.entries(v.temuan||{}).map(([c,t])=>`<p><small>${esc(opsChecks[c]||'Temuan')}</small><br>${esc(t)}</p>`).join('')}${v.name?`<p>${esc(v.name+' · '+v.aspect+(v.score?' · Nilai '+v.score:''))}</p>`:''}${v.note?`<p>${esc(v.note)}</p>`:''}
-${F.length?`<div class=kj-f>${F.map(p=>`<img data-p="${esc(p)}" alt="Foto temuan" onclick="evLihat(this)">`).join('')}</div>`:''}
-${v.selesai?`<p><small>Tindak lanjut toko</small><br>${esc(v.tindak)}</p>`:A?'':`<textarea id=kj-t${i} rows=3 placeholder="Tulis tindakan yang sudah dilakukan" aria-label="Tindak lanjut"></textarea><button type=button class=b2 onclick="kjSelesai(${i},this)">Kirim tindak lanjut</button>`}</section>`}).join('')||'<p class=mu>Belum ada kunjungan.</p>';evMuatFoto()}
-async function kjSelesai(i,b){const v=kjL[i],t=$('#kj-t'+i).value.trim();if(!t)return toast('Tulis tindak lanjutnya dulu');b.disabled=true;
-try{await kjUbah(v.sid,v.day,L=>L.map(x=>x.id===v.id?{...x,tindak:t,selesai:new Date().toISOString()}:x));toast('Tindak lanjut terkirim');kjN=Math.max(0,kjN-1);if(view==='kjg')kjg()}catch(e){b.disabled=false;toast('Gagal: '+e.message)}}
-function kjg(){view='kjg';shell('Kunjungan SPV','<div id=kj-list><p class=mu>Memuat…</p></div>');kjMuat()}
-let kjCek=0;const kjShell=shell;shell=function(t,b){kjShell(t,b);const side=$('#sd');if(!side||me.role==='admin')return;const a=document.createElement('a');a.className=view==='kjg'?'on':'';a.setAttribute('onclick',"go('kjg')");a.innerHTML=ik('rekap')+'Kunjungan SPV'+(kjN?` <b class=nt>${kjN}</b>`:'');side.querySelector('p.sec')?.before(a);
-if(!kjCek){kjCek=1;kjAmbil().then(L=>{kjN=L.filter(v=>!v.selesai).length;if(kjN){a.insertAdjacentHTML('beforeend',` <b class=nt>${kjN}</b>`);toast(kjN+' kunjungan SPV perlu ditindaklanjuti')}}).catch(()=>{kjCek=0})}};
+t.outerHTML='<div style="display:grid;gap:8px;margin-top:10px"><button type=button class=b2 onclick="kjProgres()">Simpan progres</button><button type=button class=kv-utama onclick="kjKirim(this)">Kirim ke toko</button></div>';
+let d;try{d=JSON.parse(localStorage.getItem(kjKunci()))}catch(e){}if(!d)return;opsEditId=d.id;
+for(const[id,k]of[['#opStore','store'],['#opDate','day'],['#opStatus','status'],['#opName','name'],['#opAspect','aspect'],['#opScore','score'],['#opNote','note'],['#opDeadline','deadline']])$(id).value=d[k];
+document.querySelectorAll('.opCheck').forEach(c=>c.checked=d.checks.includes(c.value));document.querySelectorAll('.opTemuan').forEach(t=>t.value=d.temuan[t.dataset.c]||'');
+evAlbum.op=d.foto||{};document.querySelectorAll('.ep[data-s=op]').forEach(evSegar);$('.kv-form').open=true};
 </script>
 </body></html>
