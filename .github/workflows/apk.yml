@@ -135,8 +135,11 @@ jobs:
                 });
               }
               @JavascriptInterface public void daftarPush() {
-                com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnSuccessListener(t ->
-                  runOnUiThread(() -> w.evaluateJavascript("window.terimaToken && terimaToken('" + t + "')", null)));
+                com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnCompleteListener(h ->
+                  runOnUiThread(() -> {
+                    if (h.isSuccessful()) w.evaluateJavascript("window.terimaToken && terimaToken('" + h.getResult() + "')", null);
+                    else pesan("Gagal ambil token: " + h.getException().getMessage());
+                  }));
               }
               @JavascriptInterface public void keluar() { runOnUiThread(() -> finish()); }
 
