@@ -2053,7 +2053,7 @@ const ksSisa=x=>ksN(x.jual)||ksN(x.n)?rp(ksN(x.jual)-ksN(x.n)):'-';
 const ksAdaSetor=x=>!!(x.jual||x.bank||x.rek||x.jam||x.n||x.t||x.o||x.foto?.length);
 const ksAdaJual=d=>d.isi?!!d.isi.jual:!!(d.dash||d.ada||d.masuk||d.p1||d.p2||d.settle?.length||d.kurang?.some(x=>x.h||x.n)||KS_BANK.some(b=>KS_JENIS.some(j=>d[j[0]+b])));
 const ksPenuh=data=>{const d={...ksAwal(),setor:[],...data};d.kurang=d.kurang.map(k=>({...k,h:k.h??k.n}));d.setor=d.setor.filter(ksAdaSetor).map(x=>({...x,s:ksSh(x)}));return d};
-const ksJualSaja=d=>{const{setor,foto,ketFoto,isi,edit,returOn,...j}=d;return j};
+const ksJualSaja=d=>{const{setor,foto,ketFoto,isi,edit,returOn,aju,ajIsi,...j}=d;return j};
 const ksTgl=day=>day.split('-').reverse().join('/');
 const ksNama=(t,day)=>(t==='jual'?'Laporan Penjualan ':t==='foto'?'Foto Uang ':'Setoran Shift '+t[1]+' ')+ksTgl(day);
 const ksJenis=d=>[ksAdaJual(d)&&'jual',...['1','2'].filter(n=>d.setor.some(x=>x.s===n)).map(n=>'s'+n),(d.foto.length||d.ketFoto)&&'foto'].filter(Boolean);
@@ -2088,7 +2088,7 @@ const cur=await sb.from('kasir_laporan').select('data').eq('store_id',ksToko).eq
 let n=ksPenuh(cur.data?.data);n.isi={jual:ksAdaJual(cur.data?.data||{})};
 if(t==='jual'){n={...n,...ksJualSaja(ksAwal()),isi:{jual:false}};delete n.p1;delete n.p2;['dash','masuk','ada','sebab','kasirSelisih',...KS_BANK.flatMap(b=>KS_JENIS.map(j=>j[0]+b))].forEach(k=>delete n[k])}
 else if(t==='foto'){n.foto=[];n.ketFoto=''}else n.setor=n.setor.filter(y=>'s'+y.s!==t);
-const q=ksJenis(n).length?sb.from('kasir_laporan').update({data:n,updated_at:new Date().toISOString()}):sb.from('kasir_laporan').delete();
+const q=ksJenis(n).length||n.aju?.length?sb.from('kasir_laporan').update({data:n,updated_at:new Date().toISOString()}):sb.from('kasir_laporan').delete();
 const{data,error}=await q.eq('store_id',ksToko).eq('day',r.day).select('day');
 if(error||!data?.length)return toast('Gagal menghapus: '+(error?.message||'tidak ada izin'));
 d.close();toast('Laporan dihapus');ks()};
@@ -2124,6 +2124,7 @@ if(ksTab!=='riwayat')ksSegar();pfFoto();scrollTo(0,y)}
 async function ks(){view='kas';if(me.role!=='admin')ksToko=String(me.store_id);else if(!ksToko)ksToko=String(stores[0]?.id||'');ksDay||=today();const key=ksKey=ksToko+'|'+ksDay;
 shell('Laporan Kasir','<p class=mu>Memuat…</p>');
 ksDraf[key]||=ksAwal();
+if(ksTab==='jual')await ajKeKasir(ksToko,ksDay,ksDraf[key]);
 if(ksTab==='riwayat'){const{data,error}=await sb.from('kasir_laporan').select('day,data').eq('store_id',ksToko).order('day',{ascending:false}).limit(60);if(view!=='kas'||key!==ksKey)return;
 if(error)return shell('Laporan Kasir',`<section class=cd><b>Data belum bisa dimuat</b><p class=mu>${esc(error.message)}</p><button class=b2 onclick=ks()>Coba lagi</button></section>`);ksRiw=data}
 if(!ksKry[ksToko]){const sid=ksToko,r=await sb.from('profil_toko').select('data').eq('store_id',sid).maybeSingle();if(!r.error)ksKry[sid]=pfKry(r.data?.data||{}).filter(x=>x.status==='Aktif').map(x=>x.nama)}
@@ -2136,7 +2137,7 @@ if(tab==='foto'&&!D.foto.length&&!D.ketFoto&&!edit)return gagal('Tambahkan foto 
 const r=await sb.from('kasir_laporan').select('data').eq('store_id',sid).eq('day',day).maybeSingle();if(r.error)return gagal('Gagal: '+r.error.message);
 const n=ksPenuh(r.data?.data);n.isi={jual:ksAdaJual(r.data?.data||{})};let data=n,nama;
 if(tab==='jual'){if(!edit&&n.isi.jual&&!await yakin(ksNama('jual',day)+' sudah ada. Ganti dengan yang baru?'))return b.disabled=false;
-data={setor:n.setor,foto:n.foto,ketFoto:n.ketFoto||'',...ksJualSaja(D),isi:{jual:true}};nama=ksNama('jual',day)}
+data={aju:n.aju,setor:n.setor,foto:n.foto,ketFoto:n.ketFoto||'',...ksJualSaja(D),isi:{jual:true}};nama=ksNama('jual',day)}
 else if(tab==='foto'){data.foto=edit?D.foto:[...new Set([...n.foto,...D.foto])];data.ketFoto=edit?D.ketFoto||'':D.ketFoto||n.ketFoto||'';nama=ksNama('foto',day)}
 else{const sh=[...new Set([...setor.map(x=>x.s),...(edit?[edit[1]]:[])])];
 for(const k of sh)if(edit!=='s'+k&&n.setor.some(x=>x.s===k)&&!await yakin(ksNama('s'+k,day)+' sudah ada. Ganti dengan yang baru?'))return b.disabled=false;
@@ -2173,40 +2174,66 @@ const ksShell=shell;shell=function(t,b){ksShell(t,b);const side=$('#sd');if(!sid
 <style>
 .aj{display:grid;gap:10px;margin:12px 0}.aj label{display:grid;gap:4px;font-size:13px}.aj input,.aj textarea,.aj select{width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--c);color:var(--tx);font:inherit}
 .aj-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.aj-s{border:0;background:none;color:#d81f2a;font-weight:700;min-height:32px;padding:0 4px}
-.aj-item{display:grid;gap:8px;padding:12px;border:1px solid var(--bd);border-left:4px solid #d81f2a;border-radius:14px}.aj-3{display:grid;grid-template-columns:1fr 1.2fr 2fr;gap:6px}
+.aj-item{display:grid;gap:8px;padding:12px;border:1px solid var(--bd);border-left:4px solid #d81f2a;border-radius:14px}.aj-3{display:grid;grid-template-columns:1fr 3fr;gap:6px}
 .aj-t{padding:16px;border-radius:16px;background:#141416;color:#fff}.aj-t b{font-size:22px}.aj-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.aj-up{text-transform:uppercase}.aj-n{padding:4px 10px;border-radius:99px;background:#d81f2a;color:#fff;font-size:12px;font-weight:700}
+.aj-l{text-align:left;background:var(--c);color:var(--tx);font:inherit;width:100%}.aj-l[data-st="1"]{border-left-color:#a15c00}.aj-l[data-st="2"]{border-left-color:#1b7f3b}.aj-l[data-st="3"]{border-left-color:#888}.aj-l .aj-st{font-weight:700}
+.aj-save{min-height:48px;border:0;border-radius:12px;background:#d81f2a;color:#fff;font-weight:700;font-size:15px}
 </style>
 <script>
-/* Pengajuan pengeluaran: siapkan data, salin ke web pusat */
-const AJ_URL='https://eapproval.niceso.co.id';
-let ajD,ajSid,ajKap={};
-const ajBaca=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const ajTulis=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Penyimpanan HP penuh')}};
+/* Pengajuan pengeluaran: tersimpan di kasir_laporan.data.aju */
+const AJ_URL='https://eapproval.niceso.co.id',AJ_TUJUAN=['KEBUTUHAN OPERASIONAL TOKO','PERBAIKAN TOKO','IURAN BULANAN','TAGIHAN BULANAN'],AJ_ST=['Belum diajukan','Diajukan','Disetujui','Ditolak'];
+let ajD,ajSid,ajKap={},ajR=[];
+const ajBaru=()=>({id:Date.now(),tgl:today(),nama:'',tujuan:'',ket:'',st:AJ_ST[0],item:[{u:'CASUAL UNTUK PERBANTUAN TOKO',q:1,h:80000},{u:'TRANSPORT BANK',q:1,h:5000}]});
 const ajTotal=d=>d.item.reduce((a,x)=>a+(+x.q||0)*(+x.h||0),0);
 const ajTgl=t=>String(t||'').split('-').reverse().join('/');
-async function ajSalin(t){t=String(t??'');if(!t)return toast('Masih kosong');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}toast('Disalin')}
+async function ajSalin(t){t=String(t??'');if(!t)return toast('Masih kosong');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;(document.querySelector('dialog[open]')||document.body).append(a);a.select();document.execCommand('copy');a.remove()}toast('Disalin')}
 async function ajKapten(sid){if(sid in ajKap)return ajKap[sid];const{data,error}=await sb.from('profil_toko').select('data').eq('store_id',sid).maybeSingle();if(error)return'';
 const K=pfKry(data?.data||{}).filter(x=>x.status==='Aktif'),k=K.find(x=>/kapten|captain/i.test(x.jabatan||''))||K.find(x=>x.pj==='Ya');return ajKap[sid]=k?.nama||''}
-function aju(){view='aju';const A=me.role==='admin';ajSid=String(A?ajSid||stores[0]?.id||'':me.store_id);
-if(!ajD){const D=ajD={tgl:today(),nama:'',ket:'',item:[{q:1}]},sid=ajSid;ajKapten(sid).then(n=>{if(ajD!==D||D.nama)return;D.nama=n;const e=$('#aj [data-j=nama]');if(e)e.value=n})}
-const d=ajD,R=ajBaca('aj-riw-'+ajSid)||[],salin=x=>`<button type=button class=aj-s onclick="ajSalin(${x})">Salin</button>`;
+async function ajUbah(sid,day,fn){const r=await sb.from('kasir_laporan').select('data').eq('store_id',sid).eq('day',day).maybeSingle();if(r.error)throw r.error;const data={...r.data?.data};data.aju=fn(data.aju||[]);
+const{error}=await sb.from('kasir_laporan').upsert({store_id:sid,day,data,updated_at:new Date().toISOString()},{onConflict:'store_id,day'});if(error)throw error}
+async function ajMuat(){const sid=ajSid,{data,error}=await sb.from('kasir_laporan').select('day,data').eq('store_id',sid).not('data->aju','is',null).order('day',{ascending:false}).limit(60);if(view!=='aju'||sid!==ajSid)return;
+const el=$('#aj-riw');if(error)return el.innerHTML='<small class=mu>Riwayat gagal dimuat</small>';
+ajR=data.flatMap(r=>(r.data.aju||[]).map(d=>({...d,tgl:r.day}))).sort((a,b)=>b.tgl.localeCompare(a.tgl)||b.id-a.id);
+const n=ajR.filter(d=>d.st===AJ_ST[0]).length;
+el.innerHTML=`<div class=aj-h><b>Riwayat</b>${n?`<span class=aj-n>${n} perlu ditindak lanjuti</span>`:''}</div>`+(ajR.map((d,i)=>`<button type=button class="aj-item aj-l" data-st="${AJ_ST.indexOf(d.st)}" onclick="ajBuka(${i})"><span class=aj-h><b>${esc(d.tujuan)}</b><b>${rp(ajTotal(d))}</b></span><span class=aj-h><small>${ajTgl(d.tgl)}</small><small class=aj-st>${esc(d.st)}${d.st===AJ_ST[0]?' · Tindak lanjut ›':''}</small></span></button>`).join('')||'<small class=mu>Belum ada.</small>')}
+function aju(){view='aju';const A=me.role==='admin';ajSid=String(A?ajSid||stores[0]?.id||'':me.store_id);ajD||=ajBaru();const d=ajD,sid=ajSid;
+if(!d.nama)ajKapten(sid).then(n=>{if(ajD!==d||d.nama)return;d.nama=n;const e=$('#aj [data-j=nama]');if(e)e.value=n});
 shell('Pengajuan Pengeluaran',`<div id=aj>${A?`<label class=aj>Toko<select onchange="ajSid=this.value;ajD=null;aju()">${stores.map(x=>`<option value="${x.id}" ${String(x.id)===ajSid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}
-<section class="cd aj"><label>Tanggal<input type=date data-j=tgl value="${esc(d.tgl)}"></label><div class=aj-h><span>Nama pengaju</span>${salin('ajD.nama')}</div><input aria-label="Nama pengaju" data-j=nama placeholder="Nama kapten" value="${esc(d.nama)}"></section>
-<section class="cd aj"><div class=aj-h><b>Rincian biaya</b><button type=button class=aj-s onclick="ajAmbil()">Ambil dari Laporan Kasir</button></div>
-${d.item.map((x,i)=>`<div class=aj-item><div class=aj-h><b>Item ${i+1}</b>${d.item.length>1?`<button type=button class=aj-s onclick="ajD.item.splice(${i},1);aju()">Hapus</button>`:''}</div>
-<input aria-label="Uraian" data-i=${i} data-j=u placeholder="Uraian biaya" value="${esc(x.u||'')}">
-<div class=aj-3><label>Qty<input type=number inputmode=numeric data-i=${i} data-j=q value="${esc(x.q??'')}"></label><label>Satuan<input data-i=${i} data-j=s placeholder="Pcs" value="${esc(x.s||'')}"></label><label>Harga satuan<input type=number inputmode=numeric data-i=${i} data-j=h placeholder=0 value="${esc(x.h??'')}"></label></div>
-<div class=aj-h><span>Subtotal <b data-sub=${i}>${rp((+x.q||0)*(+x.h||0))}</b></span><span>${salin(`ajD.item[${i}].u`).replace('>Salin<','>Salin uraian<')}${salin(`ajD.item[${i}].h`).replace('>Salin<','>Salin harga<')}</span></div></div>`).join('')}
-<button type=button class=b2 onclick="ajD.item.push({q:1});aju()">＋ Tambah item</button><div class="aj-h aj-t"><span>Total pengajuan</span><b id=ajt>${rp(ajTotal(d))}</b></div></section>
-<section class="cd aj"><div class=aj-h><b>Keterangan</b>${salin('ajD.ket')}</div><textarea aria-label="Keterangan" data-j=ket rows=3 placeholder="Alasan dan kebutuhan pengajuan">${esc(d.ket)}</textarea></section>
-<div class=aj><button type=button class=b2 onclick="window.open(AJ_URL,'_blank')">Buka web pusat</button><div class=aj-2><button type=button class=b2 onclick="ajSimpan()">Simpan</button><button type=button class=b2 onclick="ajD=null;aju()">Form baru</button></div></div>
-<section class="cd aj"><b>Riwayat (tersimpan di HP ini)</b>${R.map((r,i)=>`<div class=aj-item><div class=aj-h><span>${esc(ajTgl(r.d.tgl)+' · '+(r.d.item[0]?.u||'Tanpa uraian'))}<br><b>${rp(ajTotal(r.d))}</b></span><button type=button class=aj-s onclick="ajBuka(${i})">Buka</button></div><select aria-label="Status" onchange="ajStatus(${i},this.value)">${['Draft','Diajukan','Disetujui','Ditolak'].map(o=>`<option ${o===r.st?'selected':''}>${o}</option>`).join('')}</select></div>`).join('')||'<small class=mu>Belum ada.</small>'}</section></div>`);
-$('#aj').oninput=e=>{const{j,i}=e.target.dataset;if(!j)return;const o=i===undefined?ajD:ajD.item[i];o[j]=e.target.value;if(i!==undefined)$(`#aj [data-sub="${i}"]`).textContent=rp((+o.q||0)*(+o.h||0));$('#ajt').textContent=rp(ajTotal(ajD))}}
-function ajSimpan(){const R=ajBaca('aj-riw-'+ajSid)||[];ajD.id||=Date.now();const i=R.findIndex(r=>r.d.id===ajD.id),r={st:R[i]?.st||'Draft',d:JSON.parse(JSON.stringify(ajD))};i<0?R.unshift(r):R[i]=r;ajTulis('aj-riw-'+ajSid,R.slice(0,30));toast('Pengajuan disimpan');aju()}
-function ajStatus(i,v){const R=ajBaca('aj-riw-'+ajSid);R[i].st=v;ajTulis('aj-riw-'+ajSid,R)}
-function ajBuka(i){const d=ajBaca('aj-riw-'+ajSid)[i].d;ajD={...d,nama:d.nama||'',ket:d.ket||''};aju();scrollTo(0,0)}
-async function ajAmbil(){const D=ajD,{data,error}=await sb.from('kasir_laporan').select('data').eq('store_id',ajSid).eq('day',D.tgl).maybeSingle();if(error)return toast('Gagal: '+error.message);
-const L=(data?.data?.kurang||[]).map(x=>({...x,h:x.h??x.n})).filter(x=>ksBiaya(x)).map(x=>({u:x.k||'Pengeluaran',q:1,h:ksBiaya(x)}));if(!L.length)return toast('Tidak ada pengeluaran di tanggal itu');D.item=L;if(ajD===D&&view==='aju')aju()}
+<section class="cd aj"><label>Tanggal<input type=date data-j=tgl value="${esc(d.tgl)}"></label><label>Nama pengaju<input data-j=nama placeholder="Nama kapten" value="${esc(d.nama)}"></label>
+<label>Tujuan pengeluaran<select data-j=tujuan><option value="">PILIH TUJUAN</option>${AJ_TUJUAN.map(o=>`<option ${o===d.tujuan?'selected':''}>${o}</option>`).join('')}</select></label>
+<label>Keterangan<textarea class=aj-up data-j=ket rows=2 placeholder="Mengikuti tujuan pengeluaran">${esc(d.ket)}</textarea></label></section>
+<section class="cd aj"><b>Rincian biaya</b>${d.item.map((x,i)=>`<div class=aj-item><div class=aj-h><b>Item ${i+1}</b><button type=button class=aj-s onclick="ajD.item.splice(${i},1);aju()">Hapus</button></div>
+<input class=aj-up aria-label="Uraian" data-i=${i} data-j=u placeholder="URAIAN BIAYA" value="${esc(x.u||'')}">
+<div class=aj-3><label>Qty<input type=number inputmode=numeric data-i=${i} data-j=q value="${esc(x.q??'')}"></label><label>Harga satuan<input type=number inputmode=numeric data-i=${i} data-j=h placeholder=0 value="${esc(x.h??'')}"></label></div>
+<div class=aj-h><span>Subtotal</span><b data-sub=${i}>${rp((+x.q||0)*(+x.h||0))}</b></div></div>`).join('')}
+<button type=button class=b2 onclick="ajD.item.push({q:1});aju()">＋ Tambah item</button><div class="aj-h aj-t"><span>Total pengajuan</span><b id=ajt>${rp(ajTotal(d))}</b></div>
+<button type=button class=aj-save onclick="ajSimpan(this)">Simpan pengajuan</button></section>
+<section class="cd aj" id=aj-riw><small class=mu>Memuat riwayat…</small></section></div>`);
+$('#aj').oninput=e=>{const el=e.target,{j,i}=el.dataset;if(!j)return;if(j==='u'||j==='ket'){const p=el.selectionStart;el.value=el.value.toUpperCase();el.setSelectionRange(p,p)}
+if(j==='tujuan'&&(!ajD.ket||ajD.ket===ajD.tujuan))$('#aj [data-j=ket]').value=ajD.ket=el.value;
+const o=i===undefined?ajD:ajD.item[i];o[j]=el.value;if(i!==undefined)$(`#aj [data-sub="${i}"]`).textContent=rp((+o.q||0)*(+o.h||0));$('#ajt').textContent=rp(ajTotal(ajD))};ajMuat()}
+async function ajSimpan(b){const d=JSON.parse(JSON.stringify(ajD)),sid=ajSid;d.item=d.item.filter(x=>x.u&&+x.h);
+if(!d.tgl)return toast('Isi tanggal');if(!d.tujuan)return toast('Pilih tujuan pengeluaran');if(!d.item.length)return toast('Isi rincian biaya');
+b.disabled=true;const lama=d.lama;delete d.lama;
+try{await ajUbah(sid,d.tgl,L=>[...L.filter(x=>x.id!==d.id),d]);if(lama&&lama!==d.tgl)await ajUbah(sid,lama,L=>L.filter(x=>x.id!==d.id))}catch(e){b.disabled=false;return toast('Gagal menyimpan: '+e.message)}
+ajD=null;toast('Pengajuan tersimpan');if(view==='aju')aju()}
+function ajBuka(i){const x=ajR[i],sid=ajSid,d=document.createElement('dialog');d.className='ks-kartu';
+const baris=(l,v)=>`<div class=aj-h><span><small class=mu>${l}</small><br><b>${esc(v||'-')}</b></span><button type=button class=aj-s data-salin="${esc(v||'')}">Salin</button></div>`;
+d.innerHTML=`<div class=ks-isi>${baris('Tanggal',ajTgl(x.tgl))}${baris('Nama pengaju',x.nama)}${baris('Tujuan pengeluaran',x.tujuan)}${baris('Keterangan',x.ket)}
+${x.item.map(y=>`<div class=aj-item>${baris('Uraian ('+y.q+' ×)',y.u)}${baris('Harga satuan',String(y.h))}</div>`).join('')}<div class="aj-h aj-t"><span>Total</span><b>${rp(ajTotal(x))}</b></div>
+<label class=aj>Status<select>${AJ_ST.map(o=>`<option ${o===x.st?'selected':''}>${o}</option>`).join('')}</select></label><button type=button class=aj-save data-a=web>Buka web pusat</button></div>
+<footer><button type=button class=b2 data-a=tutup>Tutup</button><button type=button class=b2 data-a=edit>Edit</button><button type=button class="b2 ks-del" data-a=hapus>Hapus</button></footer>`;
+d.querySelector('select').onchange=async e=>{const st=e.target.value;try{await ajUbah(sid,x.tgl,L=>L.map(y=>y.id===x.id?{...y,st}:y));toast('Status diperbarui');if(view==='aju')ajMuat()}catch(er){toast('Gagal: '+er.message)}};
+d.onclick=async e=>{const{a,salin}=e.target.dataset;if(salin!==undefined)return ajSalin(salin);if(e.target===d||a==='tutup')return d.close();if(a==='web')return window.open(AJ_URL,'_blank');
+if(a==='edit'){d.close();ajD={...x,lama:x.tgl};aju();return scrollTo(0,0)}
+if(a!=='hapus'||!await yakin('Hapus pengajuan ini?'))return;try{await ajUbah(sid,x.tgl,L=>L.filter(y=>y.id!==x.id));d.close();toast('Pengajuan dihapus');ajMuat()}catch(er){toast('Gagal: '+er.message)}};
+d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
+/* rincian pengeluaran Laporan Kasir mengikuti pengajuan di tanggal yang sama, tetap bisa diubah */
+async function ajKeKasir(sid,day,D){if(D.edit)return;const{data}=await sb.from('kasir_laporan').select('data').eq('store_id',sid).eq('day',day).maybeSingle();
+const L=(data?.data?.aju||[]).filter(x=>x.st!=='Ditolak').flatMap(x=>x.item);if(!L.length)return;
+if(D.kurang.every(x=>!x.h)||JSON.stringify(D.kurang)===D.ajIsi){D.kurang=L.map(x=>({k:x.u,q:x.q,h:+x.h}));D.ajIsi=JSON.stringify(D.kurang)}}
 const ajShell=shell;shell=function(t,b){ajShell(t,b);const side=$('#sd');if(!side)return;const a=document.createElement('a');a.className=view==='aju'?'on':'';a.setAttribute('onclick',"go('aju')");a.innerHTML=ik('rekap')+'Pengajuan Pengeluaran';side.querySelector('p.sec')?.before(a)};
 </script>
 </body></html>
