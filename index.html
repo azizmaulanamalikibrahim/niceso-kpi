@@ -2170,4 +2170,37 @@ const ksShell=shell;shell=function(t,b){ksShell(t,b);const side=$('#sd');if(!sid
 .ks-sisa{display:flex;justify-content:space-between;margin:0;padding:12px 14px;border-radius:12px;border:1.5px dashed var(--bd)}.ks-kartu .ks-isi>p{display:flex;justify-content:space-between;gap:12px;font-size:14px}
 .ks textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--c);color:var(--tx);font:inherit;resize:vertical}
 </style>
+<style>
+.aj{display:grid;gap:10px;margin:12px 0}.aj label{display:grid;gap:4px;font-size:13px}.aj input,.aj select,.aj textarea{width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--c);color:var(--tx);font:inherit}
+.aj-r{display:flex;gap:6px;align-items:end}.aj-r>label{flex:1;min-width:0}.aj-r>button{min-height:44px}.aj-3{display:grid;grid-template-columns:1fr 1fr 2fr;gap:6px}
+</style>
+<script>
+/* Pengajuan biaya: siapkan data, salin ke web pusat */
+const AJ_URL='https://eapproval.niceso.co.id';
+const AJ_F=[['tgl','Tanggal','date'],['nama','Nama pengaju'],['nik','NIK / ID karyawan'],['jab','Jabatan'],['dept','Departemen / Divisi'],['cab','Cabang / Unit'],['jenis','Jenis biaya'],['tujuan','Tujuan pengeluaran'],['prio','Prioritas',['Rendah','Sedang','Tinggi']],['metode','Metode pembayaran',['Transfer Bank','Tunai']],['vendor','Dibayarkan kepada / Vendor'],['rek','Bank / No. rekening'],['ppn','Pajak / PPN','number'],['ket','Keterangan / alasan','area']];
+const AJ_TETAP=['nama','nik','jab','dept','cab','vendor','rek'];
+let ajD,ajSid;
+const ajBaca=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const ajTulis=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Penyimpanan HP penuh')}};
+const ajBaru=()=>({tgl:today(),prio:'Sedang',metode:'Transfer Bank',dept:'Operasional',cab:stName(ajSid)||'',...ajBaca('aj-profil-'+ajSid),item:[{q:1}]});
+const ajTotal=d=>d.item.reduce((a,x)=>a+(+x.q||0)*(+x.h||0),0)+(+d.ppn||0);
+async function ajSalin(t){if(!t)return toast('Masih kosong');try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}toast('Disalin')}
+function aju(){view='aju';const A=me.role==='admin';ajSid=String(A?ajSid||stores[0]?.id||'':me.store_id);ajD||=ajBaru();const d=ajD,R=ajBaca('aj-riw-'+ajSid)||[];
+const isian=([k,l,t])=>{const v=esc(d[k]??'');return `<div class=aj-r><label>${l}${Array.isArray(t)?`<select data-j=${k}>${t.map(o=>`<option ${o===d[k]?'selected':''}>${o}</option>`).join('')}</select>`:t==='area'?`<textarea data-j=${k} rows=3>${v}</textarea>`:`<input data-j=${k} type=${t||'text'} value="${v}">`}</label><button type=button class=b2 onclick="ajSalin(String(ajD.${k}??''))">Salin</button></div>`};
+shell('Pengajuan Biaya',`<div id=aj>${A?`<label class=aj>Toko<select onchange="ajSid=this.value;ajD=null;aju()">${stores.map(s=>`<option value="${s.id}" ${String(s.id)===ajSid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`:''}
+<section class="cd aj">${AJ_F.slice(0,12).map(isian).join('')}</section>
+<section class="cd aj"><b>Rincian biaya</b><button type=button class=b2 onclick="ajAmbil()">Ambil pengeluaran Laporan Kasir (sesuai tanggal)</button>
+${d.item.map((x,i)=>`<div class=aj-r><label>Uraian ${i+1}<input data-i=${i} data-j=u value="${esc(x.u||'')}"></label><button type=button class=b2 onclick="ajSalin(ajD.item[${i}].u)">Salin</button></div><div class=aj-3>${[['q','Qty'],['s','Satuan'],['h','Harga satuan']].map(([k,l])=>`<label>${l}<input data-i=${i} data-j=${k} ${k==='s'?'':'type=number inputmode=numeric'} value="${esc(x[k]??'')}"></label>`).join('')}</div>`).join('')}
+<button type=button class=b2 onclick="ajD.item.push({q:1});aju()">＋ Tambah item</button><p>Total: <b id=ajt>${rp(ajTotal(d))}</b></p></section>
+<section class="cd aj">${AJ_F.slice(12).map(isian).join('')}<button type=button class=b2 onclick="ajSimpan()">Simpan ke riwayat</button><button type=button class=b2 onclick="window.open(AJ_URL,'_blank')">Buka web pusat</button><button type=button class=b2 onclick="ajD=null;aju()">Kosongkan form</button></section>
+<section class="cd aj"><b>Riwayat (tersimpan di HP ini)</b>${R.map((r,i)=>`<div class=aj-r><label>${esc(r.d.tgl.split('-').reverse().join('/')+' · '+(r.d.tujuan||'Tanpa tujuan')+' · '+rp(ajTotal(r.d)))}<select onchange="ajStatus(${i},this.value)">${['Draft','Diajukan','Disetujui','Ditolak'].map(o=>`<option ${o===r.st?'selected':''}>${o}</option>`).join('')}</select></label><button type=button class=b2 onclick="ajBuka(${i})">Buka</button></div>`).join('')||'<small class=mu>Belum ada.</small>'}</section></div>`);
+$('#aj').oninput=e=>{const{j,i}=e.target.dataset;if(!j)return;(i===undefined?ajD:ajD.item[i])[j]=e.target.value;$('#ajt').textContent=rp(ajTotal(ajD))}}
+function ajSimpan(){const R=ajBaca('aj-riw-'+ajSid)||[];ajD.id||=Date.now();const i=R.findIndex(r=>r.d.id===ajD.id),r={st:R[i]?.st||'Draft',d:JSON.parse(JSON.stringify(ajD))};i<0?R.unshift(r):R[i]=r;ajTulis('aj-riw-'+ajSid,R.slice(0,30));ajTulis('aj-profil-'+ajSid,Object.fromEntries(AJ_TETAP.map(k=>[k,ajD[k]||''])));toast('Pengajuan disimpan');aju()}
+function ajStatus(i,v){const R=ajBaca('aj-riw-'+ajSid);R[i].st=v;ajTulis('aj-riw-'+ajSid,R)}
+function ajBuka(i){ajD=ajBaca('aj-riw-'+ajSid)[i].d;aju();scrollTo(0,0)}
+async function ajAmbil(){const D=ajD,{data,error}=await sb.from('kasir_laporan').select('data').eq('store_id',ajSid).eq('day',D.tgl).maybeSingle();if(error)return toast('Gagal: '+error.message);
+const L=(data?.data?.kurang||[]).map(x=>({...x,h:x.h??x.n})).filter(x=>ksBiaya(x)).map(x=>({u:x.k||'Pengeluaran',q:1,h:ksBiaya(x)}));if(!L.length)return toast('Tidak ada pengeluaran di tanggal itu');D.item=L;if(ajD===D&&view==='aju')aju()}
+const ajShell=shell;shell=function(t,b){ajShell(t,b);const side=$('#sd');if(!side)return;const a=document.createElement('a');a.className=view==='aju'?'on':'';a.setAttribute('onclick',"go('aju')");a.innerHTML=ik('rekap')+'Pengajuan Biaya';side.querySelector('p.sec')?.before(a)};
+const ajGo=go;go=v=>{if(v!=='aju')return ajGo(v);dr(0);document.activeElement.blur();aju()};
+</script>
 </body></html>
