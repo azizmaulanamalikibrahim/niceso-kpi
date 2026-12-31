@@ -847,7 +847,7 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4)
 let me,stores=[],view,ym=today().slice(0,7);
 const cl=p=>p==null?'':p>=1?'ok':p>=.9?'wn':'er',stName=id=>(stores.find(s=>s.id===id)||{}).name||'';
 let tt;function toast(m){const t=$('#t');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),Math.max(2200,m.length*65))}
-const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{if(v==='kpi')v='dash';if(v==='kry'||v==='pft')pfSid='';dr(0);document.activeElement.blur();mark(v);document.body.classList.add('muat');Promise.resolve(({dash,rekap,datakpi:()=>datakpi(),in:inp,tgt,kelola,prof,kry:()=>kryAdmin(),pft:()=>kryAdmin('pft'),imp,spv,shr,lt,ev,kas:()=>ks(),aju:()=>aju(),monitor:()=>ops('monitor'),kunjungan:()=>ops('kunjungan')})[v]()).finally(()=>document.body.classList.remove('muat'))};
+const dr=o=>document.body.classList.toggle('op',!!o),go=v=>{if(v==='kpi')v='dash';if(v==='kry'||v==='pft')pfSid='';dr(0);document.activeElement.blur();mark(v);document.body.classList.add('muat');Promise.resolve(({dash,rekap,datakpi:()=>datakpi(),in:inp,tgt,kelola,prof,kry:()=>kryAdmin(),pft:()=>kryAdmin('pft'),imp,spv,shr,lt,ev,kas:()=>ks(),aju:()=>aju(),kjg:()=>kjg(),monitor:()=>ops('monitor'),kunjungan:()=>ops('kunjungan')})[v]()).finally(()=>document.body.classList.remove('muat'))};
 addEventListener('unhandledrejection',()=>toast('Terjadi gangguan. Periksa koneksi lalu coba lagi.'));
 addEventListener('offline',()=>toast('Anda sedang offline'));addEventListener('online',()=>toast('Kembali online'));
 const ext=()=>window.open(CFG.CATALOG_URL,'_blank');
@@ -2053,7 +2053,7 @@ const ksSisa=x=>ksN(x.jual)||ksN(x.n)?rp(ksN(x.jual)-ksN(x.n)):'-';
 const ksAdaSetor=x=>!!(x.jual||x.bank||x.rek||x.jam||x.n||x.t||x.o||x.foto?.length);
 const ksAdaJual=d=>d.isi?!!d.isi.jual:!!(d.dash||d.ada||d.masuk||d.p1||d.p2||d.settle?.length||d.kurang?.some(x=>x.h||x.n)||KS_BANK.some(b=>KS_JENIS.some(j=>d[j[0]+b])));
 const ksPenuh=data=>{const d={...ksAwal(),setor:[],...data};d.kurang=d.kurang.map(k=>({...k,h:k.h??k.n}));d.setor=d.setor.filter(ksAdaSetor).map(x=>({...x,s:ksSh(x)}));return d};
-const ksJualSaja=d=>{const{setor,foto,ketFoto,isi,edit,returOn,aju,ajIsi,...j}=d;return j};
+const ksJualSaja=d=>{const{setor,foto,ketFoto,isi,edit,returOn,aju,ajIsi,kunjungan,...j}=d;return j};
 const ksTgl=day=>day.split('-').reverse().join('/');
 const ksNama=(t,day)=>(t==='jual'?'Laporan Penjualan ':t==='foto'?'Foto Uang ':'Setoran Shift '+t[1]+' ')+ksTgl(day);
 const ksJenis=d=>[ksAdaJual(d)&&'jual',...['1','2'].filter(n=>d.setor.some(x=>x.s===n)).map(n=>'s'+n),(d.foto.length||d.ketFoto)&&'foto'].filter(Boolean);
@@ -2088,7 +2088,7 @@ const cur=await sb.from('kasir_laporan').select('data').eq('store_id',ksToko).eq
 let n=ksPenuh(cur.data?.data);n.isi={jual:ksAdaJual(cur.data?.data||{})};
 if(t==='jual'){n={...n,...ksJualSaja(ksAwal()),isi:{jual:false}};delete n.p1;delete n.p2;['dash','masuk','ada','sebab','kasirSelisih',...KS_BANK.flatMap(b=>KS_JENIS.map(j=>j[0]+b))].forEach(k=>delete n[k])}
 else if(t==='foto'){n.foto=[];n.ketFoto=''}else n.setor=n.setor.filter(y=>'s'+y.s!==t);
-const q=ksJenis(n).length||n.aju?.length?sb.from('kasir_laporan').update({data:n,updated_at:new Date().toISOString()}):sb.from('kasir_laporan').delete();
+const q=ksJenis(n).length||n.aju?.length||n.kunjungan?.length?sb.from('kasir_laporan').update({data:n,updated_at:new Date().toISOString()}):sb.from('kasir_laporan').delete();
 const{data,error}=await q.eq('store_id',ksToko).eq('day',r.day).select('day');
 if(error||!data?.length)return toast('Gagal menghapus: '+(error?.message||'tidak ada izin'));
 d.close();toast('Laporan dihapus');ks()};
@@ -2137,7 +2137,7 @@ if(tab==='foto'&&!D.foto.length&&!D.ketFoto&&!edit)return gagal('Tambahkan foto 
 const r=await sb.from('kasir_laporan').select('data').eq('store_id',sid).eq('day',day).maybeSingle();if(r.error)return gagal('Gagal: '+r.error.message);
 const n=ksPenuh(r.data?.data);n.isi={jual:ksAdaJual(r.data?.data||{})};let data=n,nama;
 if(tab==='jual'){if(!edit&&n.isi.jual&&!await yakin(ksNama('jual',day)+' sudah ada. Ganti dengan yang baru?'))return b.disabled=false;
-data={aju:n.aju,setor:n.setor,foto:n.foto,ketFoto:n.ketFoto||'',...ksJualSaja(D),isi:{jual:true}};nama=ksNama('jual',day)}
+data={kunjungan:n.kunjungan,aju:n.aju,setor:n.setor,foto:n.foto,ketFoto:n.ketFoto||'',...ksJualSaja(D),isi:{jual:true}};nama=ksNama('jual',day)}
 else if(tab==='foto'){data.foto=edit?D.foto:[...new Set([...n.foto,...D.foto])];data.ketFoto=edit?D.ketFoto||'':D.ketFoto||n.ketFoto||'';nama=ksNama('foto',day)}
 else{const sh=[...new Set([...setor.map(x=>x.s),...(edit?[edit[1]]:[])])];
 for(const k of sh)if(edit!=='s'+k&&n.setor.some(x=>x.s===k)&&!await yakin(ksNama('s'+k,day)+' sudah ada. Ganti dengan yang baru?'))return b.disabled=false;
@@ -2238,5 +2238,37 @@ async function ajKeKasir(sid,day,D){if(D.edit)return;const{data}=await sb.from('
 const L=(data?.data?.aju||[]).filter(x=>x.st==='Disetujui').flatMap(x=>x.item);if(!L.length){if(D.ajIsi&&JSON.stringify(D.kurang)===D.ajIsi){D.kurang=ksAwal().kurang;delete D.ajIsi}return}
 if(D.kurang.every(x=>!x.h)||JSON.stringify(D.kurang)===D.ajIsi){D.kurang=L.map(x=>({k:x.u,q:x.q,h:+x.h}));D.ajIsi=JSON.stringify(D.kurang)}}
 const ajShell=shell;shell=function(t,b){ajShell(t,b);const side=$('#sd');if(!side)return;const a=document.createElement('a');a.className=view==='aju'?'on':'';a.setAttribute('onclick',"go('aju')");a.innerHTML=ik('rekap')+'Pengajuan Pengeluaran';side.querySelector('p.sec')?.before(a)};
+</script>
+<style>.kj{display:grid;gap:8px;margin:10px 0;border-left:4px solid #d81f2a}.kj.ok{border-left-color:#1b7f3b}.kj p{margin:0}.kj textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--c);color:var(--tx);font:inherit}.kj-f{display:flex;gap:6px;overflow-x:auto}.kj-f img{width:70px;height:70px;flex:none;object-fit:cover;border-radius:8px}.kj-b{display:grid;gap:8px;margin-top:10px}</style>
+<script>
+/* Kunjungan SPV: progres di HP, kirim ke akun toko lewat kasir_laporan.data.kunjungan */
+let kjL=[],kjN=0;
+const kjProg=()=>'kj-prog:'+opsSession;
+async function kjUbah(sid,day,fn){const r=await sb.from('kasir_laporan').select('data').eq('store_id',sid).eq('day',day).maybeSingle();if(r.error)throw r.error;const data={...r.data?.data};data.kunjungan=fn(data.kunjungan||[]);
+const{error}=await sb.from('kasir_laporan').upsert({store_id:sid,day,data,updated_at:new Date().toISOString()},{onConflict:'store_id,day'});if(error)throw error}
+function kjSimpan(){const el=$('#opStore'),lama=localStorage.getItem(kjProg());localStorage.removeItem(kjProg());opsSave();if($('#opStore')===el){if(lama)localStorage.setItem(kjProg(),lama);return null}return opsRead().at(-1)}
+function kjProgres(){const v=kjSimpan();if(!v)return;localStorage.setItem(kjProg(),v.id);opsEdit(v.id);toast('Progres tersimpan')}
+async function kjKirim(b){if(!await yakin('Kirim kunjungan ini ke akun toko?'))return;const v=kjSimpan();if(!v)return;
+try{const k='kj-kirim:'+v.id,lama=JSON.parse(localStorage.getItem(k)||'null');
+await kjUbah(v.store,v.day,L=>[...L.filter(x=>x.id!==v.id),{...v,tindak:'',selesai:''}]);
+if(lama&&(lama.store!==v.store||lama.day!==v.day))await kjUbah(lama.store,lama.day,L=>L.filter(x=>x.id!==v.id));
+localStorage.setItem(k,JSON.stringify({store:v.store,day:v.day}));toast('Terkirim ke toko');if(view==='kunjungan')kjMuat()}
+catch(e){localStorage.setItem(kjProg(),v.id);if(view==='kunjungan')opsEdit(v.id);toast('Gagal mengirim: '+e.message)}}
+const kjVisits=opsVisits;opsVisits=function(){kjVisits();const t=$('.kv-form .kv-utama');if(!t)return;
+t.outerHTML='<div class=kj-b><button type=button class=b2 onclick="kjProgres()">Simpan progres</button><button type=button class=kv-utama onclick="kjKirim(this)">Kirim ke toko</button></div>';
+$('.kv').insertAdjacentHTML('beforeend','<h3 class=kv-judul>Terkirim ke toko</h3><div id=kj-list><p class=mu>Memuat…</p></div>');kjMuat();
+const id=localStorage.getItem(kjProg());if(id&&opsRead().some(x=>x.id===id))opsEdit(id)};
+async function kjAmbil(){let q=sb.from('kasir_laporan').select('store_id,day,data').not('data->kunjungan','is',null).order('day',{ascending:false}).limit(100);if(me.role!=='admin')q=q.eq('store_id',me.store_id);
+const{data,error}=await q;if(error)throw error;return data.flatMap(r=>(r.data.kunjungan||[]).map(v=>({...v,sid:r.store_id,day:r.day})))}
+async function kjMuat(){let el;try{kjL=await kjAmbil()}catch(e){el=$('#kj-list');if(el)el.innerHTML='<p class=mu>Gagal memuat kunjungan</p>';return}el=$('#kj-list');if(!el)return;const A=me.role==='admin';
+el.innerHTML=kjL.map((v,i)=>{const F=Object.values(v.foto||{}).flat();return `<section class="cd kj ${v.selesai?'ok':''}"><b>${esc((A?stName(v.sid)+' · ':'')+v.day.split('-').reverse().join('/'))}</b><small>${v.selesai?'Sudah ditindaklanjuti':'Perlu segera ditindaklanjuti'}${v.deadline?' · Tenggat '+esc(v.deadline.split('-').reverse().join('/')):''}</small>
+${Object.entries(v.temuan||{}).map(([c,t])=>`<p><small>${esc(opsChecks[c]||'Temuan')}</small><br>${esc(t)}</p>`).join('')}${v.name?`<p>${esc(v.name+' · '+v.aspect+(v.score?' · Nilai '+v.score:''))}</p>`:''}${v.note?`<p>${esc(v.note)}</p>`:''}
+${F.length?`<div class=kj-f>${F.map(p=>`<img data-p="${esc(p)}" alt="Foto temuan" onclick="evLihat(this)">`).join('')}</div>`:''}
+${v.selesai?`<p><small>Tindak lanjut toko</small><br>${esc(v.tindak)}</p>`:A?'':`<textarea id=kj-t${i} rows=3 placeholder="Tulis tindakan yang sudah dilakukan" aria-label="Tindak lanjut"></textarea><button type=button class=b2 onclick="kjSelesai(${i},this)">Kirim tindak lanjut</button>`}</section>`}).join('')||'<p class=mu>Belum ada kunjungan.</p>';evMuatFoto()}
+async function kjSelesai(i,b){const v=kjL[i],t=$('#kj-t'+i).value.trim();if(!t)return toast('Tulis tindak lanjutnya dulu');b.disabled=true;
+try{await kjUbah(v.sid,v.day,L=>L.map(x=>x.id===v.id?{...x,tindak:t,selesai:new Date().toISOString()}:x));toast('Tindak lanjut terkirim');kjN=Math.max(0,kjN-1);if(view==='kjg')kjg()}catch(e){b.disabled=false;toast('Gagal: '+e.message)}}
+function kjg(){view='kjg';shell('Kunjungan SPV','<div id=kj-list><p class=mu>Memuat…</p></div>');kjMuat()}
+let kjCek=0;const kjShell=shell;shell=function(t,b){kjShell(t,b);const side=$('#sd');if(!side||me.role==='admin')return;const a=document.createElement('a');a.className=view==='kjg'?'on':'';a.setAttribute('onclick',"go('kjg')");a.innerHTML=ik('rekap')+'Kunjungan SPV'+(kjN?` <b class=nt>${kjN}</b>`:'');side.querySelector('p.sec')?.before(a);
+if(!kjCek){kjCek=1;kjAmbil().then(L=>{kjN=L.filter(v=>!v.selesai).length;if(kjN){a.insertAdjacentHTML('beforeend',` <b class=nt>${kjN}</b>`);toast(kjN+' kunjungan SPV perlu ditindaklanjuti')}}).catch(()=>{kjCek=0})}};
 </script>
 </body></html>
