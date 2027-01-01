@@ -2066,12 +2066,14 @@ return `<button type=button class="cd ks-l" onclick="ksBuka(${i},'${t}')"><span>
 function ksEdit(i,t){const r=ksRiw[i],d=ksPenuh(r.data),key=ksToko+'|'+r.day;ksDay=r.day;
 const bagian=t==='jual'?ksJualSaja(d):t==='foto'?{foto:[...d.foto],ketFoto:d.ketFoto||''}:{setor:d.setor.filter(x=>'s'+x.s===t)};
 ksDraf[key]={...ksAwal(),...ksDraf[key],...bagian,edit:t};ksTab=t==='jual'||t==='foto'?t:'setor';ks()}
+const ksTglLap=(x,day)=>x.tgl||(ksSh(x)==='1'?new Date(Date.parse(day+'T00:00:00Z')-864e5).toISOString().slice(0,10):day);
+function ksTelat(x,day){if(ksSh(x)!=='1'||!x.jam)return false;const harus=new Date(Date.parse(ksTglLap(x,day)+'T00:00:00Z')+864e5).toISOString().slice(0,10);if(day!==harus)return day>harus;return x.jam>([0,6].includes(new Date(day+'T00:00:00Z').getUTCDay())?'08:00':'09:00')}
 function ksBuka(i,t){const r=ksRiw[i],x=ksPenuh(r.data),h=ksHitung(x),v=h.balance,d=document.createElement('dialog');d.className='ks-kartu';
 const baris=(l,n)=>`<p><span>${esc(l)}</span><b>${n}</b></p>`,lipat=(j,n,isi)=>isi?`<details><summary><span>${j}</span><b>${n}</b></summary>${isi}</details>`:'';
 const strip=F=>F.length?`<div class=ks-strip>${F.map(f=>`<img data-pf="${esc(f)}" ${pfGbr[f]?`src="${pfGbr[f]}"`:''} alt="Foto" onclick="evLihat(this)">`).join('')}</div>`:'';
 let isi;
 if(t==='foto')isi=strip(x.foto)+(x.ketFoto?`<p>${esc(x.ketFoto)}</p>`:'');
-else if(t!=='jual')isi=x.setor.filter(y=>'s'+y.s===t).map(y=>[['Penyetor',y.o],['Atas nama bank',y.bank],['No. rekening tujuan',y.rek],['Total penjualan',rp(ksN(y.jual))],['Uang disetor',rp(ksN(y.n))],['Sisa setor',ksSisa(y)],['Jam setor',y.jam],...(y.t?[['Tujuan / metode',y.t]]:[])].map(([l,n])=>baris(l,esc(n||'-'))).join('')+strip(y.foto||[])).join('<hr>');
+else if(t!=='jual')isi=x.setor.filter(y=>'s'+y.s===t).map(y=>[['Tanggal setor',ksTgl(r.day)],['Tanggal laporan',ksTgl(ksTglLap(y,r.day))],['Penyetor',y.o],['Atas nama bank',y.bank],['No. rekening tujuan',y.rek],['Total penjualan',rp(ksN(y.jual))],['Uang disetor',rp(ksN(y.n))],['Sisa setor',ksSisa(y)],['Jam setor',y.jam],...(ksTelat(y,r.day)?[['Status','TERLAMBAT SETOR']]:[]),...(y.t?[['Tujuan / metode',y.t]]:[])].map(([l,n])=>baris(l,esc(n||'-'))).join('')+strip(y.foto||[])).join('<hr>');
 else isi=`<div class=ks-hasil data-s=${v<0?'kurang':v>0?'lebih':'pas'}><span>${v<0?'Selisih kurang':v>0?'Selisih lebih':'Balance'}</span><b>${rp(Math.abs(v))}</b></div>
 <div class=ks-grid>${[['Dashboard',h.dash],['Sisa setor',h.masuk],['Pengeluaran',h.keluar],['Non tunai',h.debit],['Seharusnya',h.lapor],['Uang ada',h.ada]].map(([l,n])=>`<p><small>${l}</small><b>${rp(n)}</b></p>`).join('')}</div>
 ${x.sebab?baris('Penyebab selisih',esc(x.sebab)):''}${x.kasirSelisih?baris('Nama kasir',esc(x.kasirSelisih)):''}
@@ -2100,12 +2102,14 @@ if(ksTab==='foto')return `<section class="ks ks-uang"><header><div><b>Foto Uang<
 if(ksTab==='setor'){const kosong=(ksKry[ksToko]||[]).length?'':'<small class=mu>Belum ada karyawan aktif. Tambahkan lewat Profil Toko.</small>';
 return `<div class=ks-total><span>Total uang disetor</span><b data-o=setor></b></div>`+d.setor.map((x,i)=>{const p=`setor.${i}.`,n=ksKry[ksToko]||[],v=x.o||'';
 return ksKartu(`<span>Setoran ${i+1}</span>${d.setor.length>1?`<button type=button class=ks-buang onclick="ksBuangSetor(${i})">Hapus</button>`:''}`,
-`<div class=ks-seg>${['1','2'].map(k=>`<label><input type=radio name=sh${i} data-k="${p}s" value=${k} ${ksSh(x)===k?'checked':''}><span>Shift ${k}</span></label>`).join('')}</div>
+`<div class=ks-seg>${['1','2'].map(k=>`<label><input type=radio name=sh${i} data-k="${p}s" value=${k} ${ksSh(x)===k?'checked':''} onchange="const y=ksD.setor[${i}];y.s='${k}';delete y.tgl;ksGambar()"><span>Shift ${k}</span></label>`).join('')}</div>
+<label>Tanggal laporan<input type=date data-k="${p}tgl" value="${esc(ksTglLap(x,ksDay))}" max="${ksDay}"></label>
 <label>Penyetor<select data-k="${p}o"><option value="">Pilih nama karyawan</option>${(v&&!n.includes(v)?[v,...n]:n).map(y=>`<option ${y===v?'selected':''}>${esc(y)}</option>`).join('')}</select></label>${kosong}
 ${ksTeks('bank','Atas nama bank',x,p)}<label>No. rekening tujuan<input inputmode=numeric autocomplete=off data-k="${p}rek" value="${esc(x.rek||'')}"></label>
 ${ksUang('jual','Total penjualan',x,p)}<div class=ks-nom>${ksUang('n','Total uang yang disetor',x,p)}</div>
 <p class=ks-sisa><span>Sisa setor</span><b data-sisa=${i}>${ksSisa(x)}</b></p>
 <label>Jam setor<input type=time data-k="${p}jam" value="${esc(x.jam||'')}"></label>
+<p data-telat=${i} role=status style="margin:0;color:#d81f2a;font-weight:700" ${ksTelat(x,ksDay)?'':'hidden'}>TERLAMBAT SETOR</p>
 <small class=mu>Foto bukti setor</small>${ksFotoBox(x.foto||[],i)}`)}).join('')+`<button type=button class=b2 onclick="ksD.setor.push({s:ksD.setor.some(x=>ksSh(x)==='1')?'2':'1'});ksGambar()">＋ Tambah setoran</button>`}
 return ksKartu('Kasir',`<div class=ks-2>${ksKasir('p1','Kasir shift 1')}${ksKasir('p2','Kasir shift 2')}</div>${(ksKry[ksToko]||[]).length?'':'<small class=mu>Belum ada karyawan aktif. Tambahkan lewat Profil Toko.</small>'}`)
 +ksKartu('Detail laporan',ksUang('dash','Dashboard')+ksUang('masuk','Sisa setor')+ksOut('keluar','Total pengeluaran')+ksOut('debit','Total non tunai (debit + QRIS)')+ksUang('ada','Total uang yang ada')+'<p class=ks-h><span>Keterangan</span><b data-ket></b></p>')
@@ -2115,9 +2119,9 @@ return ksKartu('Kasir',`<div class=ks-2>${ksKasir('p1','Kasir shift 1')}${ksKasi
 +ksKartu('Rekap',ksBaris('','Dashboard','dash')+ksBaris('+','Sisa setor','masuk')+ksBaris('−','Pengeluaran','keluar')+ksBaris('=','Total','total')+ksBaris('−','Non tunai','debit')+ksBaris('=','Uang seharusnya','lapor')+ksBaris('','Uang yang ada','ada')+'<div class=ks-hasil><span data-ket></span><b data-o=balance></b></div><label>Penyebab selisih<textarea data-k=sebab rows=3>'+esc(d.sebab||'')+'</textarea></label>'+ksKasir('kasirSelisih','Nama kasir'))}
 async function ksBuangSetor(i){if(await yakin('Hapus setoran '+(i+1)+'?')){ksD.setor.splice(i,1);ksGambar()}}
 async function ksRetur(on){if(!on&&ksD.retur.some(x=>Object.values(x).some(Boolean))&&!await yakin('Hapus data retur?'))return;ksD.returOn=on;ksD.retur=on?[{}]:[];ksGambar()}
-function ksSegar(){document.querySelectorAll('[data-sisa]').forEach(e=>e.textContent=ksSisa(ksD.setor[e.dataset.sisa]||{}));document.querySelectorAll('[data-t]').forEach(e=>e.textContent=rp(ksBiaya(ksD.kurang[e.dataset.t])));const h=ksHitung(ksD),v=h.balance,t=v<0?'Selisih kurang':v>0?'Selisih lebih':'Balance';document.querySelectorAll('[data-o]').forEach(e=>e.textContent=rp(e.closest('.ks-hasil')?Math.abs(h.balance):h[e.dataset.o]));document.querySelectorAll('[data-ket]').forEach(e=>{e.textContent=t;(e.closest('.ks-hasil')||e).dataset.s=v<0?'kurang':v>0?'lebih':'pas'})}
+function ksSegar(){document.querySelectorAll('[data-telat]').forEach(e=>e.hidden=!ksTelat(ksD.setor[e.dataset.telat]||{},ksDay));document.querySelectorAll('[data-sisa]').forEach(e=>e.textContent=ksSisa(ksD.setor[e.dataset.sisa]||{}));document.querySelectorAll('[data-t]').forEach(e=>e.textContent=rp(ksBiaya(ksD.kurang[e.dataset.t])));const h=ksHitung(ksD),v=h.balance,t=v<0?'Selisih kurang':v>0?'Selisih lebih':'Balance';document.querySelectorAll('[data-o]').forEach(e=>e.textContent=rp(e.closest('.ks-hasil')?Math.abs(h.balance):h[e.dataset.o]));document.querySelectorAll('[data-ket]').forEach(e=>{e.textContent=t;(e.closest('.ks-hasil')||e).dataset.s=v<0?'kurang':v>0?'lebih':'pas'})}
 function ksGambar(){const A=me.role==='admin',y=scrollY;
-shell('Laporan Kasir',`${A?`<label>Toko<select onchange="ksToko=this.value;ks()">${stores.map(s=>`<option value="${s.id}" ${String(s.id)===ksToko?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`:''}${ksTab==='riwayat'?'':`<label>Tanggal<input type=date value="${ksDay}" max="${today()}" onchange="if(this.value){ksDay=this.value;ks()}"></label>`}
+shell('Laporan Kasir',`${A?`<label>Toko<select onchange="ksToko=this.value;ks()">${stores.map(s=>`<option value="${s.id}" ${String(s.id)===ksToko?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`:''}${ksTab==='riwayat'?'':`<label>${ksTab==='setor'?'Tanggal setor':'Tanggal'}<input type=date value="${ksDay}" max="${today()}" onchange="if(this.value){ksDay=this.value;ks()}"></label>`}
 <div class=ks-tab>${[['jual','Penjualan'],['setor','Setoran'],['foto','Foto uang'],['riwayat','Laporan']].map(t=>`<button type=button aria-pressed=${ksTab===t[0]} onclick="ksTab='${t[0]}';ks()">${t[1]}</button>`).join('')}</div>
 <div id=ks-isi>${ksIsi()}</div>${ksTab==='riwayat'?'':`<button class=b1 onclick="ksSimpan(this)">${ksD.edit&&ksD.edit[0]===(ksTab==='jual'?'j':ksTab==='foto'?'f':'s')?'Simpan perubahan':ksTab==='jual'?'Simpan Laporan Penjualan':ksTab==='foto'?'Simpan Foto Uang':'Simpan Setoran'}</button>`}`);
 $('#ks-isi').oninput=e=>{const el=e.target,k=el.dataset.k;if(!k)return;if('u'in el.dataset)formatOmzet(el);const p=k.split('.'),akhir=p.pop();p.reduce((o,i)=>o[i],ksD)[akhir]='u'in el.dataset?(el.value===''?'':ksN(el.value)):el.value;ksSegar()};
@@ -2132,7 +2136,7 @@ if(!ksKry[ksToko]){const sid=ksToko,r=await sb.from('profil_toko').select('data'
 if(view!=='kas'||key!==ksKey)return;ksD=ksDraf[key];ksD.kurang.forEach(x=>{if(x.n!=null){x.h??=x.n;delete x.n}});ksGambar()}
 async function ksSimpan(b){b.disabled=true;const sid=ksToko,day=ksDay,tab=ksTab,D=ksD,gagal=m=>{b.disabled=false;toast(m)};
 const edit=D.edit&&(tab==='setor'?D.edit[0]==='s':D.edit===tab)?D.edit:'';
-const setor=D.setor.filter(ksAdaSetor).map(x=>({...x,s:ksSh(x)}));
+const setor=D.setor.filter(ksAdaSetor).map(x=>({...x,s:ksSh(x),tgl:ksTglLap(x,day)}));
 if(tab==='setor'&&!setor.length&&!edit)return gagal('Isi setoran dulu');
 if(tab==='foto'&&!D.foto.length&&!D.ketFoto&&!edit)return gagal('Tambahkan foto dulu');
 const r=await sb.from('kasir_laporan').select('data').eq('store_id',sid).eq('day',day).maybeSingle();if(r.error)return gagal('Gagal: '+r.error.message);
