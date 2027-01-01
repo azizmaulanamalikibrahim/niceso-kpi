@@ -1971,7 +1971,7 @@ pfSimpan(D=>{const x=(D[k]||[]).find(i=>i.id===id);if(!x)return;if(k==='ingat')x
 </style>
 <style id="lt-ringkas">
 #app #lt-page#lt-page label.lt-foto{aspect-ratio:auto;height:clamp(130px,24vh,190px);min-height:0;align-content:center;text-align:center}
-#app #lt-page#lt-page .mm{max-height:240px}
+#app #lt-page#lt-page .mm{max-height:320px;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:max-content}
 </style>
 <style id=lt-ruang>/* konten berhenti di atas tab bar dan lingkaran aktif */
 #app #lt-page#lt-page{padding-bottom:calc(106px + env(safe-area-inset-bottom,0px))}
