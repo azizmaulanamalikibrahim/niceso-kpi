@@ -2292,6 +2292,15 @@ for(const[id,k]of[['#opStore','store'],['#opDate','day'],['#opStatus','status'],
 document.querySelectorAll('.opCheck').forEach(c=>c.checked=d.checks.includes(c.value));document.querySelectorAll('.opTemuan').forEach(t=>t.value=d.temuan[t.dataset.c]||'');
 evAlbum.op=d.foto||{};document.querySelectorAll('.ep[data-s=op]').forEach(evSegar);$('.kv-form').open=true};
 </script>
+<style>#sd .grp{margin:14px 10px 4px;font-size:12px;color:var(--mu)}</style>
+<script>
+/* urutan sidebar admin: dikelompokkan per kebutuhan */
+const SD_GRUP=[['Laporan harian',['lt','kas','aju']],['Kinerja',['spv','tgt','shr']],['Kelola toko',['pft','kelola','imp']]];
+const shellUrut=shell;shell=function(t,b){shellUrut(t,b);const side=$('#sd');if(!side||me.role!=='admin')return;
+const batas=side.querySelector('p.sec');if(!batas)return;
+const cari=v=>side.querySelector(`a[onclick="go('${v}')"]`);
+for(const[judul,menu]of SD_GRUP){const L=menu.map(cari).filter(Boolean);if(!L.length)continue;const p=document.createElement('p');p.className='grp';p.textContent=judul;batas.before(p,...L)}};
+</script>
 <script>
 /* Push Firebase: daftarkan HP ke akun yang sedang login */
 window.terimaToken=async t=>{try{localStorage.setItem('hp-token',t)}catch(e){}const{error}=await sb.rpc('daftar_hp',{p_token:t});if(error)toast('Gagal daftar notifikasi: '+error.message)};
