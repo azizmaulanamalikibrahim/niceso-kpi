@@ -1651,8 +1651,8 @@ function ltTombolUnduh(f){return me.role==='admin'?`<button type=button class=ft
 function ltUnduhFoto(f){const u=ltUrl(f);if(!u)return toast('Tautan belum siap');const a=document.createElement('a');a.href=u+'&download='+encodeURIComponent(ltNamaFile(f));document.body.append(a);a.click();a.remove();toast('Membuka unduhan…')}
 
 /* notifikasi tugas untuk akun toko */
-let ntJml=0,ntSibuk=false;
-function ntPasang(){const masuk=!!(document.querySelector('#app header')||document.getElementById('lt-page')),n=masuk&&(me?.role==='store'||me?.role==='admin')?ntJml:0;document.body.classList.toggle('ada-tugas',n>0);
+let ntJml=0,ntSibuk=false,ajJml=0;
+function ntPasang(){const masuk=!!(document.querySelector('#app header')||document.getElementById('lt-page')),n=masuk&&(me?.role==='store'||me?.role==='admin')?ntJml:0;document.body.classList.toggle('ada-tugas',n>0||(masuk&&me?.role==='admin'&&ajJml>0));
 const a=[...document.querySelectorAll('#sd a')].find(x=>x.getAttribute('onclick')==="go('lt')");if(!a)return;a.querySelector('.nt')?.remove();if(n){const b=document.createElement('b');b.className='nt';b.textContent=n;b.setAttribute('aria-label',n+(me.role==='admin'?' laporan belum dinilai':' tugas belum dikerjakan'));a.append(b)}}
 async function ntCek(){if(ntSibuk||!(document.querySelector('#app header')||document.getElementById('lt-page')))return;if(me?.role!=='store'&&me?.role!=='admin')return ntPasang();ntSibuk=true;
 try{if(me.role==='admin'){const r=await sb.from('lt_post').select('id',{count:'exact',head:true}).is('nilai',null);if(!r.error){ntJml=r.count||0;ntPasang()}return}const sid=String(me.store_id),[t,p]=await Promise.all([sb.from('lt_tugas').select('id,judul'),sb.from('lt_post').select('tugas_id').eq('store_id',sid)]);if(t.error||p.error)return;
@@ -2197,12 +2197,20 @@ async function ajKapten(sid){if(sid in ajKap)return ajKap[sid];const{data,error}
 const K=pfKry(data?.data||{}).filter(x=>x.status==='Aktif'),k=K.find(x=>/kapten|captain/i.test(x.jabatan||''))||K.find(x=>x.pj==='Ya');return ajKap[sid]=k?.nama||''}
 async function ajUbah(sid,day,fn){const r=await sb.from('kasir_laporan').select('data').eq('store_id',sid).eq('day',day).maybeSingle();if(r.error)throw r.error;const data={...r.data?.data};data.aju=fn(data.aju||[]);
 const{error}=await sb.from('kasir_laporan').upsert({store_id:sid,day,data,updated_at:new Date().toISOString()},{onConflict:'store_id,day'});if(error)throw error}
-async function ajMuat(){const sid=ajSid,{data,error}=await sb.from('kasir_laporan').select('day,data').eq('store_id',sid).not('data->aju','is',null).order('day',{ascending:false}).limit(60);if(view!=='aju'||sid!==ajSid)return;
-const el=$('#aj-riw');if(error)return el.innerHTML='<small class=mu>Riwayat gagal dimuat</small>';
-ajR=data.flatMap(r=>(r.data.aju||[]).map(d=>({...d,tgl:r.day}))).sort((a,b)=>b.tgl.localeCompare(a.tgl)||b.id-a.id);
+async function ajAmbil(sid){let q=sb.from('kasir_laporan').select('store_id,day,data').not('data->aju','is',null);if(sid!=='all')q=q.eq('store_id',sid);const{data,error}=await q.order('day',{ascending:false}).limit(sid==='all'?500:60);if(error)throw error;
+return data.flatMap(r=>(r.data.aju||[]).map(d=>({...d,sid:String(r.store_id),tgl:r.day}))).sort((a,b)=>b.tgl.localeCompare(a.tgl)||b.id-a.id)}
+async function ajMuat(){const sid=ajSid,A=me.role==='admin';let L,gagal;try{L=await ajAmbil(sid)}catch(e){gagal=true}if(view!=='aju'||sid!==ajSid)return;
+const el=$('#aj-riw');if(!el)return;if(gagal)return el.innerHTML='<small class=mu>Riwayat gagal dimuat</small>';
+if(A)L.sort((a,b)=>(b.st===AJ_ST[0])-(a.st===AJ_ST[0]));ajR=L;
 const n=ajR.filter(d=>d.st===AJ_ST[0]).length;
-el.innerHTML=`<div class=aj-h><b>Riwayat</b>${n?`<span class=aj-n>${n} perlu ditindak lanjuti</span>`:''}</div>`+(ajR.map((d,i)=>`<button type=button class="aj-item aj-l" data-st="${AJ_ST.indexOf(d.st)}" onclick="ajBuka(${i})"><span class=aj-h><b>${esc(d.tujuan)}</b><b>${rp(ajTotal(d))}</b></span><span class=aj-h><small>${ajTgl(d.tgl)}</small><small class=aj-st>${esc(d.st)}${d.st===AJ_ST[0]?' · Tindak lanjut ›':''}</small></span></button>`).join('')||'<small class=mu>Belum ada.</small>')}
-function aju(){view='aju';const A=me.role==='admin';ajSid=String(A?ajSid||stores[0]?.id||'':me.store_id);ajD||=ajBaru();const d=ajD,sid=ajSid;
+el.innerHTML=`<div class=aj-h><b>${A?'Daftar pengajuan':'Riwayat'}</b>${n?`<span class=aj-n>${n} ${A?'perlu dicek':'perlu ditindak lanjuti'}</span>`:''}</div>`+(ajR.map((d,i)=>`<button type=button class="aj-item aj-l" data-st="${AJ_ST.indexOf(d.st)}" onclick="ajBuka(${i})">${A?`<span class=aj-h><b>${esc(stName(d.sid)||d.sid)}</b></span>`:''}<span class=aj-h><b>${esc(d.tujuan)}</b><b>${rp(ajTotal(d))}</b></span><span class=aj-h><small>${ajTgl(d.tgl)}</small><small class=aj-st>${esc(d.st)}${d.st===AJ_ST[0]?(A?' · Cek ›':' · Tindak lanjut ›'):''}</small></span></button>`).join('')||'<small class=mu>Belum ada.</small>')}
+function ajPasang(){const a=[...document.querySelectorAll('#sd a')].find(x=>x.getAttribute('onclick')==="go('aju')");if(a){a.querySelector('.nt')?.remove();if(me?.role==='admin'&&ajJml){const b=document.createElement('b');b.className='nt';b.textContent=ajJml;b.setAttribute('aria-label',ajJml+' pengajuan perlu dicek');a.append(b)}}ntPasang()}
+async function ajCek(){if(me?.role!=='admin'||!document.querySelector('#app header'))return;let L;try{L=await ajAmbil('all')}catch(e){return}
+const B=L.filter(x=>x.st===AJ_ST[0]),lama=ajJml;ajJml=B.length;ajPasang();if(lama!==ajJml&&view==='aju'&&!document.querySelector('dialog[open]'))ajMuat();
+let lihat=[];try{lihat=JSON.parse(localStorage.getItem('aj-nt-admin'))||[]}catch(e){}const kunci=x=>x.sid+':'+x.id,baru=B.filter(x=>!lihat.includes(kunci(x)));if(!baru.length)return;
+const isi=baru.length>1?baru.length+' pengajuan menunggu dicek':(stName(baru[0].sid)||baru[0].sid)+' · '+rp(ajTotal(baru[0]));toast('Pengajuan pengeluaran: '+isi);window.Android?.notif?.('Pengajuan pengeluaran baru',isi);try{localStorage.setItem('aj-nt-admin',JSON.stringify([...lihat,...baru.map(kunci)].slice(-500)))}catch(e){}}
+setInterval(ajCek,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ajCek()});
+function aju(){view='aju';const A=me.role==='admin';ajSid=String(A?ajSid||'all':me.store_id);if(A){shell('Pengajuan Pengeluaran',`<div id=aj><label class=aj>Toko<select onchange="ajSid=this.value;aju()"><option value=all>SEMUA TOKO</option>${stores.map(x=>`<option value="${x.id}" ${String(x.id)===ajSid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><section class="cd aj" id=aj-riw><small class=mu>Memuat pengajuan…</small></section></div>`);return ajMuat()}ajD||=ajBaru();const d=ajD,sid=ajSid;
 if(!d.nama)ajKapten(sid).then(n=>{if(ajD!==d||d.nama)return;d.nama=n;const e=$('#aj [data-j=nama]');if(e)e.value=n});
 shell('Pengajuan Pengeluaran',`<div id=aj>${A?`<label class=aj>Toko<select onchange="ajSid=this.value;ajD=null;aju()">${stores.map(x=>`<option value="${x.id}" ${String(x.id)===ajSid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}
 <section class="cd aj"><label>Tanggal<input type=date data-j=tgl value="${esc(d.tgl)}"></label><label>Nama pengaju<input data-j=nama placeholder="Nama kapten" value="${esc(d.nama)}"></label>
@@ -2223,22 +2231,23 @@ if(!d.tgl)return toast('Isi tanggal');if(!d.tujuan)return toast('Pilih tujuan pe
 b.disabled=true;const lama=d.lama;delete d.lama;
 try{await ajUbah(sid,d.tgl,L=>[...L.filter(x=>x.id!==d.id),d]);if(lama&&lama!==d.tgl)await ajUbah(sid,lama,L=>L.filter(x=>x.id!==d.id))}catch(e){b.disabled=false;return toast('Gagal menyimpan: '+e.message)}
 ajD=null;toast('Pengajuan tersimpan');if(view==='aju')aju()}
-function ajBuka(i){const x=ajR[i],sid=ajSid,d=document.createElement('dialog');d.className='ks-kartu';
+function ajBuka(i){const x=ajR[i],sid=x.sid,d=document.createElement('dialog');d.className='ks-kartu';
 const baris=(l,v)=>`<div class=aj-h><span><small class=mu>${l}</small><br><b>${esc(v||'-')}</b></span><button type=button class=aj-s data-salin="${esc(v||'')}">Salin</button></div>`;
-d.innerHTML=`<div class=ks-isi>${baris('Tanggal',ajTgl(x.tgl))}${baris('Nama pengaju',x.nama)}${baris('Tujuan pengeluaran',x.tujuan)}${baris('Keterangan',x.ket)}
+d.innerHTML=`<div class=ks-isi>${me.role==='admin'?baris('Toko',stName(sid)||sid):''}${baris('Tanggal',ajTgl(x.tgl))}${baris('Nama pengaju',x.nama)}${baris('Tujuan pengeluaran',x.tujuan)}${baris('Keterangan',x.ket)}
 ${x.item.map(y=>`<div class=aj-item>${baris('Uraian ('+y.q+' ×)',y.u)}${baris('Harga satuan',String(y.h))}</div>`).join('')}<div class="aj-h aj-t"><span>Total</span><b>${rp(ajTotal(x))}</b></div>
 ${me.role==='admin'?`<label class=aj>Status<select>${AJ_ST.map(o=>`<option ${o===x.st?'selected':''}>${o}</option>`).join('')}</select></label>`:baris('Status',x.st).replace(/<button.*<\/button>/,'')}<button type=button class=aj-save data-a=web>Buka web pusat</button></div>
-<footer><button type=button class=b2 data-a=tutup>Tutup</button><button type=button class=b2 data-a=edit>Edit</button><button type=button class="b2 ks-del" data-a=hapus>Hapus</button></footer>`;
-const pilih=d.querySelector('select');if(pilih)pilih.onchange=async e=>{const st=e.target.value;try{await ajUbah(sid,x.tgl,L=>L.map(y=>y.id===x.id?{...y,st}:y));toast('Status diperbarui');if(view==='aju')ajMuat()}catch(er){toast('Gagal: '+er.message)}};
+<footer><button type=button class=b2 data-a=tutup>Tutup</button>${me.role==='admin'?'':'<button type=button class=b2 data-a=edit>Edit</button>'}<button type=button class="b2 ks-del" data-a=hapus>Hapus</button>${me.role==='admin'&&x.st!=='Disetujui'?'<button type=button class=b1 data-a=setuju>Setujui</button>':''}</footer>`;
+const pilih=d.querySelector('select');if(pilih)pilih.onchange=async e=>{const st=e.target.value;try{await ajUbah(sid,x.tgl,L=>L.map(y=>y.id===x.id?{...y,st}:y));toast('Status diperbarui');if(view==='aju')ajMuat();ajCek()}catch(er){toast('Gagal: '+er.message)}};
 d.onclick=async e=>{const{a,salin}=e.target.dataset;if(salin!==undefined)return ajSalin(salin,e.target);if(e.target===d||a==='tutup')return d.close();if(a==='web')return window.open(AJ_URL,'_blank');
+if(a==='setuju'){e.target.disabled=true;try{await ajUbah(sid,x.tgl,L=>L.map(y=>y.id===x.id?{...y,st:AJ_ST[2]}:y));d.close();toast('Pengajuan disetujui');ajMuat();ajCek()}catch(er){e.target.disabled=false;toast('Gagal: '+er.message)}return}
 if(a==='edit'){d.close();ajD={...x,lama:x.tgl};aju();return scrollTo(0,0)}
-if(a!=='hapus'||!await yakin('Hapus pengajuan ini?'))return;try{await ajUbah(sid,x.tgl,L=>L.filter(y=>y.id!==x.id));d.close();toast('Pengajuan dihapus');ajMuat()}catch(er){toast('Gagal: '+er.message)}};
+if(a!=='hapus'||!await yakin('Hapus pengajuan ini?'))return;try{await ajUbah(sid,x.tgl,L=>L.filter(y=>y.id!==x.id));d.close();toast('Pengajuan dihapus');ajMuat();ajCek()}catch(er){toast('Gagal: '+er.message)}};
 d.onclose=()=>d.remove();document.body.append(d);if(me.role!=='admin'&&x.st==='Disetujui')d.querySelectorAll('[data-a=edit],[data-a=hapus]').forEach(b=>b.disabled=true);d.showModal()}
 /* rincian pengeluaran Laporan Kasir mengikuti pengajuan di tanggal yang sama, tetap bisa diubah */
 async function ajKeKasir(sid,day,D){if(D.edit)return;const{data}=await sb.from('kasir_laporan').select('data').eq('store_id',sid).eq('day',day).maybeSingle();
 const L=(data?.data?.aju||[]).filter(x=>x.st==='Disetujui').flatMap(x=>x.item);if(!L.length){if(D.ajIsi&&JSON.stringify(D.kurang)===D.ajIsi){D.kurang=ksAwal().kurang;delete D.ajIsi}return}
 if(D.kurang.every(x=>!x.h)||JSON.stringify(D.kurang)===D.ajIsi){D.kurang=L.map(x=>({k:x.u,q:x.q,h:+x.h}));D.ajIsi=JSON.stringify(D.kurang)}}
-const ajShell=shell;shell=function(t,b){ajShell(t,b);const side=$('#sd');if(!side)return;const a=document.createElement('a');a.className=view==='aju'?'on':'';a.setAttribute('onclick',"go('aju')");a.innerHTML=ik('rekap')+'Pengajuan Pengeluaran';side.querySelector('p.sec')?.before(a)};
+const ajShell=shell;shell=function(t,b){ajShell(t,b);const side=$('#sd');if(!side)return;const a=document.createElement('a');a.className=view==='aju'?'on':'';a.setAttribute('onclick',"go('aju')");a.innerHTML=ik('rekap')+'Pengajuan Pengeluaran';side.querySelector('p.sec')?.before(a);ajPasang();clearTimeout(window.ajT);window.ajT=setTimeout(ajCek,400)};
 </script>
 <script>
 /* Kunjungan SPV: progres hanya di HP, "Kirim ke toko" masuk ke Evaluasi Toko */
