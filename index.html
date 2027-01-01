@@ -1652,10 +1652,10 @@ function ltUnduhFoto(f){const u=ltUrl(f);if(!u)return toast('Tautan belum siap')
 
 /* notifikasi tugas untuk akun toko */
 let ntJml=0,ntSibuk=false;
-function ntPasang(){const masuk=!!(document.querySelector('#app header')||document.getElementById('lt-page')),n=masuk&&me?.role==='store'?ntJml:0;document.body.classList.toggle('ada-tugas',n>0);
-const a=[...document.querySelectorAll('#sd a')].find(x=>x.getAttribute('onclick')==="go('lt')");if(!a)return;a.querySelector('.nt')?.remove();if(n){const b=document.createElement('b');b.className='nt';b.textContent=n;b.setAttribute('aria-label',n+' tugas belum dikerjakan');a.append(b)}}
-async function ntCek(){if(ntSibuk||!(document.querySelector('#app header')||document.getElementById('lt-page')))return;if(me?.role!=='store')return ntPasang();ntSibuk=true;
-try{const sid=String(me.store_id),[t,p]=await Promise.all([sb.from('lt_tugas').select('id,judul'),sb.from('lt_post').select('tugas_id').eq('store_id',sid)]);if(t.error||p.error)return;
+function ntPasang(){const masuk=!!(document.querySelector('#app header')||document.getElementById('lt-page')),n=masuk&&(me?.role==='store'||me?.role==='admin')?ntJml:0;document.body.classList.toggle('ada-tugas',n>0);
+const a=[...document.querySelectorAll('#sd a')].find(x=>x.getAttribute('onclick')==="go('lt')");if(!a)return;a.querySelector('.nt')?.remove();if(n){const b=document.createElement('b');b.className='nt';b.textContent=n;b.setAttribute('aria-label',n+(me.role==='admin'?' laporan belum dinilai':' tugas belum dikerjakan'));a.append(b)}}
+async function ntCek(){if(ntSibuk||!(document.querySelector('#app header')||document.getElementById('lt-page')))return;if(me?.role!=='store'&&me?.role!=='admin')return ntPasang();ntSibuk=true;
+try{if(me.role==='admin'){const r=await sb.from('lt_post').select('id',{count:'exact',head:true}).is('nilai',null);if(!r.error){ntJml=r.count||0;ntPasang()}return}const sid=String(me.store_id),[t,p]=await Promise.all([sb.from('lt_tugas').select('id,judul'),sb.from('lt_post').select('tugas_id').eq('store_id',sid)]);if(t.error||p.error)return;
 const beres=new Set(p.data.map(x=>x.tugas_id)),belum=t.data.filter(x=>!beres.has(x.id));ntJml=belum.length;ntPasang();if(typeof adm!=='undefined'&&adm)return;
 const kunci='nt-'+sid;let lihat=[];try{lihat=JSON.parse(localStorage.getItem(kunci))||[]}catch(e){}
 const baru=belum.filter(x=>!lihat.includes(x.id));if(!baru.length)return;const isi=baru.length>1?baru.length+' tugas baru menunggu':baru[0].judul;
@@ -1664,6 +1664,7 @@ try{localStorage.setItem(kunci,JSON.stringify([...lihat,...baru.map(x=>x.id)].sl
 catch(e){}finally{ntSibuk=false}}
 const shell4=shell;shell=function(t,b){shell4(t,b);ntPasang();setTimeout(ntCek,300)};
 const ltKirim0=ltKirim;ltKirim=async function(b){await ltKirim0(b);ntCek()};
+const ltNilai0=ltNilai;ltNilai=async function(id,n){await ltNilai0(id,n);ntCek()};
 setInterval(ntCek,45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ntCek()});
 
 /* animasi Data KPI */
