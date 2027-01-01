@@ -2270,7 +2270,7 @@ evAlbum.op=d.foto||{};document.querySelectorAll('.ep[data-s=op]').forEach(evSega
 </script>
 <script>
 /* Push Firebase: daftarkan HP ke akun yang sedang login */
-window.terimaToken=async t=>{try{localStorage.setItem('hp-token',t)}catch(e){}const{error}=await sb.rpc('daftar_hp',{p_token:t});toast(error?'Gagal daftar notifikasi: '+error.message:'HP terdaftar untuk notifikasi')};
+window.terimaToken=async t=>{try{localStorage.setItem('hp-token',t)}catch(e){}const{error}=await sb.rpc('daftar_hp',{p_token:t});if(error)toast('Gagal daftar notifikasi: '+error.message)};
 sb.auth.onAuthStateChange((e,s)=>setTimeout(()=>{if(s)window.Android?.daftarPush?.();else if(e==='SIGNED_OUT'){const t=localStorage.getItem('hp-token');if(t)sb.rpc('hapus_hp',{p_token:t}).then()}},0));
 </script>
 </body></html>
