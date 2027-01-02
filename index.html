@@ -1510,7 +1510,7 @@ ltKartu=function(p){const A=me.role==='admin',own=A||p.store_id===String(me.stor
 return `<article class=kr data-post=${p.id}><div class=kr-foto>${ltMedia(p)}${p.nilai?`<span class=kr-nilai>${ltSt(1)} ${p.nilai.toFixed(1)}</span>`:''}${own?`<button class=kr-menu aria-label="Hapus laporan" onclick="ltHapus(${p.id})">${TRASH}</button>`:''}</div>
 <footer>${ltAv(p.store_id)}<div><b>${ltNama(p.store_id)}${p.nilai?' <i title="Sudah dinilai">'+ICK+'</i>':''}</b><small>${ltLalu(p.created_at)}</small></div><button onclick="ltKomentar(${p.id})">Komentar${n?' '+n:''}</button></footer>
 <p><b>${ltJudul(p.tugas_id)}</b>${p.caption?' · '+esc(p.caption):''}</p>
-${A?`<div class=kr-beri>Nilai ${[1,2,3,4,5].map(x=>`<button aria-label="${x} bintang" onclick="ltNilai(${p.id},${x})">${ltSt(x<=p.nilai)}</button>`).join('')}</div>`:''}</article>`};
+${A?`<div class=kr-beri>Nilai ${[1,2,3,4,5].map(x=>`<button aria-label="${x} bintang" onclick="ltNilai(${p.id},${x})">${ltSt(x<=p.nilai)}</button>`).join('')}<button type=button class=kr-unduh aria-label="Unduh foto" onclick="ltUnduhSlide(this,${p.id})">${ltSvg('M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14')}</button></div>`:''}</article>`};
 
 /* tab info */
 let ltIf='aktif';
@@ -1660,7 +1660,7 @@ function ltSentuh(v){const w=v.closest('.vp');if(v.paused)return ltPutar(v);if(w
 ['play','pause','ended'].forEach(ev=>document.addEventListener(ev,e=>{const w=e.target.closest?.('.vp');if(w){clearTimeout(w.t);w.classList.remove('tampil')}},true));
 ['input','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{const w=e.target.closest?.('.vp-bar')?.closest('.vp');if(w&&w.classList.contains('jalan'))ltMunculkan(w)},true));
 function ltTombolUnduh(f){return me.role==='admin'?`<button type=button class=ft-unduh aria-label="Unduh foto" data-f="${esc(f)}" onclick="event.stopPropagation();ltUnduhFoto(this.dataset.f)">${ltSvg('M12 4v11M7.500 11L12 15.500 16.500 11M5 20h14')}</button>`:''}
-function ltUnduhSlide(b,id){const p=ltP.find(x=>x.id===id),sl=b.closest('.ig').querySelector('.sl'),i=sl?Math.round(sl.scrollLeft/sl.clientWidth):0;if(p)ltUnduhFoto(p.foto.split('|')[i])}
+function ltUnduhSlide(b,id){const p=ltP.find(x=>x.id===id),sl=b.closest('.ig,.kr').querySelector('.sl'),i=sl?Math.round(sl.scrollLeft/sl.clientWidth):0;if(p)ltUnduhFoto(p.foto.split('|')[i])}
 function ltUnduhFoto(f){const u=ltUrl(f);if(!u)return toast('Tautan belum siap');const a=document.createElement('a');a.href=u+'&download='+encodeURIComponent(ltNamaFile(f));document.body.append(a);a.click();a.remove();toast('Membuka unduhan…')}
 
 /* notifikasi tugas untuk akun toko */
@@ -2228,6 +2228,8 @@ const ksShell=shell;shell=function(t,b){ksShell(t,b);const side=$('#sd');if(!sid
 .ks-kartu h4{margin:6px 0 0;font-size:12px}.ks-hitung p{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:14px}.ks-hitung p:last-child{border-top:1px solid var(--bd);font-weight:700}
 .ks-kartu summary{list-style:none}.ks-kartu summary::before{content:none!important}.ks-kartu summary::-webkit-details-marker{display:none}
 .ks-kartu .ks-strip{min-height:84px}.ks-kartu .ks-strip img{width:84px;height:84px;border-radius:12px}
+.kr .ft-unduh{display:none!important}
+.kr .kr-beri{display:flex;align-items:center}#app #lt-page#lt-page .kr-beri .kr-unduh,.kr-beri .kr-unduh{flex:none;margin:0 0 0 auto;display:grid;place-items:center;width:40px;height:40px;min-width:40px;padding:0;border:0;border-radius:50%;background:#1f1f21;color:#fff}.kr-beri .kr-unduh svg{width:21px;height:21px;margin:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <style>
 .aj{display:grid;gap:10px;margin:12px 0}.aj label{display:grid;gap:4px;font-size:13px}.aj input,.aj textarea,.aj select{width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--c);color:var(--tx);font:inherit}
