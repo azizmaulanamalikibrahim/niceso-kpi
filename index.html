@@ -2090,16 +2090,17 @@ let isi;
 if(t==='foto')isi=baris('Tanggal laporan penjualan',ksTgl(r.day))+(ksAdaJual(r.data)?baris('Uang cash di laporan',rp(ksN(x.ada))):baris('Laporan penjualan','Belum dibuat'))+strip(x.foto)+(x.ketFoto?`<p>${esc(x.ketFoto)}</p>`:'');
 else if(t!=='jual')isi=x.setor.filter(y=>'s'+y.s===t).map(y=>[['Tanggal setor',ksTgl(r.day)],['Tanggal laporan',ksTgl(ksTglLap(y,r.day))],['Penyetor',y.o],['Atas nama bank',y.bank],['No. rekening tujuan',y.rek],['Total penjualan',rp(ksN(y.jual))],['Uang disetor',rp(ksN(y.n))],['Sisa setor',ksSisa(y)],['Jam setor',y.jam],...(ksTelat(y,r.day)?[['Status','TERLAMBAT SETOR']]:[]),...(y.t?[['Tujuan / metode',y.t]]:[])].map(([l,n])=>baris(l,esc(n||'-'))).join('')+strip(y.foto||[])).join('<hr>');
 else isi=`<div class=ks-hasil data-s=${v<0?'kurang':v>0?'lebih':'pas'}><span>${v<0?'Selisih kurang':v>0?'Selisih lebih':'Balance'}</span><b>${rp(Math.abs(v))}</b></div>
-<div class=ks-grid>${[['Dashboard',h.dash],['Sisa setor',h.masuk],['Pengeluaran',h.keluar],['Non tunai',h.debit],['Seharusnya',h.lapor],['Uang ada',h.ada]].map(([l,n])=>`<p><small>${l}</small><b>${rp(n)}</b></p>`).join('')}</div>
-${x.sebab?baris('Penyebab selisih',esc(x.sebab)):''}${x.kasirSelisih?baris('Nama kasir',esc(x.kasirSelisih)):''}
+<div class=ks-duo><p><small>Seharusnya</small><b>${rp(h.lapor)}</b></p><p><small>Uang ada</small><b>${rp(h.ada)}</b></p></div>
+${x.sebab||x.kasirSelisih?`<div class=ks-catat><small>Penyebab selisih</small><b>${esc(x.sebab||'-')}</b><small>Nama kasir</small><b>${esc(x.kasirSelisih||'-')}</b></div>`:''}
+<h4>Perhitungan</h4><div class=ks-hitung>${[['Dashboard',h.dash],['+ Sisa setor',h.masuk],['− Pengeluaran',h.keluar],['− Non tunai',h.debit],['Seharusnya',h.lapor]].map(([l,n])=>`<p><span>${l}</span><b>${rp(n)}</b></p>`).join('')}</div>
 ${lipat('Pengeluaran',rp(h.keluar),x.kurang.filter(k=>ksBiaya(k)).map(k=>baris(k.k||'Tanpa keterangan',rp(ksBiaya(k)))).join(''))}
 ${lipat('Settlement bank',rp(h.debit),KS_BANK.flatMap(bk=>KS_JENIS.filter(j=>ksN(x[j[0]+bk])).map(j=>baris(bk+' '+j[1],rp(ksN(x[j[0]+bk]))))).join(''))}
 ${lipat('Retur',rp(h.retur),x.retur.filter(y=>y.b||y.f).map(y=>baris([y.f,y.b,y.q&&y.q+' pcs',y.c].filter(Boolean).join(', '),rp(ksN(y.h)*(+y.q||0)))).join(''))}
-${strip(x.settle)}`;
-d.innerHTML=`<div class=ks-isi><header><b>${ksNama(t,r.day)}</b><small>${esc([stores.find(y=>String(y.id)===ksToko)?.name,...(t==='jual'?[x.p1,x.p2]:[])].filter(Boolean).join(', '))}</small></header>${isi}</div>
-<footer><button type=button class=b2 data-a=tutup>Tutup</button><button type=button class=b2 data-a=edit>Edit</button><button type=button class="b2 ks-del" data-a=hapus>Hapus</button></footer>`;
+${x.settle.length?'<h4>Foto settlement</h4>'+strip(x.settle):''}`;
+d.innerHTML=`<div class=ks-isi><header><b>${ksNama(t,r.day)}</b><small>${esc([stores.find(y=>String(y.id)===ksToko)?.name,...(t==='jual'?[x.p1,x.p2]:[])].filter(Boolean).join(', '))}</small><button type=button class=ks-titik data-a=menu aria-label="Menu" aria-expanded=false>⋮</button><div class=ks-menu hidden><button type=button data-a=edit>Edit</button><button type=button class=ks-del data-a=hapus>Hapus</button></div></header>${isi}</div>
+<footer><button type=button class=b2 data-a=tutup>Tutup</button></footer>`;
 const tutup=()=>{d.classList.add('keluar');setTimeout(()=>d.close(),220)};d.oncancel=e=>{e.preventDefault();tutup()};
-d.onclick=async e=>{if(e.target===d)return tutup();const a=e.target.dataset.a;if(!a)return;if(a==='tutup')return tutup();if(a==='edit'){d.close();return ksEdit(i,t)}
+d.onclick=async e=>{if(e.target===d)return tutup();const a=e.target.dataset.a,M=d.querySelector('.ks-menu'),T=d.querySelector('.ks-titik'),buka=a==='menu'&&M.hidden;M.hidden=!buka;T.setAttribute('aria-expanded',buka);if(!a||a==='menu')return;if(a==='tutup')return tutup();if(a==='edit'){d.close();return ksEdit(i,t)}
 const tanya=yakin('Hapus '+ksNama(t,r.day)+'?'),tbl=[...document.querySelectorAll('dialog.yk')].pop().querySelectorAll('div button');tbl[0].textContent='Tidak';tbl[1].textContent='Iya';
 if(!await tanya)return;
 const cur=await sb.from('kasir_laporan').select('data').eq('store_id',ksToko).eq('day',r.day).maybeSingle();if(cur.error)return toast('Gagal menghapus: '+cur.error.message);
@@ -2155,6 +2156,7 @@ if(view!=='kas'||urut!==ksUrut)return;ksD=ksDraf[key];ksD.kurang.forEach(x=>{if(
 async function ksSimpan(b){b.disabled=true;const sid=ksToko,day=ksDay,tab=ksTab,D=ksD,gagal=m=>{b.disabled=false;toast(m)};
 const edit=D.edit&&(tab==='setor'?D.edit[0]==='s':D.edit===tab)?D.edit:'';
 const setor=D.setor.filter(ksAdaSetor).map(x=>({...x,s:ksSh(x),tgl:ksTglLap(x,day)}));
+if(tab==='jual'&&ksHitung(D).balance){const k=[!String(D.sebab||'').trim()&&'Penyebab selisih',!D.kasirSelisih&&'Nama kasir'].filter(Boolean);if(k.length)return gagal(k.join(' dan ')+' wajib diisi karena ada selisih')}
 if(tab==='setor'&&!setor.length&&!edit)return gagal('Isi setoran dulu');
 if(tab==='foto'&&!D.foto.length&&!D.ketFoto&&!edit)return gagal('Tambahkan foto dulu');
 const r=await sb.from('kasir_laporan').select('data').eq('store_id',sid).eq('day',day).maybeSingle();if(r.error)return gagal('Gagal: '+r.error.message);
@@ -2199,6 +2201,15 @@ const ksShell=shell;shell=function(t,b){ksShell(t,b);const side=$('#sd');if(!sid
 .ks-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;border:1px solid var(--bd)}.ks .ks-seg label{display:block;position:relative}.ks .ks-seg input{position:absolute;opacity:0}.ks-seg span{display:grid;place-items:center;min-height:38px;border-radius:10px;font-weight:700}.ks-seg input:checked+span{background:#d81f2a;color:#fff}
 .ks-sisa{display:flex;justify-content:space-between;margin:0;padding:12px 14px;border-radius:12px;border:1.5px dashed var(--bd)}.ks-kartu .ks-isi>p{display:flex;justify-content:space-between;gap:12px;font-size:14px}
 .ks textarea{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--c);color:var(--tx);font:inherit;resize:vertical}
+.ks-kartu .ks-isi header{position:relative;padding-right:44px;min-height:44px;align-content:center}.ks-kartu header>b{font-size:18px}.ks-kartu header>small{color:var(--mu)}
+.ks-kartu .ks-titik{position:absolute;top:0;right:-4px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--tx);font-size:24px}
+.ks-menu{position:absolute;top:44px;right:0;z-index:2;display:grid;min-width:140px;padding:6px;border:1px solid var(--bd);border-radius:14px;background:var(--c);box-shadow:0 8px 24px #0003}.ks-menu[hidden]{display:none}.ks-menu button{min-height:44px;padding:0 14px;border:0;background:none;color:var(--tx);font:inherit;text-align:left}.ks-kartu .ks-menu .ks-del{color:#d33}
+.ks-kartu footer{grid-template-columns:1fr}
+.ks-kartu .ks-hasil{display:grid;justify-items:center;padding:14px;border-radius:16px}.ks-kartu .ks-hasil b{font-size:26px}
+.ks-duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ks-duo p,.ks-catat{display:grid;padding:10px 12px;border:1px solid var(--bd);border-radius:12px}.ks-kartu small{font-size:12px}.ks-catat{gap:2px;border-left:4px solid #d99a00}.ks-catat small,.ks-duo small,.ks-kartu h4{color:var(--mu)}.ks-catat b{overflow-wrap:anywhere;margin-bottom:4px}
+.ks-kartu h4{margin:6px 0 0;font-size:12px}.ks-hitung p{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:14px}.ks-hitung p:last-child{border-top:1px solid var(--bd);font-weight:700}
+.ks-kartu summary{list-style:none}.ks-kartu summary::before{content:none!important}.ks-kartu summary::-webkit-details-marker{display:none}
+.ks-kartu .ks-strip{min-height:84px}.ks-kartu .ks-strip img{width:84px;height:84px;border-radius:12px}
 </style>
 <style>
 .aj{display:grid;gap:10px;margin:12px 0}.aj label{display:grid;gap:4px;font-size:13px}.aj input,.aj textarea,.aj select{width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--c);color:var(--tx);font:inherit}
@@ -2300,6 +2311,10 @@ const shellUrut=shell;shell=function(t,b){shellUrut(t,b);const side=$('#sd');if(
 const batas=side.querySelector('p.sec');if(!batas)return;
 const cari=v=>side.querySelector(`a[onclick="go('${v}')"]`);
 for(const[judul,menu]of SD_GRUP){const L=menu.map(cari).filter(Boolean);if(!L.length)continue;const p=document.createElement('p');p.className='grp';p.textContent=judul;batas.before(p,...L)}};
+/* detail laporan kasir selalu memakai data terbaru */
+const ksBukaLama=ksBuka;let ksAmbil=false;ksBuka=async function(i,t){if(ksAmbil)return;ksAmbil=true;const r=ksRiw[i];
+try{const{data}=await sb.from('kasir_laporan').select('data').eq('store_id',r.store_id).eq('day',r.day).maybeSingle();if(data)r.data=data.data}catch(e){}finally{ksAmbil=false}
+if(view!=='kas'||ksRiw[i]!==r)return;if(!ksJenis(r.data).includes(t)){toast('Laporan sudah berubah, daftar dimuat ulang');return ks()}ksBukaLama(i,t)};
 </script>
 <script>
 /* Push Firebase: daftarkan HP ke akun yang sedang login */
