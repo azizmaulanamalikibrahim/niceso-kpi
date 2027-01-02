@@ -2109,7 +2109,7 @@ const cur=await sb.from('kasir_laporan').select('data').eq('store_id',ksToko).eq
 let n=ksPenuh(cur.data?.data);n.isi={jual:ksAdaJual(cur.data?.data||{})};
 if(t==='jual'){n={...n,...ksJualSaja(ksAwal()),isi:{jual:false}};delete n.p1;delete n.p2;['dash','masuk','ada','sebab','kasirSelisih',...KS_BANK.flatMap(b=>KS_JENIS.map(j=>j[0]+b))].forEach(k=>delete n[k])}
 else if(t==='foto'){n.foto=[];n.ketFoto=''}else n.setor=n.setor.filter(y=>'s'+y.s!==t);
-const q=ksJenis(n).length||n.aju?.length||n.kunjungan?.length?sb.from('kasir_laporan').update({data:n,updated_at:new Date().toISOString()}):sb.from('kasir_laporan').delete();
+const q=sb.from('kasir_laporan').update({data:n,updated_at:new Date().toISOString()});
 const{data,error}=await q.eq('store_id',ksToko).eq('day',r.day).select('day');
 if(error||!data?.length)return toast('Gagal menghapus: '+(error?.message||'tidak ada izin'));
 d.close();toast('Laporan dihapus');ks()};
